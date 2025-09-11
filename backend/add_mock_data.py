@@ -235,6 +235,7 @@ def main():
     # Windows console UTF-8 support (optional)
     if sys.platform == "win32":
         try:
+<<<<<<< Updated upstream
             import codecs
             sys.stdout = codecs.getwriter("utf-8")(sys.stdout.detach())
         except Exception:
@@ -248,6 +249,32 @@ def main():
     check_health(session, args.base_url)
 
     # Ensure auth (JWT via OAuth2 Password flow)
+=======
+            # Test connection first
+            test_response = requests.get(f"{BASE_URL}/")
+            print(f"Backend connection: {test_response.status_code}")
+            
+            # Send POST request to calculate_footprint with save=true
+            url = f"{BASE_URL}/calculate_footprint/?save=true"
+            
+            response = requests.post(
+                url,
+                json=scenario["data"]
+            )
+            
+            if response.status_code == 200:
+                result = response.json()
+                total_co2 = result["breakdown"]["total"]
+                print(f"SUCCESS {scenario['name']}: {total_co2:.2f} kg CO2/week")
+            else:
+                print(f"FAILED to add {scenario['name']}: {response.status_code}")
+                print(f"   Error: {response.text}")
+                
+        except Exception as e:
+            print(f"ERROR adding {scenario['name']}: {str(e)}")
+    
+    # Check history
+>>>>>>> Stashed changes
     try:
         ensure_auth(session, args.base_url, args.username, args.password)
         print(f"Authenticated as '{args.username}'")
