@@ -1,7 +1,26 @@
-fastapi>=0.100.0
-uvicorn[standard]>=0.20.0
-pydantic>=2.0.0
-scikit-learn>=1.3.0
-joblib>=1.3.0
-pandas>=2.0.0
-numpy>=1.24.0
+# Core web stack
+fastapi[standard]>=0.115,<0.117          # modern API framework; standard deps include uvicorn[standard] for serving [1][17]
+uvicorn[standard]>=0.27,<0.31             # ASGI server with uvloop/httptools for speed (installed via fastapi[standard] too) [1]
+
+# Data validation and numerics
+pydantic>=2.6,<3                          # FastAPI’s validator/runtime models (v2 required) [1]
+numpy>=1.24,<3                            # numeric ops used by model/explainability paths [21]
+pandas>=2.0,<3                            # optional data utilities in model code paths [21]
+
+# ML model loading
+scikit-learn>=1.3,<2                      # lightweight models/pipelines persisted with joblib [21]
+joblib>=1.3,<2                            # model persistence for scikit-learn [21]
+
+# Rate limiting
+slowapi>=0.1.9,<0.2                       # simple per-route limits to stabilize demos [22][23]
+
+# Metrics / Prometheus
+prometheus-fastapi-instrumentator>=7.0,<8 # easy /metrics exposure for latency/error monitoring [6][9]
+
+# Tracing (optional, auto-noop if not configured)
+opentelemetry-instrumentation-fastapi>=0.56b0,<1  # OTEL FastAPI tracing (beta series commonly used) [7][13]
+opentelemetry-sdk>=1.27,<2                          # OTEL core SDK if tracing is enabled [13]
+opentelemetry-exporter-otlp>=1.27,<2                # OTLP exporter for traces/metrics if used [13]
+
+# Explainability (optional)
+shap>=0.44,<1                              # SHAP-based ranking of contributors; optional dependency [24][25]
