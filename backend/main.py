@@ -106,6 +106,7 @@ async def root():
 )
 @limiter.limit("10/minute")
 async def calculate_footprint(
+    request: Request,
     payload: ConsumptionData,
     save: bool = Query(False, description="Set true to store the calculated entry"),
 ):
@@ -137,6 +138,7 @@ async def calculate_footprint(
 )
 @limiter.limit("10/minute")
 async def recommendations(
+    request: Request,
     car_km: float = Query(0, ge=0),
     bus_km: float = Query(0, ge=0),
     train_km: float = Query(0, ge=0),
@@ -181,7 +183,7 @@ async def recommendations(
 
 @app.get("/history/")
 @limiter.limit("20/minute")
-async def history(limit: int = Query(20, ge=1, le=200)):
+async def history(request: Request, limit: int = Query(20, ge=1, le=200)):
     """Returns recent saved entries if 'save=true' was used in calculations."""
     try:
         return {"history": get_history(limit)}
@@ -191,7 +193,7 @@ async def history(limit: int = Query(20, ge=1, le=200)):
 
 @app.post("/clear_history/")
 @limiter.limit("10/minute")
-async def reset_history():
+async def reset_history(request: Request):
     """Deletes all saved entries (irreversible)."""
     try:
         clear_history()
