@@ -1,155 +1,113 @@
 # GreenBudget Backend
 
+Privacy‑first carbon footprint calculator with explainable recommendations, secured with JWT auth, optional AI ingestion for real‑time data, low‑latency SSE streaming, and built‑in rate limiting, metrics, and tracing.
+
 ## Overview
-GreenBudget is a privacy-first FastAPI service that computes transparent, region-aware carbon footprints and returns explainable recommendations with minimal data collection. This document covers quick start, configuration, endpoints, models, factors, explainability, storage/privacy, observability, and a concise changelog for judges and contributors.
+- FastAPI service with Pydantic v2 models and ORJSON as the default response class for fast JSON serialization.
+- SQLite database configured with WAL mode and busy timeouts for better concurrency, managed through a thin db layer.
+- Prometheus metrics exposed at /metrics, rate limiting on key routes, and optional OpenTelemetry tracing.
+- Secure endpoints with OAuth2 Password + Bearer JWT and hashed passwords (bcrypt).
 
-## Quick start
- python -m venv venv
- source venv/bin/activate  (Windows: venv\Scripts\activate)
- pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
- Open http://127.0.0.1:8000/docs to explore and test endpoints.
+## Key Features
+- OAuth2 Password + Bearer JWT authentication via python‑jose; passwords hashed using Passlib bcrypt.
+- Region‑aware emission factor registry and per‑category explanations (formula + source).
+- Deterministic, rules‑based recommendations with optional SHAP‑guided ranking if a model is available.
+- AI ingestion route to extract structured activity data from unstructured text.
+- Server‑Sent Events (SSE) streaming endpoint for real‑time updates without polling.
 
-Notes
-- OpenAPI is available at /docs.
-- Prometheus metrics are exposed at /metrics.
+## Project Layout
+- main.py — App wiring, routes (system, auth, core, AI, streaming), middleware, rate limits, metrics, tracing.
+- security.py — JWT creation/verification, password hashing, get_current_user dependency.
+- db.py — SQLite connections with WAL/busy_timeout, idempotent migrations, entries + users tables, helpers.
+- utils.py — Factors (global + regional overrides), compute_carbon, human‑readable explanations.
+- model_utils.py — Model loading (joblib), SHAP‑based ranking (optional), rule‑based recommendations.
+- schemas.py — Pydantic v2 models for request/response: ConsumptionData, FootprintBreakdown, Recommendations, Auth.
+- ai_client.py — Async httpx client for AI ingestion (HTTP/2, pooling, retries, timeouts).
+- add_mock_data.py / populate_data.py — Authenticates (JWT) and populates via API; rate‑limit friendly.
+- direct_populate.py — Writes directly to SQLite via db helpers (dev/staging only).
+- start_backend.bat / start_backend.ps1 — Windows launchers for dev/prod modes.
 
-## Configuration
-- Environment variables:
-  - DB_FILE: Path to SQLite file (default: ./data.db).
-  - MODEL_PATH: Optional scikit-learn/joblib model path (default: models/footprint_model.joblib).
-- Defaults:
-  - SQLite database in the project directory.
-  - Open CORS for demo.
-  - Optional model loading if present.
+## Setup
+1. Create and activate a Python virtual environment.
+2. Install dependencies: `pip install -r requirements.txt`.
+3. Initialize the database (idempotent): `python -c "from db import init_db; init_db(); print('DB ready')"`.
 
-## Endpoints
+## Running
+- Development (reload):
+  - `uvicorn main:app --host 0.0.0.0 --port 8000 --reload`
+  - Or use start scripts: `start_backend.bat` or `./start_backend.ps1 -Env dev`
+- Production (multi‑worker):
+  - `uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4`
+  - Or: `./start_backend.ps1 -Env prod -Workers 4`
 
-### Health and readiness
-- GET /healthz
-  - Purpose: liveness probe.
-  - Response: { "status": "ok" }.
-- GET /readyz
-  - Purpose: readiness probe (basic).
-  - Response: { "ready": true, "factor_version": "v1" }.
+## Environment Variables
+- SECRET_KEY — JWT signing secret (required in production).
+- ACCESS_TOKEN_EXPIRE_MINUTES — Access token lifetime (default 30).
+- DB_FILE — SQLite path (default: ./data.db).
+- AI_INGEST_URL — AI ingestion endpoint for /ai/ingest and /stream/ai.
+- FACTOR_VERSION — Tag persisted with entries (default v1).
 
-### Metrics
-- GET /metrics
-  - Purpose: Prometheus metrics (request counts, latency histograms, error rates).
-  - Enabled by prometheus-fastapi-instrumentator.
+## Authentication
+- Signup: `POST /signup` with JSON `{ "username": "...", "password": "..." }` → 201 created (or 400 if exists).
+- Login: `POST /login` with form fields `username`, `password` → `{ "access_token": "...", "token_type": "bearer" }`.
+- Provide `Authorization: Bearer <token>` to call protected routes:
+  - `/calculate_footprint`, `/recommendations`, `/history`, `/clear_history`, `/ai/ingest`, `/stream/ai`.
 
-### Calculate footprint
-- POST /calculate_footprint/?save=false
-  - Purpose: calculate category-wise emissions and total; save=true persists a minimal entry for trends.
-  - Request body (ConsumptionData):
-    - car_km, bus_km, train_km, flight_hrs, electricity_kwh, meat_kg.
-    - Optional: region (e.g., "EU","US","IN"), unit_period ("weekly" default).
-  - Response (CalculateResponse):
-    - breakdown: { car, bus, train, flight, electricity, meat, total } (kg CO₂).
-    - message: "calculated successfully".
-    - Optional additive fields: factor_version (e.g., "v1"), explanations[] (per-category math + source).
+## Core Endpoints
+- `POST /calculate_footprint/?save=true|false`
+  - Body: `ConsumptionData` (car_km, bus_km, train_km, flight_hrs, electricity_kwh, meat_kg, region?, unit_period?)
+  - Returns: `CalculateResponse` with `breakdown` (kg CO₂ by category + total). Saves entry when `save=true`.
+- `GET /recommendations/`
+  - Query params: car_km, bus_km, train_km, flight_hrs, electricity_kwh, meat_kg, region?
+  - Returns: up to 3 recommendations (title, reason, estimated_saving_kg), model‑guided if available.
 
-Notes
-- Region-aware factors are selected via the optional region field with a global fallback.
-- When save=true, only non-PII totals and inputs are persisted along with region and factor_version.
+## History Management
+- `GET /history/?limit=20` — Returns recent entries (id, timestamp, inputs, total, region, factor_version).
+- `POST /clear_history/` — Irreversibly deletes all entries.
 
-### Recommendations
-- GET /recommendations/?car_km=...&bus_km=...&train_km=...&flight_hrs=...&electricity_kwh=...&meat_kg=...&region=...
-  - Purpose: up to 3 explainable recommendations.
-  - Behavior: deterministic rules; if an optional model is loaded, SHAP-based ranking may prioritize contributors.
+## AI Ingestion
+- `POST /ai/ingest?region=...&save=true|false`
+  - Body: `{ "text": "unstructured description of weekly activities..." }`
+  - Uses an async AI client (httpx) to extract `ConsumptionData`, computes and returns breakdown, optionally saves.
 
-### History and deletion
-- GET /history/?limit=20
-  - Purpose: return recent saved entries (only if save=true was used previously).
-  - Limits: capped to 1–200 to keep queries light.
-- POST /clear_history/
-  - Purpose: delete all saved entries (irreversible).
+## Streaming (SSE)
+- `GET /stream/ai?query=...&region=...&period_sec=1.0&save=false`
+  - Server‑Sent Events (Content‑Type: text/event-stream) for periodic AI‑derived updates:
+  - Frames format: `data: {"tick": i, "inputs": {...}, "breakdown": {...}}` followed by a blank line.
+  - Browser usage: `new EventSource("/stream/ai?...")`.
 
-## Models
+## Rate Limiting and Metrics
+- SlowAPI: global default `10/minute`; per‑route limits can override via `@limiter.limit("...")`.
+- Prometheus metrics: `/metrics` via Instrumentator; integrate with Prometheus + Grafana dashboards.
 
-### Request models (Pydantic v2)
-- ConsumptionData
-  - Non-negative floats for usage totals.
-  - Optional: region (e.g., "EU","US","IN"), unit_period ("weekly" default).
-  - Validation ensures predictable and clear errors in /docs UI.
+## Performance Notes
+- ORJSONResponse as default for non‑streaming routes reduces latency and CPU.
+- Use multiple Uvicorn workers in production to leverage multiple CPU cores.
+- SQLite configured with WAL journaling and busy_timeout to reduce lock contention; write path serialized lightly.
 
-### Response models
-- FootprintBreakdown
-  - car, bus, train, flight, electricity, meat, total (kg CO₂).
-- CalculateResponse
-  - breakdown and message; optional factor_version and explanations[] with per-category formula text and source.
-- RecommendationsResponse
-  - recommendations: list of { title, reason, estimated_saving_kg }.
+## CORS
+- CORS middleware enabled; in production, restrict `allow_origins` to trusted frontend domains.
+- `allow_methods`/`allow_headers` can be narrowed based on frontend usage.
 
-## Emission factors
-- Transport
-  - Per-km intensities for car, bus, and train; global defaults with regional overrides (e.g., "IN" grid differs from "EU").
-- Electricity
-  - kg CO₂/kWh factors support region overrides.
-- Sources
-  - Document exact sources in /docs/sources.md and keep a factor_version for traceability.
+## Tracing (Optional)
+- OpenTelemetry FastAPI instrumentation may be enabled; export OTLP traces to Jaeger/Tempo or APM tools.
+- If not configured, tracing code is a harmless no‑op.
 
-## Explainability
-- Per-category explanations
-  - Each calculation can include explanations[] with formula strings like “car_km × factor = kg CO₂” and a human-readable source label.
-- Recommendations
-  - Titles, reasons, and estimated_saving_kg are stable and deterministic.
-  - If available, SHAP is used for ranking contributors, while rule templates generate the tips for clarity.
+## VS Code Tips
+- Select the correct venv interpreter in VS Code.
+- If Pylance shows unresolved imports, add `"python.analysis.extraPaths": ["${workspaceFolder}"]` to `.vscode/settings.json`.
+- Ensure all dependencies (passlib[bcrypt], python‑jose, httpx, shap, etc.) are installed in the active venv.
 
-## Storage and privacy
-- Opt-in storage
-  - Data is persisted only when save=true; no PII collected.
-- Fields stored
-  - Numeric inputs, total, region, factor_version for auditability and trends.
-- Deletion
-  - POST /clear_history/ purges all entries.
-- Defaults
-  - Local-first and minimal collection to align with privacy-by-design principles.
+## Security Notes
+- Store and rotate SECRET_KEY securely (env/secret manager). Keep tokens short‑lived.
+- Enforce auth on all data‑mutating and streaming routes; restrict CORS in production.
+- Consider feature flags to toggle mock vs AI sources without redeploys.
 
-## Observability and limits
-- Rate limiting
-  - Conservative per-route limit (e.g., 10/min) to prevent overload and stabilize demos. 429 JSON returned on bursts.
-- Metrics
-  - Prometheus /metrics exposed by default.
-- Tracing (optional)
-  - If OpenTelemetry packages are present, FastAPI auto-instrumentation can be enabled without code changes to the client.
+## Monitoring
+- Scrape `/metrics` with Prometheus; watch request latency, error rate, and RPS.
+- Add logs and tracing for issue diagnosis in staging/production.
 
-## Development tips
-- Keep main.py thin
-  - Leave compute logic in utils.py and model logic in model_utils.py.
-- Use /docs
-  - Validate requests and responses interactively during development and judging.
-
-## Testing
-- Golden tests
-  - Post known inputs and assert totals plus explanation structure so factor changes don’t silently alter results.
-- DB tests
-  - Use in-memory SQLite for isolated, fast tests while exercising real schema paths.
-
-## Requirements
-- Core
-  - fastapi, uvicorn[standard], pydantic
-- Optional model
-  - scikit-learn, joblib, numpy, pandas
-- Observability
-  - slowapi (rate limiting), prometheus-fastapi-instrumentator, opentelemetry-instrumentation-fastapi, opentelemetry-sdk, opentelemetry-exporter-otlp
-
-## Endpoint reference
-
-| Endpoint               | Method | Purpose                 | Input                                | Output                      |
-|------------------------|--------|-------------------------|--------------------------------------|-----------------------------|
-| /healthz               | GET    | Liveness                | None                                 | { status }                  |
-| /readyz                | GET    | Readiness               | None                                 | { ready, factor_version }   |
-| /metrics               | GET    | Prometheus scrape       | None                                 | Text/metrics                |
-| /calculate_footprint/  | POST   | Compute footprint       | ConsumptionData JSON (+ save=true)   | CalculateResponse           |
-| /recommendations/      | GET    | Explainable tips        | Query params (+ optional region)     | RecommendationsResponse     |
-| /history/              | GET    | Recent entries          | limit                                | { history: [...] }          |
-| /clear_history/        | POST   | Delete all entries      | None                                 | { message }                 |
-
-## Changelog
-- Added rate limiting with friendly 429s on bursts.
-- Added /healthz and /readyz endpoints.
-- Added /metrics for Prometheus.
-- Unified factor usage and optional region in recommendations.
-- Added per-category explanations and factor_version (additive fields) in calculate responses.
-- Enriched DB entries with region and factor_version while keeping storage opt-in and non-PII.
+## Deployment
+- Use Uvicorn with workers (or a process manager) and set environment variables externally.
+- Persist SQLite on durable storage; consider moving to a managed relational DB for higher write throughput.
+- Configure reverse proxy (e.g., Nginx) to pass through SSE (no buffering) and handle TLS/HTTP/2 as needed.

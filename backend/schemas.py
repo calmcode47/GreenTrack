@@ -1,14 +1,8 @@
 # schemas.py
 from __future__ import annotations
 
-from typing import List, Optional, Dict
+from typing import List, Optional
 from pydantic import BaseModel, Field, ConfigDict
-
-#
-# Request models (Pydantic v2)
-# - model_config uses ConfigDict (v2 style)
-# - examples are declared via json_schema_extra for OpenAPI
-#
 
 
 class ConsumptionData(BaseModel):
@@ -19,6 +13,7 @@ class ConsumptionData(BaseModel):
     model_config = ConfigDict(
         str_strip_whitespace=True,
         extra="forbid",
+        validate_default=True,
         json_schema_extra={
             "examples": [
                 {
@@ -42,7 +37,6 @@ class ConsumptionData(BaseModel):
     electricity_kwh: float = Field(0.0, ge=0, description="Electricity consumption in kWh")
     meat_kg: float = Field(0.0, ge=0, description="Kilograms of red meat consumed")
 
-    # Optional future-proof fields
     region: Optional[str] = Field(
         default=None,
         description="Region code for emission factors, e.g., 'EU', 'US', 'IN'",
@@ -53,11 +47,6 @@ class ConsumptionData(BaseModel):
         description="Period of data: daily/weekly/monthly",
         examples=["daily", "weekly", "monthly"],
     )
-
-
-#
-# Response models
-#
 
 
 class FootprintBreakdown(BaseModel):
@@ -132,3 +121,21 @@ class RecommendationsResponse(BaseModel):
     Up to 3 recommendations for reducing emissions, ordered by impact.
     """
     recommendations: List[RecommendationItem]
+
+
+# Optional: Auth-related schemas (non-breaking additions)
+class SignupRequest(BaseModel):
+    """
+    Signup payload for creating a user.
+    """
+    model_config = ConfigDict(extra="forbid")
+    username: str = Field(min_length=3, max_length=64)
+    password: str = Field(min_length=6, max_length=128)
+
+
+class TokenResponse(BaseModel):
+    """
+    OAuth2 Password flow token response.
+    """
+    access_token: str
+    token_type: str = "bearer"

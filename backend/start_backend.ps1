@@ -1,75 +1,89 @@
-<# 
-  GreenBudget Backend - PowerShell Start Script
-  - Activates venv if present (Activate.ps1)
-  - Lets you override HOST/PORT via params or env
-  - Runs Uvicorn with --reload for development
-  - Prefers "python -m uvicorn", falls back to "py -m uvicorn" or "uvicorn"
-  - Sets UTF-8 output encoding for clean logs (non-breaking)
+<#
+.SYNOPSIS
+  Start the GreenBudget backend on Windows PowerShell.
+
+.DESCRIPTION
+  - Creates/activates a Python virtualenv if missing
+  - Installs dependencies from requirements.txt (or minimal stack fallback)
+  - Initializes SQLite schema
+  - Runs Uvicorn with reload (dev) or multiple workers (prod)
+
+.PARAMETER Host
+  Bind host (default 0.0.0.0)
+
+.PARAMETER Port
+  Listen port (default 8000)
+
+.PARAMETER Workers
+  Number of Uvicorn workers in prod (default 4)
+
+.PARAMETER Env
+  Environment: dev or prod (default dev)
 #>
 
-[CmdletBinding()]
 param(
-  [string] $HostAddress = $(if ($env:HOST) { $env:HOST } else { "127.0.0.1" }),
-  [int]    $Port = $(if ($env:PORT) { [int]$env:PORT } else { 8000 }),
-  [switch] $NoReload
+  [string]$Host = $env:HOST -ne $null ? $env:HOST : "0.0.0.0",
+  [int]$Port = $env:PORT -ne $null ? [int]$env:PORT : 8000,
+  [int]$Workers = $env:WORKERS -ne $null ? [int]$env:WORKERS : 4,
+  [ValidateSet("dev","prod")]
+  [string]$Env = $env:ENV -ne $null ? $env:ENV : "dev"
 )
 
-# Move to the script directory
-Set-Location -LiteralPath $PSScriptRoot
+$ErrorActionPreference = "Stop"
 
-# Ensure UTF-8 output (helps with emoji / non-ASCII logs)
-try {
-  [Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8
-} catch { }
+Write-Host ""
+Write-Host "==========================================="
+Write-Host " GreenBudget Backend Startup (PowerShell)"
+Write-Host " HOST=$Host PORT=$Port ENV=$Env WORKERS=$Workers"
+Write-Host "==========================================="
+Write-Host ""
 
-Write-Host "[GreenBudget] Host: $HostAddress  Port: $Port" -ForegroundColor Green
+# Use project-local venv
+$venvPath = ".\.venv"
+$activateScript = ".\.venv\Scripts\Activate.ps1"
 
-# Try to activate venv for PowerShell if present
-$activate = Join-Path $PSScriptRoot "venv\Scripts\Activate.ps1"
-if (Test-Path -LiteralPath $activate) {
-  try {
-    . $activate
-    Write-Host "[GreenBudget] venv activated." -ForegroundColor Green
-  } catch {
-    Write-Warning "Could not activate venv (ExecutionPolicy?). If needed, run: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
-  }
-} else {
-  Write-Host "[GreenBudget] No venv found at venv\Scripts\Activate.ps1 (continuing without activation)."
+# Create venv if missing
+if (-not (Test-Path $venvPath)) {
+  Write-Host "[setup] Creating virtual environment .venv ..."
+  py -3 -m venv .venv
 }
 
-# Build uvicorn command
-$uvicornArgs = @("main:app", "--host", $HostAddress, "--port", $Port)
-if (-not $NoReload) {
-  $uvicornArgs += "--reload"
+# Activate venv (PowerShell uses Activate.ps1)
+if (-not (Test-Path $activateScript)) {
+  throw "Activate script not found: $activateScript"
+}
+. $activateScript
+
+# Upgrade pip and install dependencies
+Write-Host "[setup] Upgrading pip ..."
+python -m pip install --upgrade pip
+
+if (Test-Path ".\requirements.txt") {
+  Write-Host "[deps] Installing from requirements.txt ..."
+  pip install -r requirements.txt
+}
+else {
+  Write-Host "[deps] requirements.txt not found; installing minimal stack ..."
+  pip install "fastapi[standard]" "uvicorn[standard]"
 }
 
-function Run-Uvicorn {
-  param([string]$Launcher, [string[]]$Args)
+# Initialize database schema (idempotent)
+Write-Host "[db] Initializing database (migrations if needed) ..."
+python -c "from db import init_db; init_db(); print('DB ready')"
 
-  if ($Launcher -eq "python" -or $Launcher -eq "py") {
-    $cmd = @("-m", "uvicorn") + $Args
-    & $Launcher @cmd
-  } else {
-    & $Launcher @Args
-  }
-  return $LASTEXITCODE
+# Export runtime env (session-scoped via $env:)
+# Provide sensible defaults; override outside for production secrets
+if (-not $env:SECRET_KEY) { $env:SECRET_KEY = "change-me-dev-secret" }
+# Optional:
+# $env:AI_INGEST_URL = "http://localhost:9000/ingest"
+# $env:DB_FILE = "$PWD\data.db"
+
+# Run server
+if ($Env -eq "dev") {
+  Write-Host "[run] DEV mode: reload enabled at http://$Host:$Port ..."
+  uvicorn main:app --host $Host --port $Port --reload
 }
-
-# Prefer python, then py, then uvicorn (PATH)
-$exit = $null
-if (Get-Command python -ErrorAction SilentlyContinue) {
-  Write-Host "[GreenBudget] Starting: python -m uvicorn $($uvicornArgs -join ' ')"
-  $exit = Run-Uvicorn -Launcher "python" -Args $uvicornArgs
-} elseif (Get-Command py -ErrorAction SilentlyContinue) {
-  Write-Host "[GreenBudget] Starting: py -m uvicorn $($uvicornArgs -join ' ')"
-  $exit = Run-Uvicorn -Launcher "py" -Args $uvicornArgs
-} elseif (Get-Command uvicorn -ErrorAction SilentlyContinue) {
-  Write-Host "[GreenBudget] Starting: uvicorn $($uvicornArgs -join ' ')"
-  $exit = Run-Uvicorn -Launcher "uvicorn" -Args $uvicornArgs
-} else {
-  Write-Error "[GreenBudget] Could not find python, py, or uvicorn on PATH. Create venv and install requirements first."
-  Write-Host  "Try: python -m venv venv; .\venv\Scripts\Activate.ps1; pip install -r requirements.txt" -ForegroundColor Yellow
-  exit 1
+else {
+  Write-Host "[run] PROD mode: starting $Workers workers at http://$Host:$Port ..."
+  uvicorn main:app --host $Host --port $Port --workers $Workers
 }
-
-exit $exit

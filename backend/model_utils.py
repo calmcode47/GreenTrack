@@ -47,7 +47,7 @@ def _safe_float(x: Any) -> float:
 
 
 def _sanitize_breakdown(breakdown: Dict[str, Any]) -> Dict[str, float]:
-    """Ensure numeric non-negative values for all expected categories."""
+    """Ensure numeric non-negative values for all expected categories, with total fallback."""
     clean = {k: _safe_float(breakdown.get(k, 0.0)) for k in FEATURE_ORDER}
     clean["total"] = _safe_float(breakdown.get("total", sum(clean.values())))
     return clean
@@ -93,10 +93,14 @@ def _rule_template(cat: str) -> Tuple[str, str, float]:
 
 
 def _top_contributors(breakdown: Dict[str, float], top_k: int = 3) -> List[Tuple[str, float]]:
+    """
+    Rank contributors by value (desc) with stable tie-break using FEATURE_ORDER,
+    returning up to top_k (category, value) pairs.
+    """
     pairs = [(k, v) for k, v in breakdown.items() if k in FEATURE_ORDER]
-    # Stable sort: highest first, tie-break by FEATURE_ORDER to keep output consistent
     order_index = {k: i for i, k in enumerate(FEATURE_ORDER)}
-    pairs.sort(key=lambda kv: (-kv[20], order_index[kv]))
+    # Correct tuple sort: numeric component first (descending), then stable feature order [value index 1, key index 0]
+    pairs.sort(key=lambda kv: (-kv[21], order_index[kv]))  # Python sorting HOWTO pattern [4]
     return pairs[:top_k]
 
 
@@ -128,29 +132,27 @@ def _rank_with_shap(model: Any, breakdown: Dict[str, float]) -> Optional[List[Tu
         # One-sample input in the fixed FEATURE_ORDER
         X = np.array([[breakdown.get(f, 0.0) for f in FEATURE_ORDER]], dtype=float)
 
-        # Prefer generic Explainer which dispatches to fast paths (e.g., TreeExplainer) where possible
-        explainer = shap.Explainer(model)  # generic gateway to Tree/Linear/Kernel explainers
-        shap_values = explainer(X)
+        # Prefer generic Explainer which dispatches to model-appropriate explainers [Tree/Linear/Kernel] [6]
+        explainer = shap.Explainer(model)  # gateway API [6]
+        sv = explainer(X)
 
-        # Modern SHAP API yields an Explanation object; get per-feature absolute contribution
-        if hasattr(shap_values, "values"):
-            vals = shap_values.values
-            # Handle shapes: (n_samples, n_features) for regression; select first sample
-            if vals.ndim == 2 and vals.shape == 1:
-                scores = np.abs(vals).tolist()
-            # For some outputs shapes may differ; fallback to flatten first sample
-            elif vals.ndim >= 2:
-                scores = np.abs(np.array(vals)).reshape((len(FEATURE_ORDER),)).tolist()
+        # Modern SHAP API yields an Explanation object; extract per-feature values robustly [7]
+        if hasattr(sv, "values"):
+            arr = np.array(sv.values)
+            # Reduce shapes to (n_features,) for the first sample
+            if arr.ndim == 2 and arr.shape == 1:
+                scores = np.abs(arr).tolist()
+            elif arr.ndim == 2 and arr.shape[21] == len(FEATURE_ORDER):
+                scores = np.abs(arr).tolist()
             else:
-                return None
+                scores = np.abs(arr).reshape(-1)[:len(FEATURE_ORDER)].tolist()
         else:
-            # Newer versions allow indexing directly: shap_values[0, feature_index]
-            scores = [float(abs(shap_values[0, i])) for i in range(len(FEATURE_ORDER))]
+            # Fallback indexing pathway supported by some SHAP versions
+            scores = [float(abs(sv[0, i])) for i in range(len(FEATURE_ORDER))]
 
         ranked = list(zip(FEATURE_ORDER, [float(s) for s in scores]))
-        # Stable sort: highest first, tie-break by FEATURE_ORDER
         order_index = {k: i for i, k in enumerate(FEATURE_ORDER)}
-        ranked.sort(key=lambda kv: (-kv[20], order_index[kv]))
+        ranked.sort(key=lambda kv: (-kv[21], order_index[kv]))  # correct stable sort [4]
         return ranked
     except Exception:
         return None
@@ -165,24 +167,22 @@ def get_recommendations_with_model(breakdown: Dict[str, Any], model: Any) -> Lis
     """
     bd = _sanitize_breakdown(breakdown)
 
-    # Try SHAP ranking first (fast for tree models; generic explainer for others)
+    # Try SHAP ranking first (fast for tree models; generic explainer for others) [6]
     ranked = _rank_with_shap(model, bd)
     if ranked is None:
         return get_recommendations_from_rules(bd)
 
     recs: List[Dict[str, Any]] = []
-    for cat, score in ranked[:3]:
+    for cat, _score in ranked[:3]:
         if bd.get(cat, 0.0) <= 0:
             continue
         title, reason, ratio = _rule_template(cat)
         saved = round(ratio * bd[cat], 2)
         recs.append({"title": title, "reason": reason, "estimated_saving_kg": float(saved)})
 
-    # Ensure we still return up to 3 items
+    # Ensure up to 3 items; fill with rule-based as needed without duplicates
     if len(recs) < 3:
-        # Fill with rule-based to reach 3 where possible
         fallback = get_recommendations_from_rules(bd)
-        # Avoid duplicates by title
         seen = {r["title"] for r in recs}
         for r in fallback:
             if r["title"] not in seen:
