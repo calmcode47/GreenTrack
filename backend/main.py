@@ -7,7 +7,11 @@ import json
 import asyncio
 from typing import Optional, List, Dict, Any
 
+<<<<<<< Updated upstream
 from fastapi import FastAPI, HTTPException, Query, Request, Response, Depends, status
+=======
+from fastapi import FastAPI, HTTPException, Query, Request, Response, Body
+>>>>>>> Stashed changes
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import ORJSONResponse, StreamingResponse
 
@@ -170,8 +174,8 @@ async def login(form: OAuth2PasswordRequestForm = Depends()):
 )
 @limiter.limit("10/minute")
 async def calculate_footprint(
-    request: Request,
     payload: ConsumptionData,
+    request: Request,
     save: bool = Query(False, description="Set true to store the calculated entry"),
     current_user: dict = Depends(get_current_user),
 ):
