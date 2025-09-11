@@ -1,51 +1,41 @@
-<#
-.SYNOPSIS
-  Start the GreenBudget backend on Windows PowerShell.
-
-.DESCRIPTION
-  - Creates/activates a Python virtualenv if missing
-  - Installs dependencies from requirements.txt (or minimal stack fallback)
-  - Initializes SQLite schema
-  - Runs Uvicorn with reload (dev) or multiple workers (prod)
-
-.PARAMETER Host
-  Bind host (default 0.0.0.0)
-
-.PARAMETER Port
-  Listen port (default 8000)
-
-.PARAMETER Workers
-  Number of Uvicorn workers in prod (default 4)
-
-.PARAMETER Env
-  Environment: dev or prod (default dev)
-#>
+<# start_backend.ps1 — GreenBudget Backend launcher (Windows PowerShell 5+ / PowerShell 7+) #>
 
 param(
-  [string]$Host = $env:HOST -ne $null ? $env:HOST : "0.0.0.0",
-  [int]$Port = $env:PORT -ne $null ? [int]$env:PORT : 8000,
-  [int]$Workers = $env:WORKERS -ne $null ? [int]$env:WORKERS : 4,
+  [string]$BindHost = "0.0.0.0",
+  [int]$Port = 8000,
+  [int]$Workers = 4,
   [ValidateSet("dev","prod")]
-  [string]$Env = $env:ENV -ne $null ? $env:ENV : "dev"
+  [string]$Env = "dev"
 )
 
 $ErrorActionPreference = "Stop"
 
+# Allow environment variables to override defaults (session-scoped)
+if ($env:HOST)    { $BindHost = $env:HOST }
+if ($env:PORT)    { $Port     = [int]$env:PORT }
+if ($env:WORKERS) { $Workers  = [int]$env:WORKERS }
+if ($env:ENV)     { $Env      = $env:ENV }
+
 Write-Host ""
 Write-Host "==========================================="
 Write-Host " GreenBudget Backend Startup (PowerShell)"
-Write-Host " HOST=$Host PORT=$Port ENV=$Env WORKERS=$Workers"
+Write-Host " HOST=$BindHost PORT=$Port ENV=$Env WORKERS=$Workers"
 Write-Host "==========================================="
 Write-Host ""
 
-# Use project-local venv
+# Pick Python launcher
+$Python = $null
+if (Get-Command py -ErrorAction SilentlyContinue) { $Python = "py -3" }
+elseif (Get-Command python -ErrorAction SilentlyContinue) { $Python = "python" }
+else { throw "No Python launcher found (py or python)." }
+
+# Create venv if missing
 $venvPath = ".\.venv"
 $activateScript = ".\.venv\Scripts\Activate.ps1"
 
-# Create venv if missing
 if (-not (Test-Path $venvPath)) {
   Write-Host "[setup] Creating virtual environment .venv ..."
-  py -3 -m venv .venv
+  & $Python -m venv .venv
 }
 
 # Activate venv (PowerShell uses Activate.ps1)
@@ -71,19 +61,34 @@ else {
 Write-Host "[db] Initializing database (migrations if needed) ..."
 python -c "from db import init_db; init_db(); print('DB ready')"
 
-# Export runtime env (session-scoped via $env:)
-# Provide sensible defaults; override outside for production secrets
+# Export runtime env (session-scoped)
 if (-not $env:SECRET_KEY) { $env:SECRET_KEY = "change-me-dev-secret" }
 # Optional:
 # $env:AI_INGEST_URL = "http://localhost:9000/ingest"
 # $env:DB_FILE = "$PWD\data.db"
 
-# Run server
+# Run server (use uvicorn if entrypoint available, else python -m uvicorn)
+$runDev = { param($hostArg, $portArg)
+  if (Get-Command uvicorn -ErrorAction SilentlyContinue) {
+    uvicorn main:app --host $hostArg --port $portArg --reload
+  } else {
+    python -m uvicorn main:app --host $hostArg --port $portArg --reload
+  }
+}
+
+$runProd = { param($hostArg, $portArg, $workersArg)
+  if (Get-Command uvicorn -ErrorAction SilentlyContinue) {
+    uvicorn main:app --host $hostArg --port $portArg --workers $workersArg
+  } else {
+    python -m uvicorn main:app --host $hostArg --port $portArg --workers $workersArg
+  }
+}
+
 if ($Env -eq "dev") {
-  Write-Host "[run] DEV mode: reload enabled at http://$Host:$Port ..."
-  uvicorn main:app --host $Host --port $Port --reload
+  Write-Host "[run] DEV mode: reload enabled at http://${BindHost}:$Port ..."
+  & $runDev $BindHost $Port
 }
 else {
-  Write-Host "[run] PROD mode: starting $Workers workers at http://$Host:$Port ..."
-  uvicorn main:app --host $Host --port $Port --workers $Workers
+  Write-Host "[run] PROD mode: starting $Workers workers at http://${BindHost}:$Port ..."
+  & $runProd $BindHost $Port $Workers
 }
