@@ -39,8 +39,11 @@ yarn-error.log*
 out/
 
 # Database
+*.db
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite3
 
 # OS
 .DS_Store

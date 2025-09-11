@@ -9,8 +9,8 @@
 
 [CmdletBinding()]
 param(
-  [string] $Host = $env:HOST   ? $env:HOST   : "127.0.0.1",
-  [int]    $Port = $env:PORT   ? [int]$env:PORT : 8000,
+  [string] $HostAddress = $(if ($env:HOST) { $env:HOST } else { "127.0.0.1" }),
+  [int]    $Port = $(if ($env:PORT) { [int]$env:PORT } else { 8000 }),
   [switch] $NoReload
 )
 
@@ -22,7 +22,7 @@ try {
   [Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8
 } catch { }
 
-Write-Host "[GreenBudget] Host: $Host  Port: $Port" -ForegroundColor Green
+Write-Host "[GreenBudget] Host: $HostAddress  Port: $Port" -ForegroundColor Green
 
 # Try to activate venv for PowerShell if present
 $activate = Join-Path $PSScriptRoot "venv\Scripts\Activate.ps1"
@@ -38,7 +38,7 @@ if (Test-Path -LiteralPath $activate) {
 }
 
 # Build uvicorn command
-$uvicornArgs = @("main:app", "--host", $Host, "--port", $Port)
+$uvicornArgs = @("main:app", "--host", $HostAddress, "--port", $Port)
 if (-not $NoReload) {
   $uvicornArgs += "--reload"
 }
