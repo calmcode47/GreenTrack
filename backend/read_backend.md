@@ -4,11 +4,11 @@
 GreenBudget is a privacy-first FastAPI service that computes transparent, region-aware carbon footprints and returns explainable recommendations with minimal data collection. This document covers quick start, configuration, endpoints, models, factors, explainability, storage/privacy, observability, and a concise changelog for judges and contributors.
 
 ## Quick start
-1. python -m venv venv
-2. source venv/bin/activate  (Windows: venv\Scripts\activate)
-3. pip install -r requirements.txt
-4. uvicorn main:app --reload --port 8000
-5. Open http://127.0.0.1:8000/docs to explore and test endpoints.
+ python -m venv venv
+ source venv/bin/activate  (Windows: venv\Scripts\activate)
+ pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+ Open http://127.0.0.1:8000/docs to explore and test endpoints.
 
 Notes
 - OpenAPI is available at /docs.
