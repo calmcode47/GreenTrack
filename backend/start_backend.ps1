@@ -1,94 +1,81 @@
-<# start_backend.ps1 — GreenBudget Backend launcher (Windows PowerShell 5+ / PowerShell 7+) #>
+# start_backend.ps1
+# Usage:
+#   ./start_backend.ps1 -Mode dev -Port 8000 -AppModule 'main:app' -EnvFile '.env'
+#   ./start_backend.ps1 -Mode prod -Port 8000
+# Notes:
+#   - Prefers `uv run --env-file` for fast runs with dotenv loading.
+#   - Falls back to `uvicorn --env-file` (uvicorn[standard]) or `py/python -m uvicorn`.
+#   - Dev: --reload. Prod: no reload, sets WEB_CONCURRENCY if unset from logical CPU count.
 
+[CmdletBinding()]
 param(
-  [string]$BindHost = "0.0.0.0",
-  [int]$Port = 8000,
-  [int]$Workers = 4,
-  [ValidateSet("dev","prod")]
-  [string]$Env = "dev"
+  [ValidateSet('dev','prod')]
+  [string] $Mode = 'dev',
+  [int]    $Port = 8000,
+  [string] $AppModule = 'main:app',
+  [string] $EnvFile = '.env',
+  [string] $BindHost = '0.0.0.0'   # renamed from $Host to avoid automatic variable collision
 )
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = 'Stop'
 
-# Allow environment variables to override defaults (session-scoped)
-if ($env:HOST)    { $BindHost = $env:HOST }
-if ($env:PORT)    { $Port     = [int]$env:PORT }
-if ($env:WORKERS) { $Workers  = [int]$env:WORKERS }
-if ($env:ENV)     { $Env      = $env:ENV }
-
-Write-Host ""
-Write-Host "==========================================="
-Write-Host " GreenBudget Backend Startup (PowerShell)"
-Write-Host " HOST=$BindHost PORT=$Port ENV=$Env WORKERS=$Workers"
-Write-Host "==========================================="
-Write-Host ""
-
-# Pick Python launcher
-$Python = $null
-if (Get-Command py -ErrorAction SilentlyContinue) { $Python = "py -3" }
-elseif (Get-Command python -ErrorAction SilentlyContinue) { $Python = "python" }
-else { throw "No Python launcher found (py or python)." }
-
-# Create venv if missing
-$venvPath = ".\.venv"
-$activateScript = ".\.venv\Scripts\Activate.ps1"
-
-if (-not (Test-Path $venvPath)) {
-  Write-Host "[setup] Creating virtual environment .venv ..."
-  & $Python -m venv .venv
+# Prepare dotenv flags if file exists
+$envFlags = @()
+if (Test-Path -LiteralPath $EnvFile) {
+  $envFlags = @('--env-file', $EnvFile)
+} else {
+  Write-Host "Notice: ENV file '$EnvFile' not found; continuing without dotenv." -ForegroundColor Yellow
 }
 
-# Activate venv (PowerShell uses Activate.ps1)
-if (-not (Test-Path $activateScript)) {
-  throw "Activate script not found: $activateScript"
-}
-. $activateScript
-
-# Upgrade pip and install dependencies
-Write-Host "[setup] Upgrading pip ..."
-python -m pip install --upgrade pip
-
-if (Test-Path ".\requirements.txt") {
-  Write-Host "[deps] Installing from requirements.txt ..."
-  pip install -r requirements.txt
-}
-else {
-  Write-Host "[deps] requirements.txt not found; installing minimal stack ..."
-  pip install "fastapi[standard]" "uvicorn[standard]"
-}
-
-# Initialize database schema (idempotent)
-Write-Host "[db] Initializing database (migrations if needed) ..."
-python -c "from db import init_db; init_db(); print('DB ready')"
-
-# Export runtime env (session-scoped)
-if (-not $env:SECRET_KEY) { $env:SECRET_KEY = "change-me-dev-secret" }
-# Optional:
-# $env:AI_INGEST_URL = "http://localhost:9000/ingest"
-# $env:DB_FILE = "$PWD\data.db"
-
-# Run server (use uvicorn if entrypoint available, else python -m uvicorn)
-$runDev = { param($hostArg, $portArg)
-  if (Get-Command uvicorn -ErrorAction SilentlyContinue) {
-    uvicorn main:app --host $hostArg --port $portArg --reload
-  } else {
-    python -m uvicorn main:app --host $hostArg --port $portArg --reload
+# In prod, set WEB_CONCURRENCY if absent (Uvicorn reads this)
+if ($Mode -eq 'prod' -and -not $env:WEB_CONCURRENCY) {
+  try {
+    $logical = (Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors
+    if (-not $logical) { $logical = [int]($env:NUMBER_OF_PROCESSORS) }
+    if (-not $logical -or $logical -lt 1) { $logical = 1 }
+    $env:WEB_CONCURRENCY = [string]$logical
+  } catch {
+    $env:WEB_CONCURRENCY = '1'
   }
 }
 
-$runProd = { param($hostArg, $portArg, $workersArg)
-  if (Get-Command uvicorn -ErrorAction SilentlyContinue) {
-    uvicorn main:app --host $hostArg --port $portArg --workers $workersArg
-  } else {
-    python -m uvicorn main:app --host $hostArg --port $portArg --workers $workersArg
-  }
+# Build base uvicorn args
+$uvicornArgs = @($AppModule, '--host', $BindHost, '--port', "$Port")
+if ($Mode -eq 'dev') { $uvicornArgs += '--reload' }
+# Append env-file flags to uvicorn when not using uv
+$uvicornArgsWithEnv = $uvicornArgs + $envFlags
+
+function Invoke-Cmd($exe, $cmdArgs) {
+  Write-Host "Starting: $exe $($cmdArgs -join ' ')" -ForegroundColor Cyan
+  & $exe @cmdArgs
+  return $LASTEXITCODE
 }
 
-if ($Env -eq "dev") {
-  Write-Host "[run] DEV mode: reload enabled at http://${BindHost}:$Port ..."
-  & $runDev $BindHost $Port
+# 1) Prefer uv
+if (Get-Command uv -ErrorAction SilentlyContinue) {
+  # uv: pass --env-file to uv; run uvicorn without --env-file (subprocess inherits env)
+  $uvArgs = @('run') + $envFlags + @('--', 'uvicorn') + $uvicornArgs
+  $code = Invoke-Cmd 'uv' $uvArgs
+  exit $code
 }
-else {
-  Write-Host "[run] PROD mode: starting $Workers workers at http://${BindHost}:$Port ..."
-  & $runProd $BindHost $Port $Workers
+
+# 2) Fallback: uvicorn executable (supports --env-file with uvicorn[standard])
+if (Get-Command uvicorn -ErrorAction SilentlyContinue) {
+  $code = Invoke-Cmd 'uvicorn' $uvicornArgsWithEnv
+  exit $code
 }
+
+# 3) Last resort: Python module invocations
+if (Get-Command py -ErrorAction SilentlyContinue) {
+  $pyArgs = @('-m', 'uvicorn') + $uvicornArgsWithEnv
+  $code = Invoke-Cmd 'py' $pyArgs
+  exit $code
+}
+if (Get-Command python -ErrorAction SilentlyContinue) {
+  $pyArgs = @('-m', 'uvicorn') + $uvicornArgsWithEnv
+  $code = Invoke-Cmd 'python' $pyArgs
+  exit $code
+}
+
+Write-Error "Neither 'uv', 'uvicorn', 'py', nor 'python' was found on PATH. Install uv (docs.astral.sh/uv) or uvicorn[standard] and try again."
+exit 1

@@ -1,141 +1,204 @@
 # schemas.py
+# Python 3.13+. Pydantic v2 schemas for API I/O with strict configs, ORM serialization, and helpful utilities.
+
 from __future__ import annotations
 
-from typing import List, Optional
-from pydantic import BaseModel, Field, ConfigDict
+from datetime import datetime, timezone
+from decimal import Decimal
+from typing import Any, Dict, List, Optional
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_serializer
+
+# If model_utils.py is present (as provided earlier), you can also import BaseSchema/Page there.
+# Here we keep schemas.py self-contained.
 
 
-class ConsumptionData(BaseModel):
+class BaseSchema(BaseModel):
     """
-    Inputs for footprint calculation.
-    All numeric fields are non-negative floats representing totals over the chosen period.
+    Strict Pydantic v2 base model with ORM attribute support.
     """
     model_config = ConfigDict(
-        str_strip_whitespace=True,
+        from_attributes=True,     # replaces v1 orm_mode
         extra="forbid",
-        validate_default=True,
-        json_schema_extra={
-            "examples": [
-                {
-                    "car_km": 100.0,
-                    "bus_km": 20.0,
-                    "train_km": 10.0,
-                    "flight_hrs": 0.0,
-                    "electricity_kwh": 180.0,
-                    "meat_kg": 3.0,
-                    "region": "IN",
-                    "unit_period": "weekly",
-                }
-            ]
-        },
+        populate_by_name=True,
+        str_strip_whitespace=True,
+        ser_json_inf_nan="null",  # be explicit on NaN/Inf
     )
 
-    car_km: float = Field(0.0, ge=0, description="Kilometers driven by car in the period")
-    bus_km: float = Field(0.0, ge=0, description="Kilometers by bus in the period")
-    train_km: float = Field(0.0, ge=0, description="Kilometers by train in the period")
-    flight_hrs: float = Field(0.0, ge=0, description="Flight hours in the period")
-    electricity_kwh: float = Field(0.0, ge=0, description="Electricity consumption in kWh")
-    meat_kg: float = Field(0.0, ge=0, description="Kilograms of red meat consumed")
+    # Common JSON serializers
+    @field_serializer("created_at", "updated_at", check_fields=False)
+    def _ser_dt(self, v: Optional[datetime], _info):
+        if v is None:
+            return None
+        # Ensure ISO 8601 with timezone
+        if v.tzinfo is None:
+            v = v.replace(tzinfo=timezone.utc)
+        return v.astimezone(timezone.utc).isoformat()
 
-    region: Optional[str] = Field(
+    @field_serializer("id", check_fields=False)
+    def _ser_uuid(self, v: Optional[UUID], _info):
+        return str(v) if v is not None else None
+
+    @field_serializer("amount", check_fields=False)
+    def _ser_decimal(self, v: Optional[Decimal], _info):
+        return float(v) if v is not None else None
+
+
+# ---------- User ----------
+
+class UserBase(BaseSchema):
+    email: str = Field(..., max_length=320)
+    name: str = Field(..., max_length=160)
+
+
+class UserCreate(UserBase):
+    pass
+
+
+class UserUpdate(BaseSchema):
+    name: Optional[str] = Field(None, max_length=160)
+
+
+class UserRead(UserBase):
+    id: int
+    created_at: datetime
+
+    @computed_field  # included in output; computed at serialization time
+    @property
+    def first_name(self) -> Optional[str]:
+        parts = (self.name or "").split()
+        return parts if parts else None
+
+    @computed_field
+    @property
+    def last_name(self) -> Optional[str]:
+        parts = (self.name or "").split(maxsplit=1)
+        return parts[22] if len(parts) == 2 else None
+
+
+# ---------- Project ----------
+
+class ProjectBase(BaseSchema):
+    name: str = Field(..., max_length=160)
+
+
+class ProjectCreate(ProjectBase):
+    pass
+
+
+class ProjectUpdate(BaseSchema):
+    name: Optional[str] = Field(None, max_length=160)
+
+
+class ProjectRead(ProjectBase):
+    id: int
+    created_at: datetime
+
+
+# ---------- Membership ----------
+
+class MembershipBase(BaseSchema):
+    user_id: int
+    project_id: int
+    role: str = Field(..., max_length=32)
+
+
+class MembershipCreate(MembershipBase):
+    pass
+
+
+class MembershipRead(MembershipBase):
+    id: int
+    created_at: datetime
+
+
+# ---------- Transaction ----------
+
+class TransactionBase(BaseSchema):
+    user_id: int
+    amount: Decimal = Field(..., ge=0)
+    currency: str = Field("USD", min_length=3, max_length=3)
+
+
+class TransactionCreate(TransactionBase):
+    pass
+
+
+class TransactionRead(TransactionBase):
+    id: int
+    created_at: datetime
+
+    @computed_field
+    @property
+    def month_label(self) -> str:
+        """
+        Helpful for charting: 'Mon YYYY' label derived from created_at.
+        """
+        dt = self.created_at
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.strftime("%b %Y")
+
+
+# ---------- Chart payloads (for react-chartjs-2) ----------
+
+class ChartDataset(BaseSchema):
+    label: str
+    data: List[float]
+
+
+class ChartData(BaseSchema):
+    labels: List[str]
+    datasets: List[ChartDataset]
+
+
+# ---------- AI payloads (optional centralization) ----------
+
+class AIRequest(BaseSchema):
+    prompt: str = Field(..., min_length=1)
+    system: Optional[str] = None
+    temperature: float = Field(0.2, ge=0.0, le=2.0)
+    extra: Optional[Dict[str, Any]] = None
+
+
+class AIResponse(BaseSchema):
+    text: str
+
+
+# ---------- Pagination primitives ----------
+
+class PageMeta(BaseSchema):
+    page: int = Field(1, ge=1)
+    size: int = Field(50, ge=1, le=1000)
+    total: int = Field(0, ge=0)
+    pages: int = Field(0, ge=0)
+    has_next: bool = False
+    has_prev: bool = False
+
+
+class PageUsers(BaseSchema):
+    items: List[UserRead]
+    meta: PageMeta
+
+
+class PageProjects(BaseSchema):
+    items: List[ProjectRead]
+    meta: PageMeta
+
+
+class PageTransactions(BaseSchema):
+    items: List[TransactionRead]
+    meta: PageMeta
+
+
+# ---------- Query parameter schemas (optional) ----------
+
+class ListParams(BaseSchema):
+    page: int = Field(1, ge=1)
+    size: int = Field(50, ge=1, le=1000)
+    search: Optional[str] = None
+    ordering: Optional[str] = Field(
         default=None,
-        description="Region code for emission factors, e.g., 'EU', 'US', 'IN'",
-        examples=["EU", "US", "IN"],
+        description="Comma-separated ordering, e.g. 'name,-created_at'",
     )
-    unit_period: Optional[str] = Field(
-        default="weekly",
-        description="Period of data: daily/weekly/monthly",
-        examples=["daily", "weekly", "monthly"],
-    )
-
-
-class FootprintBreakdown(BaseModel):
-    """
-    Category-wise emissions and total, in kilograms of CO₂.
-    """
-    model_config = ConfigDict(
-        json_schema_extra={
-            "examples": [
-                {
-                    "car": 17.0,
-                    "bus": 2.1,
-                    "train": 0.35,
-                    "flight": 0.0,
-                    "electricity": 84.6,
-                    "meat": 81.0,
-                    "total": 185.05,
-                }
-            ]
-        }
-    )
-
-    car: float
-    bus: float
-    train: float
-    flight: float
-    electricity: float
-    meat: float
-    total: float
-
-
-class Explanation(BaseModel):
-    """
-    Human-readable math and provenance for each category.
-    Example: "100.0 × 0.17 kg/km = 17.0 kg", source "Our World in Data".
-    """
-    category: str = Field(description="Category name, e.g. car, bus, train, flight, electricity, meat")
-    formula: str = Field(description="String showing the exact math performed")
-    value: float = Field(description="Computed kg CO₂ for this category")
-    source: str = Field(description="Short source label for the factor used")
-
-
-class CalculateResponse(BaseModel):
-    """
-    Footprint calculation response.
-    The additional fields 'factor_version' and 'explanations' are optional and additive,
-    so existing clients that only read 'breakdown' and 'message' continue to work.
-    """
-    breakdown: FootprintBreakdown
-    message: str = "calculated successfully"
-
-    # Optional, additive metadata (safe if backend omits them)
-    factor_version: Optional[str] = Field(
-        default=None, description="Version tag of emission factor registry used"
-    )
-    explanations: Optional[List[Explanation]] = Field(
-        default=None, description="Per-category math details and factor source labels"
-    )
-
-
-class RecommendationItem(BaseModel):
-    """
-    One explainable recommendation item.
-    """
-    title: str
-    reason: str
-    estimated_saving_kg: float = Field(ge=0, description="Estimated weekly saving in kg CO₂")
-
-
-class RecommendationsResponse(BaseModel):
-    """
-    Up to 3 recommendations for reducing emissions, ordered by impact.
-    """
-    recommendations: List[RecommendationItem]
-
-
-# Optional: Auth-related schemas (non-breaking additions)
-class SignupRequest(BaseModel):
-    """
-    Signup payload for creating a user.
-    """
-    model_config = ConfigDict(extra="forbid")
-    username: str = Field(min_length=3, max_length=64)
-    password: str = Field(min_length=6, max_length=128)
-
-
-class TokenResponse(BaseModel):
-    """
-    OAuth2 Password flow token response.
-    """
-    access_token: str
-    token_type: str = "bearer"

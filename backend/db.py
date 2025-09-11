@@ -1,241 +1,193 @@
 # db.py
+# Python 3.13+, SQLAlchemy 2.x async engine/session for PostgreSQL (asyncpg).
 from __future__ import annotations
 
 import os
-import sqlite3
-import threading
-import time
-from pathlib import Path
-from typing import Dict, List, Any, Optional, Iterable, Callable
+from contextlib import asynccontextmanager
+from typing import AsyncIterator, Optional
+
+from sqlalchemy.ext.asyncio import (
+    create_async_engine,
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+)
+from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy import MetaData, text
+from sqlalchemy.pool import NullPool
+
+# ----------------------------
+# Environment & metadata
+# ----------------------------
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+asyncpg://postgres:postgres@localhost:5432/postgres",
+)
+
+# Connection pool tuning
+DB_POOL_SIZE = int(os.getenv("DB_POOL_SIZE", "10"))
+DB_MAX_OVERFLOW = int(os.getenv("DB_MAX_OVERFLOW", "20"))
+DB_POOL_RECYCLE_S = int(os.getenv("DB_POOL_RECYCLE_S", "1800"))  # recycle stale conns
+DB_USE_NULLPOOL = os.getenv("DB_USE_NULLPOOL", "0") == "1"       # set to 1 for PgBouncer
+
+# Statement timeout & application name (database-level)
+DB_STATEMENT_TIMEOUT_MS = os.getenv("DB_STATEMENT_TIMEOUT_MS", "30000")  # 30s
+DB_APP_NAME = os.getenv("DB_APP_NAME", "backend-service")
+
+# Driver-side command timeout (application-level)
+DB_COMMAND_TIMEOUT_S = float(os.getenv("DB_COMMAND_TIMEOUT_S", "60"))
+
+# SQLAlchemy echo
+DB_ECHO = os.getenv("DB_ECHO", "0") == "1"
+
+# Naming conventions for deterministic constraint names (nice with Alembic)
+NAMING_CONVENTIONS = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
+metadata = MetaData(naming_convention=NAMING_CONVENTIONS)
 
 
-# Database file path (override via env DB_FILE)
-DB_FILE = os.getenv("DB_FILE", str(Path(__file__).resolve().parent / "data.db"))
+class Base(DeclarativeBase):
+    metadata = metadata
 
 
-# Light write serialization to reduce contention in demo/concurrent environments
-_WRITE_LOCK = threading.Lock()
+# ----------------------------
+# Engine & session factory
+# ----------------------------
 
-# Detect declared column types on fetch (e.g., DATETIME)
-_DETECT_TYPES = sqlite3.PARSE_DECLTYPES | sqlite3.PARSE_COLNAMES
-
-
-def _connect() -> sqlite3.Connection:
+def _engine_options() -> dict:
     """
-    Create a new SQLite connection with pragmatic defaults for a web backend:
-    - journal_mode=WAL (read concurrency, persistent setting)
-    - synchronous=NORMAL (balanced durability/perf in WAL)
-    - foreign_keys=ON (enforce integrity)
-    - busy_timeout=5000ms (avoid immediate SQLITE_BUSY on transient locks)
-    - row_factory=sqlite3.Row (named access for readability)
-    - autocommit via isolation_level=None
+    Defaults favor reliability in production:
+    - pool_pre_ping: detect and drop dead connections
+    - pool_recycle: avoid reusing connections beyond DB idle timeouts
+    - server_settings: set statement_timeout and application_name at the DB level
+    - command_timeout: driver-side timeout (asyncpg)
     """
-    # Ensure parent dir exists
-    Path(DB_FILE).parent.mkdir(parents=True, exist_ok=True)
+    pool_kwargs = {
+        "pool_pre_ping": True,
+        "pool_recycle": DB_POOL_RECYCLE_S,
+        "echo": DB_ECHO,
+        "connect_args": {
+            # asyncpg specifics
+            "command_timeout": DB_COMMAND_TIMEOUT_S,
+            "server_settings": {
+                "application_name": DB_APP_NAME,
+                "statement_timeout": str(DB_STATEMENT_TIMEOUT_MS),
+            },
+        },
+    }
+    if DB_USE_NULLPOOL:
+        # Recommended when using PgBouncer in transaction mode
+        pool_kwargs["poolclass"] = NullPool
+    else:
+        pool_kwargs["pool_size"] = DB_POOL_SIZE
+        pool_kwargs["max_overflow"] = DB_MAX_OVERFLOW
+    return pool_kwargs
 
-    conn = sqlite3.connect(
-        DB_FILE,
-        timeout=5.0,                 # API-level timeout; busy_timeout PRAGMA is also applied
-        isolation_level=None,        # autocommit (explicit transactions still possible)
-        check_same_thread=False,     # share connection object across threads (we serialize writes)
-        detect_types=_DETECT_TYPES,
-    )
-    conn.row_factory = sqlite3.Row  # named columns access improves maintainability
+
+engine: AsyncEngine = create_async_engine(DATABASE_URL, **_engine_options())
+
+AsyncSessionMaker = async_sessionmaker(
+    engine,
+    expire_on_commit=False,  # avoid implicit lazy refresh after commit in asyncio
+    autoflush=False,
+)
+
+
+# ----------------------------
+# Session scopes & helpers
+# ----------------------------
+
+@asynccontextmanager
+async def session_scope() -> AsyncIterator[AsyncSession]:
+    """
+    Non-transactional session scope. Closes the session when done.
+    Usage:
+      async with session_scope() as session:
+          ...
+    """
+    session = AsyncSessionMaker()
     try:
-        # WAL is persistent and improves read concurrency
-        conn.execute("PRAGMA journal_mode=WAL;")
-        # Balanced durability/perf appropriate for WAL
-        conn.execute("PRAGMA synchronous=NORMAL;")
-        # Enforce foreign keys
-        conn.execute("PRAGMA foreign_keys=ON;")
-        # Back off briefly instead of immediate SQLITE_BUSY
-        conn.execute("PRAGMA busy_timeout=5000;")
-        # Optional: reasonable cache can be configured here if desired
-        # conn.execute("PRAGMA cache_size=-20000;")  # ~20MB if page_size=1KiB
-    except Exception:
-        # PRAGMAs are best-effort; keep going if not supported on platform
-        pass
-    return conn
+        yield session
+    finally:
+        await session.close()
 
 
-def _rows_to_dicts(rows: Iterable[sqlite3.Row]) -> List[Dict[str, Any]]:
-    return [dict(r) for r in rows]
-
-
-def _retry_on_busy(fn: Callable[[], Any], max_tries: int = 3, base_sleep: float = 0.05) -> Any:
+@asynccontextmanager
+async def transactional_session() -> AsyncIterator[AsyncSession]:
     """
-    Execute a DB operation with light retries on SQLITE_BUSY/locked.
-    Even with busy_timeout, some contention scenarios can surface; retry helps smooth spikes.
+    Transactional scope with automatic begin/commit and rollback on errors.
+    Usage:
+      async with transactional_session() as session:
+          # write queries
+          ...
     """
-    tries = 0
-    while True:
+    async with session_scope() as session:
         try:
-            return fn()
-        except sqlite3.OperationalError as e:
-            msg = str(e).lower()
-            if "locked" in msg or "busy" in msg:
-                tries += 1
-                if tries >= max_tries:
-                    raise
-                # Exponential backoff with a small cap
-                time.sleep(min(base_sleep * (2 ** (tries - 1)), 0.5))
-            else:
-                raise
-
-
-def _migrate_schema(conn: sqlite3.Connection) -> None:
-    """
-    Idempotent schema migrations:
-    - entries: persisted footprint inputs + total + region + factor_version
-    - users: credentials for JWT auth (username unique + password_hash)
-    - index: entries.timestamp for basic time-ordered queries
-    """
-    # Entries table
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS entries (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-            car_km REAL DEFAULT 0,
-            bus_km REAL DEFAULT 0,
-            train_km REAL DEFAULT 0,
-            flight_hrs REAL DEFAULT 0,
-            electricity_kwh REAL DEFAULT 0,
-            meat_kg REAL DEFAULT 0,
-            total REAL DEFAULT 0,
-            region TEXT DEFAULT 'GLOBAL',
-            factor_version TEXT DEFAULT 'v1'
-        )
-    """)
-
-    # Add columns defensively for pre-existing DBs
-    try:
-        conn.execute("ALTER TABLE entries ADD COLUMN region TEXT DEFAULT 'GLOBAL'")
-    except Exception:
-        pass
-    try:
-        conn.execute("ALTER TABLE entries ADD COLUMN factor_version TEXT DEFAULT 'v1'")
-    except Exception:
-        pass
-
-    conn.execute("CREATE INDEX IF NOT EXISTS idx_entries_timestamp ON entries(timestamp)")
-
-    # Users table for JWT auth
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            username TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL
-        )
-    """)
-    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username)")
-
-
-def init_db() -> None:
-    """
-    Initialize database file and run idempotent migrations.
-    """
-    with _connect() as conn:
-        _migrate_schema(conn)
-
-
-def save_entry(data: Dict[str, Any]) -> int:
-    """
-    Persist one footprint entry (opt-in privacy; only when caller decides to save).
-    Stores raw inputs plus computed total, region, and factor_version when provided.
-    """
-    def _do():
-        with _connect() as conn:
-            cur = conn.execute("""
-                INSERT INTO entries (
-                    car_km, bus_km, train_km, flight_hrs, electricity_kwh, meat_kg, total, region, factor_version
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                float(data.get("car_km", 0) or 0),
-                float(data.get("bus_km", 0) or 0),
-                float(data.get("train_km", 0) or 0),
-                float(data.get("flight_hrs", 0) or 0),
-                float(data.get("electricity_kwh", 0) or 0),
-                float(data.get("meat_kg", 0) or 0),
-                float(data.get("total", 0) or 0),
-                str(data.get("region", "GLOBAL") or "GLOBAL"),
-                str(data.get("factor_version", "v1") or "v1"),
-            ))
-            return cur.lastrowid
-
-    with _WRITE_LOCK:
-        return _retry_on_busy(_do)
-
-
-def get_history(limit: int = 20) -> List[Dict[str, Any]]:
-    """
-    Return most recent entries, capped to avoid heavy scans in demo/production defaults.
-    """
-    limit = max(1, min(int(limit or 20), 200))
-    with _connect() as conn:
-        cur = conn.execute(f"""
-            SELECT id, timestamp, car_km, bus_km, train_km, flight_hrs,
-                   electricity_kwh, meat_kg, total, region, factor_version
-            FROM entries
-            ORDER BY id DESC
-            LIMIT ?
-        """, (limit,))
-        return _rows_to_dicts(cur.fetchall())
-
-
-def clear_history() -> None:
-    """
-    Delete all entries (irreversible).
-    """
-    def _do():
-        with _connect() as conn:
-            conn.execute("DELETE FROM entries")
-
-    with _WRITE_LOCK:
-        _retry_on_busy(_do)
-
-
-def create_user(username: str, password_hash: str) -> int:
-    """
-    Create a user account (username must be unique).
-    """
-    def _do():
-        with _connect() as conn:
-            cur = conn.execute(
-                "INSERT INTO users (username, password_hash) VALUES (?, ?)",
-                (str(username), str(password_hash)),
-            )
-            return cur.lastrowid
-
-    with _WRITE_LOCK:
-        return _retry_on_busy(_do)
-
-
-def get_user_by_username(username: str) -> Optional[Dict[str, Any]]:
-    """
-    Get user by username with password_hash (for login verification).
-    """
-    with _connect() as conn:
-        cur = conn.execute(
-            "SELECT id, username, password_hash, created_at FROM users WHERE username = ?",
-            (str(username),),
-        )
-        row = cur.fetchone()
-        return dict(row) if row else None
-
-
-def maintain() -> None:
-    """
-    Optional maintenance:
-    - wal_checkpoint(TRUNCATE): checkpoint and truncate WAL to reclaim space
-    - VACUUM: defragment database file (can be I/O intensive; run during low-traffic)
-    """
-    with _connect() as conn:
-        try:
-            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            async with session.begin():
+                yield session
         except Exception:
-            pass
-        try:
-            conn.execute("VACUUM")
-        except Exception:
-            pass
+            await session.rollback()
+            raise
+
+
+# FastAPI dependency (optional)
+async def get_session() -> AsyncIterator[AsyncSession]:
+    """
+    FastAPI dependency example:
+      from fastapi import Depends
+      async def handler(db: AsyncSession = Depends(get_session)): ...
+    """
+    async with session_scope() as session:
+        yield session
+
+
+async def ping_db(timeout_s: Optional[float] = None) -> bool:
+    """
+    Lightweight connectivity/permissions check. Returns True on success.
+    """
+    try:
+        async with engine.connect() as conn:
+            if timeout_s:
+                await conn.exec_driver_sql(f"SET LOCAL statement_timeout = {int(timeout_s*1000)}")
+            await conn.execute(text("SELECT 1"))
+        return True
+    except Exception:
+        return False
+
+
+async def init_db(create: bool = False) -> None:
+    """
+    Initialize metadata for simple apps. Prefer Alembic migrations in production.
+    """
+    if create:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+
+
+async def close_db() -> None:
+    """Dispose engine pool on shutdown."""
+    await engine.dispose()
+
+
+# Optional: Alembic programmatic hook (if alembic is installed)
+async def run_migrations(alembic_ini_path: str = "alembic.ini", revision: str = "head") -> None:
+    """
+    Run Alembic migrations programmatically. Use in CI/CD or bootstrap scripts.
+    """
+    try:
+        from alembic import command
+        from alembic.config import Config
+    except Exception as exc:  # pragma: no cover
+        raise RuntimeError("Alembic not installed. pip install alembic") from exc
+
+    cfg = Config(alembic_ini_path)
+    # Optionally, pass SQLAlchemy URL dynamically:
+    if cfg.get_main_option("sqlalchemy.url") in (None, "", "placeholder"):
+        cfg.set_main_option("sqlalchemy.url", DATABASE_URL.replace("+asyncpg", ""))  # Alembic expects sync URL
+    command.upgrade(cfg, revision)

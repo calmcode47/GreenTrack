@@ -1,301 +1,242 @@
 #!/usr/bin/env python3
-"""
-populate_data.py — Populate GreenBudget/GreenTrack via HTTP API
-
-- Authenticates with JWT (creates user if needed) and posts saved entries
-- Supports structured mock payloads and optional AI ingestion text
-- Resilient HTTP session with retries, timeouts, and backoff
-- Rate-limit friendly (configurable delay) and environment/CLI configurable
-"""
+# populate_data.py
+# Python 3.13+. Load JSON/NDJSON/YAML fixtures (or generate via Faker) into PostgreSQL with async SQLAlchemy + Postgres upserts.
 
 from __future__ import annotations
 
 import os
 import sys
 import json
-import time
+import math
 import argparse
-from typing import Dict, Any, List, Optional
+import asyncio
+import logging
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
+from sqlalchemy import MetaData, Table, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.ext.asyncio import AsyncEngine
 
+# Local DB module (engine and Base metadata)
+from db import engine, Base  # assumes db.py from this project exposes engine/Base
 
-# ----------------------------
-# Configuration (env + CLI)
-# ----------------------------
+# Optional: YAML and Faker
+try:
+    import yaml  # PyYAML
+except Exception:
+    yaml = None  # type: ignore
 
-DEFAULT_BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:8000")
-DEFAULT_USERNAME = os.getenv("AUTH_USERNAME", "demo_user")
-DEFAULT_PASSWORD = os.getenv("AUTH_PASSWORD", "demo_pass_123")
-DEFAULT_REGION = os.getenv("DEFAULT_REGION", "").strip()  # "", "US", "EU", "IN"
-DEFAULT_DELAY_SEC = float(os.getenv("DELAY_SEC", "0.7"))  # align with 10/min limiter
-DEFAULT_TIMEOUT = float(os.getenv("HTTP_TIMEOUT", "10.0"))
-DEFAULT_SOURCE = os.getenv("SOURCE", "mock")  # "mock" or "ai"
-DEFAULT_AI_TEXT = os.getenv("AI_TEXT", "Estimate my weekly footprint from commute and home energy use.")
-DEFAULT_HISTORY_LIMIT = int(os.getenv("HISTORY_LIMIT", "20"))
-
-
-# ----------------------------
-# Resilient HTTP session
-# ----------------------------
-
-def make_session(timeout_sec: float) -> requests.Session:
-    s = requests.Session()
-    retries = Retry(
-        total=5,
-        backoff_factor=0.3,
-        status_forcelist=(429, 500, 502, 503, 504),
-        allowed_methods=frozenset(["GET", "POST"]),
-        raise_on_status=False,
-    )
-    adapter = HTTPAdapter(max_retries=retries, pool_connections=10, pool_maxsize=20)
-    s.mount("http://", adapter)
-    s.mount("https://", adapter)
-    s.headers.update({"Accept": "application/json"})
-    # Per-request timeout will be passed later
-    s.request = _wrap_with_timeout(s.request, timeout_sec)
-    return s
-
-
-def _wrap_with_timeout(fn, timeout_sec: float):
-    def inner(method, url, **kwargs):
-        if "timeout" not in kwargs:
-            kwargs["timeout"] = timeout_sec
-        return fn(method, url, **kwargs)
-    return inner
+try:
+    from faker import Faker
+except Exception:
+    Faker = None  # type: ignore
 
 
 # ----------------------------
-# Auth (JWT via OAuth2 Password)
+# IO helpers
 # ----------------------------
 
-def login(session: requests.Session, base_url: str, username: str, password: str) -> Optional[str]:
-    url = f"{base_url}/login"
-    data = {"username": username, "password": password}
-    r = session.post(url, data=data)
-    if r.status_code == 200:
-        tok = r.json().get("access_token")
-        return tok
-    return None
+def infer_format(path: Path, explicit: Optional[str]) -> str:
+    if explicit:
+        return explicit.lower()
+    ext = path.suffix.lower()
+    if ext in (".json",):
+        return "json"
+    if ext in (".ndjson", ".jsonl"):
+        return "ndjson"
+    if ext in (".yml", ".yaml"):
+        return "yaml"
+    raise ValueError(f"Unsupported file format: {path}")
 
 
-def signup(session: requests.Session, base_url: str, username: str, password: str) -> bool:
-    url = f"{base_url}/signup"
-    payload = {"username": username, "password": password}
-    r = session.post(url, json=payload)
-    # 201 created, or 400 if already exists (treat as acceptable)
-    return r.status_code in (201, 400)
-
-
-def ensure_auth(session: requests.Session, base_url: str, username: str, password: str) -> None:
-    token = login(session, base_url, username, password)
-    if not token:
-        signup(session, base_url, username, password)
-        token = login(session, base_url, username, password)
-    if not token:
-        raise RuntimeError("Authentication failed: unable to obtain access token")
-    session.headers.update({"Authorization": f"Bearer {token}"})
-
-
-# ----------------------------
-# Health check
-# ----------------------------
-
-def check_health(session: requests.Session, base_url: str) -> None:
-    try:
-        r = session.get(f"{base_url}/")
-        if r.status_code != 200:
-            print(f"[warn] Backend not ready: {r.status_code} {r.text}", file=sys.stderr)
-    except Exception as e:
-        print(f"[warn] Health check error: {e}", file=sys.stderr)
-
-
-# ----------------------------
-# Data sources
-# ----------------------------
-
-MOCK_SCENARIOS: List[Dict[str, Any]] = [
-    {
-        "name": "Urban Commuter",
-        "data": {
-            "car_km": 120.0, "bus_km": 30.0, "train_km": 20.0,
-            "flight_hrs": 0.0, "electricity_kwh": 180.0, "meat_kg": 3.5,
-            "region": "US", "unit_period": "weekly"
-        }
-    },
-    {
-        "name": "Frequent Traveler",
-        "data": {
-            "car_km": 80.0, "bus_km": 10.0, "train_km": 50.0,
-            "flight_hrs": 4.0, "electricity_kwh": 220.0, "meat_kg": 5.0,
-            "region": "EU", "unit_period": "weekly"
-        }
-    },
-    {
-        "name": "Eco-Conscious User",
-        "data": {
-            "car_km": 20.0, "bus_km": 40.0, "train_km": 60.0,
-            "flight_hrs": 0.5, "electricity_kwh": 120.0, "meat_kg": 1.0,
-            "region": "IN", "unit_period": "weekly"
-        }
-    },
-    {
-        "name": "High Carbon Lifestyle",
-        "data": {
-            "car_km": 250.0, "bus_km": 5.0, "train_km": 0.0,
-            "flight_hrs": 6.0, "electricity_kwh": 350.0, "meat_kg": 8.0,
-            "region": "US", "unit_period": "weekly"
-        }
-    },
-    {
-        "name": "Student Lifestyle",
-        "data": {
-            "car_km": 10.0, "bus_km": 50.0, "train_km": 25.0,
-            "flight_hrs": 0.0, "electricity_kwh": 100.0, "meat_kg": 2.0,
-            "region": "EU", "unit_period": "weekly"
-        }
-    },
-]
-
-
-def load_scenarios_from_file(path: str) -> List[Dict[str, Any]]:
-    with open(path, "r", encoding="utf-8") as f:
-        payload = json.load(f)
-    scenarios: List[Dict[str, Any]] = []
-    if isinstance(payload, list):
-        for i, item in enumerate(payload, start=1):
-            if isinstance(item, dict) and "data" in item and isinstance(item["data"], dict):
-                scenarios.append({"name": item.get("name") or f"Scenario {i}", "data": item["data"]})
-            elif isinstance(item, dict):
-                scenarios.append({"name": f"Scenario {i}", "data": item})
-    return scenarios
+def load_records(path: Path, fmt: str) -> List[Dict[str, Any]]:
+    if fmt == "json":
+        with path.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, list):
+            raise ValueError("JSON must be an array of objects")
+        return data
+    if fmt == "ndjson":
+        rows: List[Dict[str, Any]] = []
+        with path.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                rows.append(json.loads(line))
+        return rows
+    if fmt == "yaml":
+        if yaml is None:
+            raise RuntimeError("PyYAML not installed; pip install pyyaml")
+        with path.open("r", encoding="utf-8") as f:
+            data = yaml.safe_load(f)
+        if not isinstance(data, list):
+            raise ValueError("YAML must be a list of mappings")
+        return data
+    raise ValueError(f"Unsupported fmt: {fmt}")
 
 
 # ----------------------------
-# Senders
+# Reflection helpers
 # ----------------------------
 
-def send_calculate(session: requests.Session, base_url: str, item: Dict[str, Any]) -> Optional[float]:
-    url = f"{base_url}/calculate_footprint/"
-    params = {"save": "true"}
-    r = session.post(url, params=params, json=item["data"])
-    if r.status_code == 200:
-        result = r.json()
-        return float(result["breakdown"]["total"])
-    else:
-        print(f"[fail] {item.get('name', 'mock')} -> {r.status_code}: {r.text}", file=sys.stderr)
-        return None
+async def reflect_table(async_engine: AsyncEngine, table_name: str) -> Table:
+    """
+    Reflect a table definition from the database for safe column mapping.
+    """
+    async with async_engine.begin() as conn:
+        def _reflect(sync_conn):
+            md = MetaData(naming_convention=Base.metadata.naming_convention or None)
+            return Table(table_name, md, autoload_with=sync_conn)
+        tbl = await conn.run_sync(_reflect)
+        return tbl
 
 
-def send_ai(session: requests.Session, base_url: str, text: str, region: Optional[str]) -> Optional[float]:
-    url = f"{base_url}/ai/ingest"
-    params = {"save": "true"}
-    if region:
-        params["region"] = region
-    r = session.post(url, params=params, json={"text": text})
-    if r.status_code == 200:
-        result = r.json()
-        return float(result["breakdown"]["total"])
-    else:
-        print(f"[fail] ai -> {r.status_code}: {r.text}", file=sys.stderr)
-        return None
-
-
-def print_history_count(session: requests.Session, base_url: str, limit: int) -> None:
-    r = session.get(f"{base_url}/history/", params={"limit": str(limit)})
-    if r.status_code == 200:
-        history = r.json().get("history", [])
-        print(f"\nTotal entries in database: {len(history)}")
-    else:
-        print(f"[warn] history -> {r.status_code}: {r.text}", file=sys.stderr)
+def project_rows_to_columns(rows: List[Dict[str, Any]], columns: Sequence[str]) -> List[Dict[str, Any]]:
+    """
+    Keep only keys that match actual table columns to avoid unexpected insert errors.
+    """
+    colset = set(columns)
+    out: List[Dict[str, Any]] = []
+    for r in rows:
+        out.append({k: v for k, v in r.items() if k in colset})
+    return out
 
 
 # ----------------------------
-# CLI & main
+# Faker generator (optional)
+# ----------------------------
+
+def generate_rows_with_faker(table: Table, count: int, seed: Optional[int]) -> List[Dict[str, Any]]:
+    if Faker is None:
+        raise RuntimeError("Faker not installed; pip install Faker")
+    fake = Faker()
+    if seed is not None:
+        Faker.seed(seed)
+        fake.random.seed(seed)
+
+    rows: List[Dict[str, Any]] = []
+    cols = [c.name for c in table.columns if not getattr(c, "autoincrement", False)]
+    for _ in range(count):
+        rec: Dict[str, Any] = {}
+        for name in cols:
+            lname = name.lower()
+            if "email" in lname:
+                rec[name] = fake.unique.email()
+            elif lname in ("name",) or lname.endswith("_name"):
+                rec[name] = fake.name()
+            elif "phone" in lname:
+                rec[name] = fake.phone_number()
+            elif "address" in lname:
+                rec[name] = fake.address()
+            elif "city" in lname:
+                rec[name] = fake.city()
+            elif "country" in lname:
+                rec[name] = fake.country()
+            elif "created" in lname or "updated" in lname or lname.endswith("_at"):
+                rec[name] = fake.date_time_this_decade()
+            elif "amount" in lname or "price" in lname or "total" in lname:
+                rec[name] = round(fake.pyfloat(left_digits=3, right_digits=2, positive=True, min_value=1, max_value=9999), 2)
+            elif lname.endswith("_id"):
+                rec[name] = fake.random_int(1, 1_000_000)
+            else:
+                rec[name] = fake.word()
+        rows.append(rec)
+    return rows
+
+
+# ----------------------------
+# Upsert / insert logic
+# ----------------------------
+
+async def bulk_upsert_table(
+    table: Table,
+    rows: List[Dict[str, Any]],
+    conflict_cols: Sequence[str] | None,
+    update_cols: Sequence[str] | None,
+    batch_size: int,
+) -> int:
+    """
+    Execute INSERT ... ON CONFLICT for rows in batches, returning the number of attempted inserts.
+    """
+    if not rows:
+        return 0
+
+    total = 0
+    for i in range(0, len(rows), batch_size):
+        chunk = rows[i : i + batch_size]
+        stmt = pg_insert(table).values(chunk)
+        if conflict_cols:
+            if update_cols:
+                stmt = stmt.on_conflict_do_update(
+                    index_elements=list(conflict_cols),
+                    set_={c: getattr(stmt.excluded, c) for c in update_cols},
+                )
+            else:
+                stmt = stmt.on_conflict_do_nothing(index_elements=list(conflict_cols))
+        async with engine.begin() as conn:
+            await conn.execute(stmt)
+        total += len(chunk)
+    return total
+
+
+# ----------------------------
+# CLI / main
 # ----------------------------
 
 def parse_args() -> argparse.Namespace:
-    ap = argparse.ArgumentParser(description="Populate backend with saved entries via API (mock or AI).")
-    ap.add_argument("--base-url", default=DEFAULT_BASE_URL, help="Backend base URL")
-    ap.add_argument("--username", default=DEFAULT_USERNAME, help="Auth username")
-    ap.add_argument("--password", default=DEFAULT_PASSWORD, help="Auth password")
-    ap.add_argument("--source", default=DEFAULT_SOURCE, choices=["mock", "ai"], help="Data source")
-    ap.add_argument("--ai-text", default=DEFAULT_AI_TEXT, help="Text for AI ingestion (when --source ai)")
-    ap.add_argument("--region", default=DEFAULT_REGION, help="Region override (US, EU, IN), optional")
-    ap.add_argument("--delay", type=float, default=DEFAULT_DELAY_SEC, help="Delay seconds between requests")
-    ap.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="HTTP timeout seconds")
-    ap.add_argument("--history-limit", type=int, default=DEFAULT_HISTORY_LIMIT, help="History entries to fetch")
-    ap.add_argument("--input", help="Optional JSON file with scenarios")
-    return ap.parse_args()
+    p = argparse.ArgumentParser(description="Populate a PostgreSQL table from fixtures with async SQLAlchemy and upserts.")
+    p.add_argument("--table", required=True, help="Target table name (schema.table or table).")
+    p.add_argument("--file", help="Fixture file (.json, .ndjson/.jsonl, .yml/.yaml).")
+    p.add_argument("--format", choices=["json", "ndjson", "yaml", "auto"], default="auto", help="Input format; auto by extension.")
+    p.add_argument("--batch-size", type=int, default=5000, help="Batch size.")
+    p.add_argument("--conflict-cols", nargs="*", help="Columns to use as ON CONFLICT target.")
+    p.add_argument("--update-cols", nargs="*", help="Columns to update on conflict; omit for DO NOTHING.")
+    p.add_argument("--generate", type=int, default=0, help="Generate N rows with Faker instead of reading a file.")
+    p.add_argument("--seed", type=int, default=None, help="Deterministic Faker seed.")
+    return p.parse_args()
 
 
-def main():
-    # Windows console UTF-8 support (optional)
-    if sys.platform == "win32":
-        try:
-            import codecs
-            sys.stdout = codecs.getwriter("utf-8")(sys.stdout.detach())
-        except Exception:
-            pass
+async def main_async(args: argparse.Namespace) -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
 
-    args = parse_args()
-    session = make_session(args.timeout)
+    table = await reflect_table(engine, args.table)
 
-    # Health check (non-fatal)
-    check_health(session, args.base_url)
-
-    # Ensure auth (JWT via OAuth2 Password flow)
-    try:
-        ensure_auth(session, args.base_url, args.username, args.password)
-        print(f"Authenticated as '{args.username}'")
-    except Exception as e:
-        print(f"[fatal] auth failed: {e}", file=sys.stderr)
-        sys.exit(1)
-
-    # Load scenarios
-    scenarios = None
-    if args.input:
-        try:
-            scenarios = load_scenarios_from_file(args.input)
-        except Exception as e:
-            print(f"[warn] Failed to read {args.input}: {e}; falling back to built-in scenarios")
-    if scenarios is None:
-        scenarios = MOCK_SCENARIOS
-
-    # Execute flow
-    if args.source == "mock":
-        print("Adding mock scenarios (saved=true)...")
-        for i, item in enumerate(scenarios, start=1):
-            # optional region override
-            if args.region:
-                item = {"name": item["name"], "data": {**item["data"], "region": args.region}}
-            try:
-                total = send_calculate(session, args.base_url, item)
-                if total is not None:
-                    print(f"#{i:02d} {item['name']}: {total:.2f} kg CO2/week - OK")
-                else:
-                    print(f"#{i:02d} {item['name']}: FAILED", file=sys.stderr)
-            except Exception as e:
-                print(f"#{i:02d} {item['name']}: ERROR - {e}", file=sys.stderr)
-            time.sleep(max(args.delay, 0.0))
+    if args.generate > 0:
+        rows = generate_rows_with_faker(table, args.generate, args.seed)
     else:
-        print("Adding AI-ingested entry (saved=true)...")
-        try:
-            total = send_ai(session, args.base_url, args.ai_text, args.region or None)
-            if total is not None:
-                print(f"AI: {total:.2f} kg CO2/week - OK")
-            else:
-                print("AI: FAILED", file=sys.stderr)
-        except Exception as e:
-            print(f"AI: ERROR - {e}", file=sys.stderr)
+        if not args.file:
+            raise ValueError("Either --file or --generate is required")
+        path = Path(args.file)
+        fmt = infer_format(path, None if args.format == "auto" else args.format)
+        raw_rows = load_records(path, fmt)
+        rows = project_rows_to_columns(raw_rows, [c.name for c in table.columns])
 
-    # Show history count
+    # If update-cols unspecified but conflict-cols present, default to updating all non-conflict writeable columns
+    conflict_cols = args.conflict_cols or []
+    update_cols = args.update_cols
+    if conflict_cols and update_cols is None:
+        non_conflict = [c.name for c in table.columns if c.name not in set(conflict_cols)]
+        # exclude primary key if it overlaps, and exclude generated/identity columns
+        update_cols = [c for c in non_conflict if not getattr(table.c[c].server_default, "arg", None)]
+
+    inserted = await bulk_upsert_table(
+        table=table,
+        rows=rows,
+        conflict_cols=conflict_cols,
+        update_cols=update_cols,
+        batch_size=args.batch_size,
+    )
+    logging.info("Processed %d rows into %s.", inserted, args.table)
+
+
+def main() -> None:
+    args = parse_args()
     try:
-        print_history_count(session, args.base_url, args.history_limit)
-    except Exception as e:
-        print(f"[warn] history check error: {e}", file=sys.stderr)
+        asyncio.run(main_async(args))
+    except KeyboardInterrupt:
+        print("Interrupted.", file=sys.stderr)
 
 
 if __name__ == "__main__":

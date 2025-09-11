@@ -1,82 +1,86 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal ENABLEDELAYEDEXPANSION
 
-REM ==========================================
-REM GreenBudget Backend - Windows launcher
-REM - Creates venv if missing and installs deps
-REM - Initializes DB schema
-REM - Runs Uvicorn (reload in dev, workers in prod)
-REM ==========================================
+REM -----------------------------------------------------------------------------
+REM start_backend.bat
+REM Usage:
+REM   start_backend.bat [dev|prod] [port] [app_module] [env_file]
+REM Defaults:
+REM   mode=dev, port=8000, host=0.0.0.0, app_module=main:app, env_file=.env
+REM Notes:
+REM   - Prefers 'uv run --env-file' for fast, reproducible runs with dotenv loading.
+REM   - Falls back to 'uvicorn --env-file' (requires uvicorn[standard]) or 'py -m uvicorn'.
+REM -----------------------------------------------------------------------------
 
-REM -------- Config (override via environment) --------
-if "%HOST%"=="" set HOST=0.0.0.0
-if "%PORT%"=="" set PORT=8000
-if "%WORKERS%"=="" set WORKERS=4
-if "%ENV%"=="" set ENV=dev
+set "MODE=%~1"
+if "%MODE%"=="" set "MODE=dev"
 
-REM Secrets and integration endpoints (set securely in real deployments)
-if "%SECRET_KEY%"=="" set SECRET_KEY=change-me-dev-secret
-REM Example: set AI_INGEST_URL=http://localhost:9000/ingest
-REM Example: set DB_FILE=%CD%\data.db
+set "PORT=%~2"
+if "%PORT%"=="" set "PORT=8000"
+
+set "APP_MODULE=%~3"
+if "%APP_MODULE%"=="" set "APP_MODULE=main:app"
+
+set "ENV_FILE=%~4"
+if "%ENV_FILE%"=="" set "ENV_FILE=.env"
+
+set "HOST=0.0.0.0"
+
+REM Prepare flags for .env if present/explicit
+set "ENV_FLAGS="
+if exist "%ENV_FILE%" (
+  set "ENV_FLAGS=--env-file %ENV_FILE%"
+) else (
+  echo Notice: ENV file "%ENV_FILE%" not found; continuing without dotenv.
+)
+
+REM In prod, size concurrency. Uvicorn honors WEB_CONCURRENCY if set.
+if /I "%MODE%"=="prod" (
+  if "%WEB_CONCURRENCY%"=="" (
+    set "WEB_CONCURRENCY=%NUMBER_OF_PROCESSORS%"
+    REM On very high CPU-count systems, NUMBER_OF_PROCESSORS may reflect a processor group.
+    REM Consider setting WEB_CONCURRENCY explicitly on Windows Server with >64 logical CPUs.
+  )
+)
+
+REM Prefer uv if available
+where uv >NUL 2>&1
+if %ERRORLEVEL%==0 (
+  echo Starting with uv (mode=%MODE%, port=%PORT%)...
+  if /I "%MODE%"=="dev" (
+    uv run %ENV_FLAGS% -- uvicorn %APP_MODULE% --host %HOST% --port %PORT% --reload
+  ) else (
+    uv run %ENV_FLAGS% -- uvicorn %APP_MODULE% --host %HOST% --port %PORT%
+  )
+  goto :EOF
+)
+
+REM Fall back to uvicorn executable
+where uvicorn >NUL 2>&1
+if %ERRORLEVEL%==0 (
+  echo Starting with uvicorn (mode=%MODE%, port=%PORT%)...
+  if /I "%MODE%"=="dev" (
+    uvicorn %APP_MODULE% --host %HOST% --port %PORT% --reload %ENV_FLAGS%
+  ) else (
+    uvicorn %APP_MODULE% --host %HOST% --port %PORT% %ENV_FLAGS%
+  )
+  goto :EOF
+)
+
+REM Last resort: py -m uvicorn (works when Scripts not on PATH)
+where py >NUL 2>&1
+if %ERRORLEVEL%==0 (
+  echo Starting with Python module runner (mode=%MODE%, port=%PORT%)...
+  if /I "%MODE%"=="dev" (
+    py -m uvicorn %APP_MODULE% --host %HOST% --port %PORT% --reload %ENV_FLAGS%
+  ) else (
+    py -m uvicorn %APP_MODULE% --host %HOST% --port %PORT% %ENV_FLAGS%
+  )
+  goto :EOF
+)
 
 echo.
-echo ==========================================
-echo  GreenBudget Backend Startup
-echo  HOST=%HOST% PORT=%PORT% ENV=%ENV% WORKERS=%WORKERS%
-echo ==========================================
+echo ERROR: Neither 'uv', 'uvicorn', nor 'py' was found on PATH.
+echo Install uv (https://docs.astral.sh/uv/) or uvicorn[standard] (pip/uv) and try again.
 echo.
-
-REM -------- Pick Python launcher --------
-where py >nul 2>nul
-if %errorlevel%==0 (
-  set "PY=py -3"
-) else (
-  set "PY=python"
-)
-
-REM -------- Create venv if needed --------
-if not exist ".venv" (
-  echo [setup] Creating virtual environment .venv ...
-  %PY% -m venv .venv || goto :error
-)
-
-REM -------- Activate venv --------
-call .venv\Scripts\activate || goto :error
-
-REM -------- Install dependencies --------
-echo [setup] Upgrading pip ...
-python -m pip install --upgrade pip || goto :error
-
-if exist requirements.txt (
-  echo [deps] Installing from requirements.txt ...
-  pip install -r requirements.txt || goto :error
-) else (
-  echo [deps] requirements.txt not found; installing minimal stack ...
-  pip install "fastapi[standard]" "uvicorn[standard]" || goto :error
-)
-
-REM -------- Initialize database schema --------
-echo [db] Initializing database (migrations if needed) ...
-python -c "from db import init_db; init_db(); print('DB ready')" || goto :error
-
-REM -------- Export runtime env --------
-set SECRET_KEY=%SECRET_KEY%
-REM Optional:
-REM set AI_INGEST_URL=%AI_INGEST_URL%
-REM set DB_FILE=%DB_FILE%
-
-REM -------- Run server --------
-if /I "%ENV%"=="dev" (
-  echo [run] DEV mode: reload enabled at http://%HOST%:%PORT% ...
-  uvicorn main:app --host %HOST% --port %PORT% --reload || goto :error
-) else (
-  echo [run] PROD mode: starting %WORKERS% workers at http://%HOST%:%PORT% ...
-  uvicorn main:app --host %HOST% --port %PORT% --workers %WORKERS% || goto :error
-)
-
-goto :eof
-
-:error
-echo.
-echo [ERROR] Startup failed with exit code %errorlevel%.
-exit /b %errorlevel%
+exit /b 1

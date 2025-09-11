@@ -1,36 +1,30 @@
-# Web framework and server
-fastapi[standard]>=0.115,<0.117  # 0.116.x series; includes uvicorn[standard], orjson, etc.
-uvicorn[standard]>=0.27,<0.31    # explicit for clarity; also pulled by fastapi[standard]
+# Core web framework and server
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
 
-# Data validation and numerics
-pydantic>=2.6,<3
-numpy>=1.24,<3
-pandas>=2.0,<3
+# Database + async stack
+SQLAlchemy==2.0.43
+asyncpg==0.30.0
 
-# ML model loading and explainability (optional)
-scikit-learn>=1.3,<2
-joblib>=1.3,<2
-shap>=0.44,<1
+# Data models and settings (Pydantic v2)
+pydantic==2.11.7
+pydantic-settings==2.10.1
 
-# Auth (JWT + password hashing)
-python-jose[cryptography]>=3.3,<4
-passlib[bcrypt]>=1.7,<2
+# Observability (OpenTelemetry)
+opentelemetry-api==1.36.0
+opentelemetry-sdk==1.36.0
+opentelemetry-exporter-otlp==1.36.0
+opentelemetry-instrumentation-httpx==0.57b0
 
-# Async HTTP client (AI ingestion)
-httpx>=0.24,<1
+# Optional: include httpx if you plan to instrument it directly
+httpx>=0.27,<1.1
 
-# Rate limiting
-slowapi>=0.1.9,<0.2
+# AI providers (enable by env/config)
+openai>=1.105.0,<2
+anthropic==0.66.0
+google-generativeai==0.8.4
 
-# Metrics / Prometheus
-prometheus-fastapi-instrumentator>=7.0,<8
-
-# Tracing (optional)
-opentelemetry-instrumentation-fastapi>=0.56b0,<1
-opentelemetry-sdk>=1.27,<2
-opentelemetry-exporter-otlp>=1.27,<2
-
-# Dev tools (optional; enable as needed)
-# pytest>=7,<9
-# pytest-asyncio>=0.23,<1
-# httpx[cli]>=0.24,<1
+# Utilities
+tenacity>=8.0.0
+PyYAML==6.0.2
+Faker==37.6.0
