@@ -131,6 +131,11 @@ app.add_middleware(
 # Models
 # ----------------------------
 
+class UserCreate(BaseModel):
+    email: str
+    password: str
+    full_name: Optional[str] = None
+
 class AIRequest(BaseModel):
     prompt: str = Field(..., min_length=1)
     system: Optional[str] = None
@@ -204,23 +209,23 @@ async def login_for_access_token(form_data: OAuth2Form = Depends()):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @app.post("/signup", response_model=User)
-async def signup(user_data: UserCreate):
-    if user_data.email in fake_users_db:
+async def signup(username: str = Form(...), password: str = Form(...)):
+    if username in fake_users_db:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email already registered"
         )
     
-    hashed_password = get_password_hash(user_data.password)
+    hashed_password = get_password_hash(password)
     user_dict = {
-        "username": user_data.email,
-        "email": user_data.email,
-        "full_name": user_data.full_name,
+        "username": username,
+        "email": username,
+        "full_name": None,
         "hashed_password": hashed_password,
         "disabled": False
     }
-    fake_users_db[user_data.email] = user_dict
-    return user_dict
+    fake_users_db[username] = user_dict
+    return {"username": username, "email": username, "full_name": None, "disabled": False}
 
 @app.get("/users/me/", response_model=User)
 async def read_users_me(current_user: User = Depends(get_current_active_user)):
