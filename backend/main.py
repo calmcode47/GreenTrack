@@ -208,8 +208,17 @@ async def login_for_access_token(form_data: OAuth2Form = Depends()):
     )
     return {"access_token": access_token, "token_type": "bearer"}
 
+class UserSignup(BaseModel):
+    email: str
+    password: str
+    full_name: Optional[str] = None
+
 @app.post("/signup", response_model=User)
-async def signup(username: str = Form(...), password: str = Form(...)):
+async def signup(user_data: UserSignup):
+    username = user_data.email
+    password = user_data.password
+    full_name = user_data.full_name
+    
     if username in fake_users_db:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -217,15 +226,20 @@ async def signup(username: str = Form(...), password: str = Form(...)):
         )
     
     hashed_password = get_password_hash(password)
-    user_dict = {
+    fake_users_db[username] = {
         "username": username,
         "email": username,
-        "full_name": None,
         "hashed_password": hashed_password,
-        "disabled": False
+        "full_name": full_name,
+        "disabled": False,
     }
-    fake_users_db[username] = user_dict
-    return {"username": username, "email": username, "full_name": None, "disabled": False}
+    
+    return User(
+        username=username,
+        email=username,
+        full_name=full_name,
+        disabled=False
+    )
 
 @app.get("/users/me/", response_model=User)
 async def read_users_me(current_user: User = Depends(get_current_active_user)):
