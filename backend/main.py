@@ -182,11 +182,16 @@ async def recommendations(
 
 
 @app.get("/history/")
+<<<<<<< Updated upstream
 @limiter.limit("20/minute")
 async def history(request: Request, limit: int = Query(20, ge=1, le=200)):
     """Returns recent saved entries if 'save=true' was used in calculations."""
+=======
+async def history(user_id: str = Query(..., description="User ID to filter history"), limit: int = Query(20, ge=1, le=200)):
+    """Returns recent saved entries for a specific user if 'save=true' was used in calculations."""
+>>>>>>> Stashed changes
     try:
-        return {"history": get_history(limit)}
+        return {"history": get_history(limit, user_id)}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"DB read error: {e}")
 
