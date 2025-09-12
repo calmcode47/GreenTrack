@@ -1,0 +1,146 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLogin     DateTime?
+  isActive      Boolean   @default(true)
+
+  accounts         Account[]
+  sessions         Session[]
+  userSessions     UserSession[]
+  analyticsEvents  AnalyticsEvent[]
+  userPermissions  UserPermission[]
+
+  @@map("users")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+enum Role {
+  USER
+  ADMIN
+  GUEST
+}
+
+model UserSession {
+  id          String    @id @default(cuid())
+  userId      String
+  sessionStart DateTime @default(now())
+  sessionEnd  DateTime?
+  ipAddress   String?
+  userAgent   String?
+  duration    Int?      // in seconds
+  pageViews   Int       @default(0)
+  
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("user_sessions")
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  eventType String
+  eventData Json?
+  timestamp DateTime @default(now())
+  pageUrl   String?
+  sessionId String?
+  
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  @@map("analytics_events")
+}
+
+model GlobalMetric {
+  id          String   @id @default(cuid())
+  metricName  String
+  metricValue Float
+  date        DateTime @default(now())
+  hour        Int?
+  
+  @@map("global_metrics")
+}
+
+model Permission {
+  id          String @id @default(cuid())
+  name        String @unique
+  description String?
+  
+  userPermissions UserPermission[]
+  
+  @@map("permissions")
+}
+
+model UserPermission {
+  id           String   @id @default(cuid())
+  userId       String
+  permissionId String
+  grantedAt    DateTime @default(now())
+  
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, permissionId])
+  @@map("user_permissions")
+}
+
+model SystemHealth {
+  id          String   @id @default(cuid())
+  timestamp   DateTime @default(now())
+  cpuUsage    Float?
+  memoryUsage Float?
+  diskUsage   Float?
+  activeUsers Int      @default(0)
+  
+  @@map("system_health")
+}
