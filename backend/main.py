@@ -48,7 +48,7 @@ class Settings(BaseSettings):
 
     # Server
     host: str = os.getenv("HOST", "0.0.0.0")
-    port: int = int(os.getenv("PORT", "8000"))
+    port: int = int(os.getenv("PORT", "8001"))
     debug: bool = os.getenv("DEBUG", "0") == "1"
 
     # Auth
@@ -101,11 +101,11 @@ app.add_middleware(
     expose_headers=["Content-Disposition"],
 )
 
-# Rate limiting
-from fastapi_limiter import FastAPILimiter
-from fastapi_limiter.depends import RateLimiter
-
-limiter = FastAPILimiter(key_func=lambda: "global")
+# Rate limiting (temporarily disabled)
+# from fastapi_limiter import FastAPILimiter
+# from fastapi_limiter.depends import RateLimiter
+# 
+# limiter = FastAPILimiter(key_func=lambda: "global")
 
 # ----------------------------
 # Models
@@ -165,7 +165,7 @@ async def root():
 # ---------- Auth endpoints ----------
 
 @app.post("/signup", status_code=status.HTTP_201_CREATED)
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 async def signup(
     request: Request,
     username: str = Body(..., embed=True),
@@ -180,7 +180,7 @@ async def signup(
 # ---------- Main API endpoints ----------
 
 @app.post("/calculate", response_model=CalculateResponse)
-@limiter.limit("60/hour")
+# @limiter.limit("60/hour")
 async def calculate_footprint(
     payload: ConsumptionData,
     request: Request,
