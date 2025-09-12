@@ -29,14 +29,29 @@ const DashboardPage = () => {
   const [historyData, setHistoryData] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [userId, setUserId] = useState('');
 
   useEffect(() => {
-    fetchHistory();
+    // Get user ID from localStorage
+    const storedUserId = localStorage.getItem('userId');
+    if (storedUserId) {
+      setUserId(storedUserId);
+      fetchHistory(storedUserId);
+    } else {
+      setError('Please enter a User ID in the Data Input page first');
+      setIsLoading(false);
+    }
   }, []);
 
-  const fetchHistory = async () => {
+  const fetchHistory = async (userIdParam: string) => {
+    if (!userIdParam) {
+      setError('User ID is required');
+      setIsLoading(false);
+      return;
+    }
+    
     try {
-      const response = await fetch('http://127.0.0.1:8000/history/?limit=10');
+      const response = await fetch(`http://127.0.0.1:8000/history/?user_id=${encodeURIComponent(userIdParam)}&limit=10`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -154,6 +169,13 @@ const DashboardPage = () => {
               <span className="text-2xl mr-3">⚠️</span>
               <span className="font-semibold">Error loading data: {error}</span>
             </div>
+            {error.includes('User ID') && (
+              <div className="mt-4 text-center">
+                <a href="/data-input" className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded inline-block">
+                  Go to Data Input Page
+                </a>
+              </div>
+            )}
           </div>
         )}
         

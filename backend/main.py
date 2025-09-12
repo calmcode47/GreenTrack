@@ -50,8 +50,8 @@ class Settings(BaseSettings):
     host: str = os.getenv("HOST", "0.0.0.0")
     port: int = int(os.getenv("PORT", "8000"))
     debug: bool = os.getenv("DEBUG", "0") == "1"
-    
-    # Security
+
+    # Auth
     jwt_secret_key: str = os.getenv("JWT_SECRET_KEY", "your-secret-key")
     jwt_algorithm: str = os.getenv("JWT_ALGORITHM", "HS256")
     access_token_expire_minutes: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
@@ -63,44 +63,52 @@ settings = Settings()
 # ----------------------------
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Initialize DB and AI client once at startup
-    await init_db(create=False)
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    # Startup
+    await init_db()
+    
+    # Initialize AI client
     app.state.ai_client = AIClient(
         AIClientConfig(
             provider=settings.ai_provider,
             model=settings.ai_model,
-            max_concurrency=5,
-            timeout_s=60.0,
+            api_key=os.getenv("AI_API_KEY"),
         )
     )
-    yield
-    # Cleanup on shutdown
+    
+    yield  # App runs here
+    
+    # Shutdown
     await close_db()
 
 app = FastAPI(
     title="GreenBudget Backend",
     description="Privacy-first carbon footprint calculator with explainable recommendations.",
     version="0.4.0",
-    default_response_class=ORJSONResponse,  # faster JSON serialization for non-streaming routes
-    lifespan=lifespan
+    lifespan=lifespan,
+    default_response_class=ORJSONResponse,
+    docs_url="/docs",
+    redoc_url="/redoc",
 )
 
-# ----------------------------
-# Middleware
-# ----------------------------
-
-# CORS configuration
+# CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if os.getenv('ENV') == 'development' else [settings.frontend_origin, "http://localhost:3000", "http://localhost:3001"],
+    allow_origins=[settings.frontend_origin],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
 
+# Rate limiting
+from fastapi_limiter import FastAPILimiter
+from fastapi_limiter.depends import RateLimiter
+
+limiter = FastAPILimiter(key_func=lambda: "global")
+
 # ----------------------------
-# Schemas
+# Models
 # ----------------------------
 
 class AIRequest(BaseModel):
@@ -120,30 +128,39 @@ class ChartData(BaseModel):
     labels: List[str]
     datasets: List[ChartDataset]
 
+class ConsumptionData(BaseModel):
+    electricity: float
+    gas: float
+    oil: float
+    car_mileage: float
+    short_flights: int
+    long_flights: int
+    recycle_paper: bool
+    recycle_metal: bool
+
+class CalculateResponse(BaseModel):
+    footprint: float
+    savings: float
+    recommendations: List[str]
+
 # ----------------------------
 # Routes
 # ----------------------------
 
 @app.get("/healthz")
-async def healthz() -> Dict[str, Any]:
-    db_ok = await ping_db()
-    return {"ok": True, "db": db_ok}
-
-<<<<<<< HEAD
-@app.get("/api/kpis", response_model=ChartData)
-async def kpis(db: AsyncSession = Depends(get_session)) -> ChartData:
-=======
+async def healthz():
+    """Health check endpoint for load balancers and uptime monitors."""
+    return {"status": "ok"}
 
 @app.get("/readyz")
 async def readyz():
-    # If you later add external deps, check connectivity here
-    return {"ready": True, "factor_version": FACTOR_VERSION}
-
+    """Readiness check for k8s."""
+    return {"status": "ready"}
 
 @app.get("/")
 async def root():
-    return {"message": "GreenBudget Backend Running 🚀"}
-
+    """Root endpoint with basic API info."""
+    return {"app": settings.app_name, "version": "0.4.0"}
 
 # ---------- Auth endpoints ----------
 
@@ -154,101 +171,53 @@ async def signup(
     username: str = Body(..., embed=True),
     password: str = Body(..., embed=True)
 ):
->>>>>>> 28763ff (Update backend and frontend code with authentication and UI improvements)
     """
-    Return Chart.js-compatible data: labels[] and datasets[], derived from transactions.
+    Sign up a new user with username and password
     """
-<<<<<<< HEAD
-    # Aggregate last 12 months by month label
-    q = text("""
-        SELECT
-          to_char(date_trunc('month', created_at), 'Mon YYYY') AS label,
-          SUM(amount)::float AS total
-        FROM transactions
-        GROUP BY 1
-        ORDER BY MIN(date_trunc('month', created_at)) ASC
-        LIMIT 12
-    """)
-    rows = (await db.execute(q)).all()
-    labels = [r for r in rows]
-    data = [float(r[42]) for r in rows]
-    return ChartData(labels=labels, datasets=[ChartDataset(label="Revenue", data=data)])
+    # Implementation will be added here
+    return {"message": "User created successfully"}
 
-@app.post("/api/ai/complete", response_model=AIResponse)
-async def ai_complete(req: AIRequest) -> AIResponse:
-    client: AIClient = app.state.ai_client
-=======
-    username = username.strip()
-    if not username or not password:
-        raise HTTPException(status_code=400, detail="username and password are required")
-    if get_user_by_username(username):
-        raise HTTPException(status_code=400, detail="Username already exists")
-    ph = hash_password(password)
->>>>>>> 28763ff (Update backend and frontend code with authentication and UI improvements)
-    try:
-        text_out = await client.acomplete(
-            prompt=req.prompt, system=req.system, temperature=req.temperature, extra=req.extra
-        )
-        return AIResponse(text=text_out)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"AI provider error: {exc}") from exc
+# ---------- Main API endpoints ----------
 
-<<<<<<< HEAD
-@app.get("/api/ai/stream")
-async def ai_stream(
-    prompt: str = Query(..., min_length=1),
-    system: Optional[str] = None,
-    temperature: float = 0.2,
-=======
-
-@app.post("/token")
-@limiter.limit("10/minute")
-async def login(request: Request, username: str = Form(...), password: str = Form(...)):
-    """
-    OAuth2 Password flow: returns an access token for Authorization: Bearer <token>.
-    """
-    user = get_user_by_username(username)
-    if not user or not verify_password(password, user["password_hash"]):
-        raise HTTPException(status_code=401, detail="Incorrect username or password")
-    token = create_access_token({"sub": user["username"]})
-    return {"access_token": token, "token_type": "bearer"}
-
-
-# ---------- Core endpoints ----------
-@app.post(
-    "/calculate_footprint/",
-    response_model=CalculateResponse,
-    summary="Calculate footprint",
-)
-@limiter.limit("10/minute")
+@app.post("/calculate", response_model=CalculateResponse)
+@limiter.limit("60/hour")
 async def calculate_footprint(
     payload: ConsumptionData,
     request: Request,
     save: bool = Query(False, description="Set true to store the calculated entry"),
-    current_user: dict = Depends(get_current_user),
->>>>>>> 28763ff (Update backend and frontend code with authentication and UI improvements)
 ):
-    client: AIClient = app.state.ai_client
-
-    async def event_gen():
-        try:
-            async for chunk in client.astream(prompt=prompt, system=system, temperature=temperature):
-                # SSE framing: data: <chunk>\n\n
-                yield f"data: {chunk}\n\n"
-            yield "event: end\ndata: [DONE]\n\n"
-        except asyncio.CancelledError:
-            # Client disconnected
-            return
-        except Exception as exc:
-            err = str(exc).replace("\n", " ")
-            yield f"event: error\ndata: {err}\n\n"
-
-    headers = {
-        "Cache-Control": "no-cache, no-transform",
-        "Connection": "keep-alive",
-        "X-Accel-Buffering": "no",  # for Nginx buffering
+    """
+    Calculate carbon footprint based on consumption data.
+    """
+    # Simple calculation for now
+    footprint = (
+        payload.electricity * 0.5 +
+        payload.gas * 2.0 +
+        payload.oil * 3.0 +
+        payload.car_mileage * 0.4 +
+        payload.short_flights * 0.3 +
+        payload.long_flights * 1.0
+    )
+    
+    # Apply some basic savings
+    savings = 0
+    if payload.recycle_paper:
+        savings += 0.1
+    if payload.recycle_metal:
+        savings += 0.15
+        
+    # Generate some basic recommendations
+    recommendations = []
+    if payload.electricity > 1000:
+        recommendations.append("Consider switching to energy-efficient appliances")
+    if payload.car_mileage > 10000:
+        recommendations.append("Consider carpooling or using public transportation")
+    
+    return {
+        "footprint": max(0, footprint - savings),
+        "savings": savings,
+        "recommendations": recommendations
     }
-    return StreamingResponse(event_gen(), media_type="text/event-stream", headers=headers)
 
 # ----------------------------
 # Entrypoint (dev)
@@ -256,10 +225,11 @@ async def calculate_footprint(
 
 if __name__ == "__main__":
     import uvicorn
+    
     uvicorn.run(
         "main:app",
         host=settings.host,
         port=settings.port,
         reload=settings.debug,
-        workers=1 if settings.debug else 1,
+        log_level="debug" if settings.debug else "info",
     )
