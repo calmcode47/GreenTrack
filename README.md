@@ -41,7 +41,15 @@ git clone https://github.com/your-username/GreenTrack-Hackathon.git
 cd GreenTrack-Hackathon
 
 # Start both frontend and backend simultaneously
-npm run dev:all
+
+# macOS/Linux
+./start_all.sh
+
+# Windows (Command Prompt)
+start_all.bat
+
+# Windows (PowerShell)
+.\start_all.ps1
 ```
 
 ### 🔧 System Requirements
@@ -143,9 +151,14 @@ yarn install            # Using yarn
 pnpm install            # Using pnpm
 
 # Start development server
-npm run dev             # Using npm
-# OR
-yarn dev                # Using yarn
+
+# Using cross-platform script
+./start_frontend.sh dev    # macOS/Linux
+
+# OR using package manager directly
+npm run dev               # Using npm
+yarn dev                  # Using yarn
+pnpm dev                  # Using pnpm
 
 # Frontend will be available at: http://localhost:3000
 ```
@@ -175,12 +188,73 @@ uvicorn main:app --reload --port 8000
 # API docs available at: http://127.0.0.1:8000/docs
 ```
 
-#### 4️⃣ Alternative Backend Startup (Windows)
-```cmd
-# For Windows users, use provided scripts:
-start_backend.bat           # Batch script
-# OR
-.\start_backend.ps1         # PowerShell script
+#### 4️⃣ Alternative Backend Startup (Cross-Platform)
+```bash
+# For all platforms, use provided scripts:
+
+# macOS/Linux
+./start_backend.sh dev 8000    # Development mode on port 8000
+./start_backend.sh prod 8000   # Production mode on port 8000
+
+# Windows (Command Prompt)
+start_backend.bat dev 8000     # Development mode on port 8000
+start_backend.bat prod 8000    # Production mode on port 8000
+
+# Windows (PowerShell)
+.\start_backend.ps1 -Env dev -Port 8000    # Development mode on port 8000
+.\start_backend.ps1 -Env prod -Port 8000   # Production mode on port 8000
+```
+
+---
+
+## 🔄 Cross-Platform Compatibility
+
+GreenTrack is designed to work seamlessly across different operating systems. We provide platform-specific scripts to ensure a consistent experience:
+
+### 🖥️ Running the Full Application
+
+```bash
+# From project root
+
+# macOS/Linux
+./start_all.sh
+
+# Windows (Command Prompt)
+start_all.bat
+
+# Windows (PowerShell)
+.\start_all.ps1
+```
+
+These scripts start both frontend and backend servers simultaneously and provide URLs for accessing the application.
+
+### 🔙 Backend Server Only
+
+```bash
+# From backend directory
+
+# macOS/Linux
+./start_backend.sh dev 8000    # Development mode on port 8000
+
+# Windows (Command Prompt)
+start_backend.bat dev 8000     # Development mode on port 8000
+
+# Windows (PowerShell)
+.\start_backend.ps1 -Env dev -Port 8000    # Development mode on port 8000
+```
+
+### 🖌️ Frontend Server Only
+
+```bash
+# From frontend directory
+
+# macOS/Linux
+./start_frontend.sh dev    # Development mode
+
+# Using package manager directly
+npm run dev               # Using npm
+yarn dev                  # Using yarn
+pnpm dev                  # Using pnpm
 ```
 
 ---

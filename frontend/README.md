@@ -5,6 +5,10 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 First, run the development server:
 
 ```bash
+# Using cross-platform script
+./start_frontend.sh dev    # macOS/Linux
+
+# Or using package manager directly
 npm run dev
 # or
 yarn dev
@@ -28,6 +32,22 @@ To learn more about Next.js, take a look at the following resources:
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Cross-Platform Scripts
+
+This project includes a cross-platform script to run the frontend server:
+
+```bash
+# From the frontend directory
+
+# macOS/Linux
+./start_frontend.sh dev      # Development mode
+./start_frontend.sh build    # Build the project
+./start_frontend.sh start    # Start production server
+./start_frontend.sh lint     # Run linter
+```
+
+The script is a wrapper around npm commands and provides consistent behavior across different operating systems.
 
 ## Deploy on Vercel
 
