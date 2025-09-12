@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 const DataInputPage = () => {
   const [carKm, setCarKm] = useState('');
@@ -9,10 +9,19 @@ const DataInputPage = () => {
   const [flightHrs, setFlightHrs] = useState('');
   const [electricityKwh, setElectricityKwh] = useState('');
   const [meatKg, setMeatKg] = useState('');
+  const [userId, setUserId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [recommendations, setRecommendations] = useState<any[]>([]);
   const [error, setError] = useState('');
+  
+  // Get user ID from localStorage on component mount
+  useEffect(() => {
+    const storedUserId = localStorage.getItem('userId');
+    if (storedUserId) {
+      setUserId(storedUserId);
+    }
+  }, []);
 
   const exportToCSV = () => {
     if (!result) return;
@@ -103,6 +112,13 @@ const DataInputPage = () => {
     setResult(null);
 
     try {
+      // Validate user ID
+      if (!userId.trim()) {
+        setError('Please enter a User ID to save your data');
+        setIsLoading(false);
+        return;
+      }
+      
       const payload = {
         car_km: parseFloat(carKm) || 0,
         bus_km: parseFloat(busKm) || 0,
@@ -110,7 +126,11 @@ const DataInputPage = () => {
         flight_hrs: parseFloat(flightHrs) || 0,
         electricity_kwh: parseFloat(electricityKwh) || 0,
         meat_kg: parseFloat(meatKg) || 0,
+        user_id: userId.trim(),
       };
+      
+      // Save user ID to localStorage for future use
+      localStorage.setItem('userId', userId.trim());
 
       // Calculate footprint and save to backend
       const response = await fetch('http://127.0.0.1:8000/calculate_footprint/?save=true', {
@@ -152,13 +172,37 @@ const DataInputPage = () => {
   };
 
   return (
-    <main className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] py-2 bg-gray-100 dark:bg-gray-900">
-      <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md w-full max-w-2xl text-center">
+    <main className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] py-2 px-4 sm:px-6 bg-gray-100 dark:bg-gray-900">
+      <div className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-lg shadow-md w-full max-w-2xl text-center">
         <h2 className="text-3xl font-bold text-green-700 dark:text-green-400 mb-6">Data Input</h2>
         <p className="text-gray-700 dark:text-gray-300 mb-4">Enter details about your daily activities to track your carbon footprint.</p>
         
         <form onSubmit={handleSubmit} className="space-y-6 text-left">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="mb-6 max-w-md mx-auto">
+            <label htmlFor="userId" className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">User ID <span className="text-red-500">*</span></label>
+            <div className="relative">
+              <input
+                type="text"
+                id="userId"
+                className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600"
+                value={userId}
+                onChange={(e) => setUserId(e.target.value)}
+                placeholder="Enter your user ID"
+                required
+                autoComplete="username"
+              />
+              {userId && (
+                <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                  <svg className="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+              )}
+            </div>
+            <p className="text-xs text-gray-500 mt-1">Required to save your data</p>
+          </div>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
             <div>
               <label htmlFor="carKm" className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Car Travel (km)</label>
               <input
@@ -248,16 +292,16 @@ const DataInputPage = () => {
           {result && (
             <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
               <h3 className="font-bold mb-2">Carbon Footprint Calculated!</h3>
-              <div className="grid grid-cols-2 gap-2 text-sm">
-                <div>Car: {result.breakdown.car} kg CO₂</div>
-                <div>Bus: {result.breakdown.bus} kg CO₂</div>
-                <div>Train: {result.breakdown.train} kg CO₂</div>
-                <div>Flight: {result.breakdown.flight} kg CO₂</div>
-                <div>Electricity: {result.breakdown.electricity} kg CO₂</div>
-                <div>Meat: {result.breakdown.meat} kg CO₂</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                <div className="p-2 bg-green-50 rounded">Car: {result.breakdown.car} kg CO₂</div>
+                <div className="p-2 bg-green-50 rounded">Bus: {result.breakdown.bus} kg CO₂</div>
+                <div className="p-2 bg-green-50 rounded">Train: {result.breakdown.train} kg CO₂</div>
+                <div className="p-2 bg-green-50 rounded">Flight: {result.breakdown.flight} kg CO₂</div>
+                <div className="p-2 bg-green-50 rounded">Electricity: {result.breakdown.electricity} kg CO₂</div>
+                <div className="p-2 bg-green-50 rounded">Meat: {result.breakdown.meat} kg CO₂</div>
               </div>
-              <div className="font-bold mt-2 text-lg">Total: {result.breakdown.total} kg CO₂</div>
-              <p className="text-sm mt-2">Data saved to your history!</p>
+              <div className="font-bold mt-4 text-lg p-2 bg-green-200 rounded-lg inline-block px-4">Total: {result.breakdown.total} kg CO₂</div>
+              <p className="text-sm mt-2">Data saved to your history for user: <span className="font-semibold">{userId}</span></p>
             </div>
           )}
 
@@ -266,10 +310,10 @@ const DataInputPage = () => {
               <h3 className="font-bold mb-2">🤖 AI Recommendations</h3>
               <div className="space-y-3">
                 {recommendations.map((rec, index) => (
-                  <div key={index} className="bg-white p-3 rounded shadow-sm">
-                    <h4 className="font-semibold text-blue-800">{rec.title}</h4>
-                    <p className="text-sm text-blue-600 mt-1">{rec.reason}</p>
-                    <p className="text-xs text-green-600 mt-1 font-medium">
+                  <div key={index} className="bg-white p-3 sm:p-4 rounded shadow-sm hover:shadow-md transition-shadow duration-200">
+                    <h4 className="font-semibold text-blue-800 text-sm sm:text-base">{rec.title}</h4>
+                    <p className="text-xs sm:text-sm text-blue-600 mt-1">{rec.reason}</p>
+                    <p className="text-xs text-green-600 mt-2 font-medium bg-green-50 p-1 sm:p-2 rounded inline-block">
                       💡 Potential savings: {rec.estimated_saving_kg} kg CO₂
                     </p>
                   </div>
@@ -278,26 +322,26 @@ const DataInputPage = () => {
             </div>
           )}
           
-          <div className="text-center space-y-4">
+          <div className="text-center space-y-4 mt-8">
             <button
               type="submit"
               disabled={isLoading}
-              className="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-bold py-2 px-6 rounded-full text-lg shadow-lg transform transition duration-300 hover:scale-105 disabled:transform-none"
+              className="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg transform transition duration-300 hover:scale-105 disabled:transform-none w-full sm:w-auto"
             >
               {isLoading ? 'Calculating...' : 'Calculate & Save'}
             </button>
             
             {result && (
-              <div className="flex justify-center space-x-4 mt-4">
+              <div className="flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4 mt-4">
                 <button
                   onClick={exportToCSV}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg shadow-md transform transition duration-300 hover:scale-105"
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg shadow-md transform transition duration-300 hover:scale-105 w-full sm:w-auto"
                 >
                   📊 Export CSV
                 </button>
                 <button
                   onClick={exportToPDF}
-                  className="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg shadow-md transform transition duration-300 hover:scale-105"
+                  className="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg shadow-md transform transition duration-300 hover:scale-105 w-full sm:w-auto"
                 >
                   📄 Export PDF
                 </button>
