@@ -4,7 +4,10 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { useEffect, useState } from 'react';
+import * as React from 'react';
+import { AuthProvider } from "../contexts/AuthContext";
+
+const { useEffect, useState } = React;
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -40,11 +43,13 @@ export default function RootLayout({
         <meta name="description" content="Eco-friendly Lifestyle & Carbon Footprint Tracker" />
       </head>
       <body className={inter.className}>
-        <Navbar />
-        <main>
-          {children}
-        </main>
-        <Footer />
+        <AuthProvider>
+          <Navbar />
+          <main>
+            {children}
+          </main>
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

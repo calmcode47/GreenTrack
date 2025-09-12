@@ -2,16 +2,19 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { useRouter } from 'next/navigation';
 
 interface User {
-  username: string;
+  id: string;
   email: string;
   full_name?: string;
+  organization_name?: string;
 }
+
+// AuthContextType is defined above
 
 interface AuthContextType {
   user: User | null;
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, fullName: string) => Promise<void>;
+  register: (email: string, password: string, fullName: string, organizationName?: string) => Promise<void>;
   logout: () => void;
   loading: boolean;
   error: string | null;
@@ -101,21 +104,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const register = async (email: string, password: string, fullName: string) => {
+  const register = async (email: string, password: string, fullName: string, organizationName?: string) => {
     setLoading(true);
     setError(null);
     
     try {
+      const userData: {
+        email: string;
+        password: string;
+        full_name: string;
+        organization_name?: string;
+      } = {
+        email,
+        password,
+        full_name: fullName,
+      };
+      
+      // Add organization name if provided
+      if (organizationName) {
+        userData.organization_name = organizationName;
+      }
+      
       const response = await fetch(`${API_BASE_URL}/signup`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          email,
-          password,
-          full_name: fullName,
-        }),
+        body: JSON.stringify(userData),
       });
 
       if (!response.ok) {

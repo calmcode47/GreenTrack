@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, FormEvent, ChangeEvent } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 
 type FormData = {
@@ -33,10 +33,10 @@ export default function RegisterPage() {
     setFormData(prev => ({
       ...prev,
       [name]: value
-    }));  
+    }));
   };
   
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     
@@ -56,10 +56,22 @@ export default function RegisterPage() {
       return;
     }
     
+    // Check if organization name is required but not provided
+    if (isOrganization && !formData.organizationName.trim()) {
+      setError("Organization name is required for organization accounts");
+      return;
+    }
+    
     setIsLoading(true);
     
     try {
-      await register(formData.email, formData.password, formData.fullName);
+      // Pass organization name only if it's an organization account
+      await register(
+        formData.email, 
+        formData.password, 
+        formData.fullName, 
+        isOrganization ? formData.organizationName : undefined
+      );
       router.push('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed. Please try again.');

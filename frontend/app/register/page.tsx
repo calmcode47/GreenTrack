@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -10,9 +11,11 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [fullName, setFullName] = useState('');
   const router = useRouter();
+  const { register } = useAuth();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     
@@ -28,30 +31,20 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!fullName.trim()) {
+      setError("Please enter your full name");
+      return;
+    }
+
     setIsLoading(true);
 
     try {
-      const formData = new FormData();
-      formData.append('username', email.trim());
-      formData.append('password', password);
-
-      const response = await fetch('http://localhost:8001/signup', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: 'Registration failed. Please try again.' }));
-        setError(errorData.detail || 'Registration failed. Please try again.');
-        return;
-      }
-
-      // Redirect to login page on successful registration
-      router.push('/login?registered=true');
-      
+      // Use the register method from AuthContext
+      await register(email.trim(), password, fullName.trim());
+      // AuthContext will handle the redirect to dashboard after successful registration
     } catch (error) {
       console.error('Registration error:', error);
-      setError('Registration failed. Please check your connection and try again.');
+      setError(error instanceof Error ? error.message : 'Registration failed. Please check your connection and try again.');
     } finally {
       setIsLoading(false);
     }
@@ -73,6 +66,23 @@ export default function RegisterPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Full Name
+            </label>
+            <input
+              id="fullName"
+              name="fullName"
+              type="text"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:text-white"
+              placeholder="John Doe"
+              disabled={isLoading}
+            />
+          </div>
+
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Email address
@@ -160,9 +170,9 @@ export default function RegisterPage() {
         </form>
 
         <div className="mt-6 text-center text-sm">
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
             Already have an account?{' '}
-            <Link href="/login" className="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
+            <Link href="/auth/login" className="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
               Sign in
             </Link>
           </p>

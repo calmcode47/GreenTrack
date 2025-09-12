@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -12,6 +13,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { login } = useAuth();
 
   // Check for registration success message
   useEffect(() => {
@@ -20,41 +22,15 @@ export default function LoginPage() {
     }
   }, [searchParams]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     setIsLoading(true);
     
     try {
-      const formData = new FormData();
-      formData.append('username', email);
-      formData.append('password', password);
-
-      const response = await fetch('http://localhost:8001/token', {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-        },
-        body: new URLSearchParams({
-          username: email,
-          password: password,
-        }),
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || 'Login failed. Please try again.');
-      }
-
-      const data = await response.json();
-      
-      // Store the access token in localStorage
-      localStorage.setItem('access_token', data.access_token);
-      
-      // Redirect to dashboard on successful login
-      router.push('/dashboard');
-      
+      // Use the login function from AuthContext
+      await login(email, password);
+      // The AuthContext will handle token storage and redirection
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Login failed. Please try again.');
     } finally {
@@ -70,6 +46,12 @@ export default function LoginPage() {
         </h2>
         <p className="text-center text-gray-600 dark:text-gray-300 mb-6">
           Log in to your GreenTrack account
+        </p>
+        <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
+          Or{' '}
+          <Link href="/auth/register" className="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
+            create a new account
+          </Link>
         </p>
         {successMessage && (
           <div className="mb-6 p-3 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-md text-sm">
@@ -139,7 +121,7 @@ export default function LoginPage() {
         <div className="mt-6 text-center text-sm">
           <p className="text-gray-600 dark:text-gray-400">
             Don't have an account?{' '}
-            <Link href="/register" className="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
+            <Link href="/auth/register" className="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
               Sign up
             </Link>
           </p>
