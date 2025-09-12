@@ -23,7 +23,7 @@ from fastapi import (
     WebSocketDisconnect
 )
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse, JSONResponse, ORJSONResponse
+from fastapi.responses import StreamingResponse, JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm as OAuth2Form
 from pydantic import BaseModel, Field, ValidationError, EmailStr
 from pydantic_settings import BaseSettings
@@ -64,7 +64,7 @@ class Settings(BaseSettings):
 
     # Server
     host: str = os.getenv("HOST", "0.0.0.0")
-    port: int = int(os.getenv("PORT", "8001"))
+    port: int = int(os.getenv("PORT", "8000"))
     debug: bool = os.getenv("DEBUG", "0") == "1"
 
     # Auth
@@ -102,7 +102,7 @@ app = FastAPI(
     description="Privacy-first carbon footprint calculator with explainable recommendations.",
     version="0.4.0",
     lifespan=lifespan,
-    default_response_class=ORJSONResponse,
+    default_response_class=JSONResponse,
     docs_url="/docs",
     redoc_url="/redoc",
 )
@@ -215,6 +215,29 @@ class UserSignup(BaseModel):
     email: str
     password: str
     full_name: Optional[str] = None
+    organization_name: Optional[str] = None
+
+class FootprintData(BaseModel):
+    car_km: float = 0
+    bus_km: float = 0
+    train_km: float = 0
+    flight_hrs: float = 0
+    electricity_kwh: float = 0
+    meat_kg: float = 0
+    user_id: str
+
+class FootprintResponse(BaseModel):
+    total_footprint: float
+    breakdown: Dict[str, float]
+    user_id: str
+
+class HistoryEntry(BaseModel):
+    timestamp: str
+    total_footprint: float
+    breakdown: Dict[str, float]
+
+class HistoryResponse(BaseModel):
+    history: List[HistoryEntry]
 
 @app.post("/signup", response_model=User)
 async def signup(user_data: UserSignup):
@@ -289,6 +312,109 @@ async def calculate_footprint(
         "savings": savings,
         "recommendations": recommendations
     }
+
+# Store for user history (in-memory for demo)
+user_history: Dict[str, List[Dict]] = {}
+
+@app.post("/calculate_footprint/", response_model=FootprintResponse)
+async def calculate_footprint_endpoint(
+    payload: FootprintData,
+    save: bool = Query(False, description="Set true to store the calculated entry"),
+):
+    """Calculate carbon footprint based on transportation and consumption data."""
+    
+    # Carbon footprint calculations (kg CO2)
+    car_footprint = payload.car_km * 0.21  # kg CO2 per km
+    bus_footprint = payload.bus_km * 0.089  # kg CO2 per km
+    train_footprint = payload.train_km * 0.041  # kg CO2 per km
+    flight_footprint = payload.flight_hrs * 90  # kg CO2 per hour
+    electricity_footprint = payload.electricity_kwh * 0.5  # kg CO2 per kWh
+    meat_footprint = payload.meat_kg * 27  # kg CO2 per kg of meat
+    
+    breakdown = {
+        "car": car_footprint,
+        "bus": bus_footprint,
+        "train": train_footprint,
+        "flight": flight_footprint,
+        "electricity": electricity_footprint,
+        "meat": meat_footprint,
+    }
+    
+    total_footprint = sum(breakdown.values())
+    
+    # Save to history if requested
+    if save and payload.user_id:
+        if payload.user_id not in user_history:
+            user_history[payload.user_id] = []
+        
+        from datetime import datetime
+        entry = {
+            "timestamp": datetime.now().isoformat(),
+            "total_footprint": total_footprint,
+            "breakdown": breakdown
+        }
+        user_history[payload.user_id].append(entry)
+    
+    return FootprintResponse(
+        total_footprint=total_footprint,
+        breakdown=breakdown,
+        user_id=payload.user_id
+    )
+
+@app.get("/recommendations/")
+async def get_recommendations(
+    car_km: float = Query(0),
+    bus_km: float = Query(0),
+    train_km: float = Query(0),
+    flight_hrs: float = Query(0),
+    electricity_kwh: float = Query(0),
+    meat_kg: float = Query(0),
+):
+    """Get AI-powered recommendations based on consumption data."""
+    
+    recommendations = []
+    
+    if car_km > 100:
+        recommendations.append("Consider carpooling or using public transport to reduce car usage")
+    if flight_hrs > 10:
+        recommendations.append("Try to combine trips or consider video conferencing for business meetings")
+    if electricity_kwh > 300:
+        recommendations.append("Switch to LED bulbs and energy-efficient appliances")
+    if meat_kg > 5:
+        recommendations.append("Try incorporating more plant-based meals into your diet")
+    if bus_km < 50 and car_km > 200:
+        recommendations.append("Public transportation can significantly reduce your carbon footprint")
+    if train_km < 100 and (car_km > 500 or flight_hrs > 5):
+        recommendations.append("Consider train travel for medium-distance trips instead of flying or driving")
+    
+    if not recommendations:
+        recommendations.append("Great job! Your carbon footprint is relatively low. Keep up the good work!")
+    
+    return {"recommendations": recommendations}
+
+@app.get("/history/", response_model=HistoryResponse)
+async def get_user_history(
+    user_id: str = Query(..., description="User ID to fetch history for"),
+    limit: int = Query(10, description="Number of entries to return"),
+):
+    """Get user's carbon footprint history."""
+    
+    if user_id not in user_history:
+        return HistoryResponse(history=[])
+    
+    # Get the most recent entries
+    entries = user_history[user_id][-limit:]
+    
+    history_entries = [
+        HistoryEntry(
+            timestamp=entry["timestamp"],
+            total_footprint=entry["total_footprint"],
+            breakdown=entry["breakdown"]
+        )
+        for entry in entries
+    ]
+    
+    return HistoryResponse(history=history_entries)
 
 # ----------------------------
 # Entrypoint (dev)

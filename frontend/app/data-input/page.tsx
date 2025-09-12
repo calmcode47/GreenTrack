@@ -133,7 +133,7 @@ const DataInputPage = () => {
       localStorage.setItem('userId', userId.trim());
 
       // Calculate footprint and save to backend
-      const response = await fetch('http://localhost:8001/calculate_footprint/?save=true', {
+      const response = await fetch('http://127.0.0.1:8000/calculate_footprint/?save=true', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -149,7 +149,7 @@ const DataInputPage = () => {
       setResult(data);
 
       // Get AI recommendations
-      const recResponse = await fetch(`http://localhost:8001/recommendations/?car_km=${payload.car_km}&bus_km=${payload.bus_km}&train_km=${payload.train_km}&flight_hrs=${payload.flight_hrs}&electricity_kwh=${payload.electricity_kwh}&meat_kg=${payload.meat_kg}`);
+      const recResponse = await fetch(`http://127.0.0.1:8000/recommendations/?car_km=${payload.car_km}&bus_km=${payload.bus_km}&train_km=${payload.train_km}&flight_hrs=${payload.flight_hrs}&electricity_kwh=${payload.electricity_kwh}&meat_kg=${payload.meat_kg}`);
       
       if (recResponse.ok) {
         const recData = await recResponse.json();
