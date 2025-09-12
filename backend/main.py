@@ -25,10 +25,24 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, JSONResponse, ORJSONResponse
 from fastapi.security import OAuth2PasswordRequestForm as OAuth2Form
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, EmailStr
 from pydantic_settings import BaseSettings
 from sqlalchemy import text, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from datetime import timedelta
+
+# Import authentication module
+from auth import (
+    Token, 
+    User, 
+    UserInDB, 
+    get_current_active_user, 
+    create_access_token, 
+    authenticate_user, 
+    get_password_hash,
+    fake_users_db,
+    ACCESS_TOKEN_EXPIRE_MINUTES
+)
 
 # Local modules
 from db import get_session, init_db, close_db, ping_db
@@ -41,6 +55,8 @@ from ai_client import AIClient, AIClientConfig, Provider
 class Settings(BaseSettings):
     app_name: str = "backend-service"
     frontend_origin: str = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")
+    secret_key: str = os.getenv("SECRET_KEY", "your-secret-key-here")
+    access_token_expire_minutes: int = 30
 
     # AI defaults
     ai_provider: Provider = Provider(os.getenv("AI_PROVIDER", "openai"))
@@ -94,7 +110,11 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_origin],
+    allow_origins=[
+        settings.frontend_origin,
+        "http://localhost:3002",  # Add port 3002 explicitly
+        "http://127.0.0.1:3002"   # Also allow localhost IP
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -164,26 +184,55 @@ async def root():
 
 # ---------- Auth endpoints ----------
 
-@app.post("/signup", status_code=status.HTTP_201_CREATED)
-# @limiter.limit("10/minute")
-async def signup(
-    request: Request,
-    username: str = Body(..., embed=True),
-    password: str = Body(..., embed=True)
-):
-    """
-    Sign up a new user with username and password
-    """
-    # Implementation will be added here
-    return {"message": "User created successfully"}
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str
+
+@app.post("/token", response_model=TokenResponse)
+async def login_for_access_token(form_data: OAuth2Form = Depends()):
+    user = authenticate_user(fake_users_db, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return {"access_token": access_token, "token_type": "bearer"}
+
+@app.post("/signup", response_model=User)
+async def signup(user_data: UserCreate):
+    if user_data.email in fake_users_db:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Email already registered"
+        )
+    
+    hashed_password = get_password_hash(user_data.password)
+    user_dict = {
+        "username": user_data.email,
+        "email": user_data.email,
+        "full_name": user_data.full_name,
+        "hashed_password": hashed_password,
+        "disabled": False
+    }
+    fake_users_db[user_data.email] = user_dict
+    return user_dict
+
+@app.get("/users/me/", response_model=User)
+async def read_users_me(current_user: User = Depends(get_current_active_user)):
+    return current_user
 
 # ---------- Main API endpoints ----------
 
 @app.post("/calculate", response_model=CalculateResponse)
-# @limiter.limit("60/hour")
 async def calculate_footprint(
     payload: ConsumptionData,
     request: Request,
+    current_user: User = Depends(get_current_active_user),
     save: bool = Query(False, description="Set true to store the calculated entry"),
 ):
     """
