@@ -41,6 +41,7 @@ class ConsumptionData(BaseModel):
     flight_hrs: float = Field(0.0, ge=0, description="Flight hours in the period")
     electricity_kwh: float = Field(0.0, ge=0, description="Electricity consumption in kWh")
     meat_kg: float = Field(0.0, ge=0, description="Kilograms of red meat consumed")
+    user_id: str = Field(..., description="User identifier for tracking data")
 
     # Optional future-proof fields
     region: Optional[str] = Field(
