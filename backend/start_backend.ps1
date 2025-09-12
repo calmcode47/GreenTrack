@@ -1,75 +1,81 @@
-<# 
-  GreenBudget Backend - PowerShell Start Script
-  - Activates venv if present (Activate.ps1)
-  - Lets you override HOST/PORT via params or env
-  - Runs Uvicorn with --reload for development
-  - Prefers "python -m uvicorn", falls back to "py -m uvicorn" or "uvicorn"
-  - Sets UTF-8 output encoding for clean logs (non-breaking)
-#>
+# start_backend.ps1
+# Usage:
+#   ./start_backend.ps1 -Mode dev -Port 8000 -AppModule 'main:app' -EnvFile '.env'
+#   ./start_backend.ps1 -Mode prod -Port 8000
+# Notes:
+#   - Prefers `uv run --env-file` for fast runs with dotenv loading.
+#   - Falls back to `uvicorn --env-file` (uvicorn[standard]) or `py/python -m uvicorn`.
+#   - Dev: --reload. Prod: no reload, sets WEB_CONCURRENCY if unset from logical CPU count.
 
 [CmdletBinding()]
 param(
-  [string] $HostAddress = $(if ($env:HOST) { $env:HOST } else { "127.0.0.1" }),
-  [int]    $Port = $(if ($env:PORT) { [int]$env:PORT } else { 8000 }),
-  [switch] $NoReload
+  [ValidateSet('dev','prod')]
+  [string] $Mode = 'dev',
+  [int]    $Port = 8000,
+  [string] $AppModule = 'main:app',
+  [string] $EnvFile = '.env',
+  [string] $BindHost = '0.0.0.0'   # renamed from $Host to avoid automatic variable collision
 )
 
-# Move to the script directory
-Set-Location -LiteralPath $PSScriptRoot
+$ErrorActionPreference = 'Stop'
 
-# Ensure UTF-8 output (helps with emoji / non-ASCII logs)
-try {
-  [Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8
-} catch { }
-
-Write-Host "[GreenBudget] Host: $HostAddress  Port: $Port" -ForegroundColor Green
-
-# Try to activate venv for PowerShell if present
-$activate = Join-Path $PSScriptRoot "venv\Scripts\Activate.ps1"
-if (Test-Path -LiteralPath $activate) {
-  try {
-    . $activate
-    Write-Host "[GreenBudget] venv activated." -ForegroundColor Green
-  } catch {
-    Write-Warning "Could not activate venv (ExecutionPolicy?). If needed, run: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
-  }
+# Prepare dotenv flags if file exists
+$envFlags = @()
+if (Test-Path -LiteralPath $EnvFile) {
+  $envFlags = @('--env-file', $EnvFile)
 } else {
-  Write-Host "[GreenBudget] No venv found at venv\Scripts\Activate.ps1 (continuing without activation)."
+  Write-Host "Notice: ENV file '$EnvFile' not found; continuing without dotenv." -ForegroundColor Yellow
 }
 
-# Build uvicorn command
-$uvicornArgs = @("main:app", "--host", $HostAddress, "--port", $Port)
-if (-not $NoReload) {
-  $uvicornArgs += "--reload"
-}
-
-function Run-Uvicorn {
-  param([string]$Launcher, [string[]]$Args)
-
-  if ($Launcher -eq "python" -or $Launcher -eq "py") {
-    $cmd = @("-m", "uvicorn") + $Args
-    & $Launcher @cmd
-  } else {
-    & $Launcher @Args
+# In prod, set WEB_CONCURRENCY if absent (Uvicorn reads this)
+if ($Mode -eq 'prod' -and -not $env:WEB_CONCURRENCY) {
+  try {
+    $logical = (Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors
+    if (-not $logical) { $logical = [int]($env:NUMBER_OF_PROCESSORS) }
+    if (-not $logical -or $logical -lt 1) { $logical = 1 }
+    $env:WEB_CONCURRENCY = [string]$logical
+  } catch {
+    $env:WEB_CONCURRENCY = '1'
   }
+}
+
+# Build base uvicorn args
+$uvicornArgs = @($AppModule, '--host', $BindHost, '--port', "$Port")
+if ($Mode -eq 'dev') { $uvicornArgs += '--reload' }
+# Append env-file flags to uvicorn when not using uv
+$uvicornArgsWithEnv = $uvicornArgs + $envFlags
+
+function Invoke-Cmd($exe, $cmdArgs) {
+  Write-Host "Starting: $exe $($cmdArgs -join ' ')" -ForegroundColor Cyan
+  & $exe @cmdArgs
   return $LASTEXITCODE
 }
 
-# Prefer python, then py, then uvicorn (PATH)
-$exit = $null
-if (Get-Command python -ErrorAction SilentlyContinue) {
-  Write-Host "[GreenBudget] Starting: python -m uvicorn $($uvicornArgs -join ' ')"
-  $exit = Run-Uvicorn -Launcher "python" -Args $uvicornArgs
-} elseif (Get-Command py -ErrorAction SilentlyContinue) {
-  Write-Host "[GreenBudget] Starting: py -m uvicorn $($uvicornArgs -join ' ')"
-  $exit = Run-Uvicorn -Launcher "py" -Args $uvicornArgs
-} elseif (Get-Command uvicorn -ErrorAction SilentlyContinue) {
-  Write-Host "[GreenBudget] Starting: uvicorn $($uvicornArgs -join ' ')"
-  $exit = Run-Uvicorn -Launcher "uvicorn" -Args $uvicornArgs
-} else {
-  Write-Error "[GreenBudget] Could not find python, py, or uvicorn on PATH. Create venv and install requirements first."
-  Write-Host  "Try: python -m venv venv; .\venv\Scripts\Activate.ps1; pip install -r requirements.txt" -ForegroundColor Yellow
-  exit 1
+# 1) Prefer uv
+if (Get-Command uv -ErrorAction SilentlyContinue) {
+  # uv: pass --env-file to uv; run uvicorn without --env-file (subprocess inherits env)
+  $uvArgs = @('run') + $envFlags + @('--', 'uvicorn') + $uvicornArgs
+  $code = Invoke-Cmd 'uv' $uvArgs
+  exit $code
 }
 
-exit $exit
+# 2) Fallback: uvicorn executable (supports --env-file with uvicorn[standard])
+if (Get-Command uvicorn -ErrorAction SilentlyContinue) {
+  $code = Invoke-Cmd 'uvicorn' $uvicornArgsWithEnv
+  exit $code
+}
+
+# 3) Last resort: Python module invocations
+if (Get-Command py -ErrorAction SilentlyContinue) {
+  $pyArgs = @('-m', 'uvicorn') + $uvicornArgsWithEnv
+  $code = Invoke-Cmd 'py' $pyArgs
+  exit $code
+}
+if (Get-Command python -ErrorAction SilentlyContinue) {
+  $pyArgs = @('-m', 'uvicorn') + $uvicornArgsWithEnv
+  $code = Invoke-Cmd 'python' $pyArgs
+  exit $code
+}
+
+Write-Error "Neither 'uv', 'uvicorn', 'py', nor 'python' was found on PATH. Install uv (docs.astral.sh/uv) or uvicorn[standard] and try again."
+exit 1

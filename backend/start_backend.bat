@@ -1,72 +1,86 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal ENABLEDELAYEDEXPANSION
 
-REM ============================================
-REM GreenBudget Backend - Windows Start Script
-REM - Activates venv if found
-REM - Allows HOST/PORT override (defaults: 127.0.0.1:8000)
-REM - Uses Uvicorn autoreload for development
-REM ============================================
+REM -----------------------------------------------------------------------------
+REM start_backend.bat
+REM Usage:
+REM   start_backend.bat [dev|prod] [port] [app_module] [env_file]
+REM Defaults:
+REM   mode=dev, port=8000, host=0.0.0.0, app_module=main:app, env_file=.env
+REM Notes:
+REM   - Prefers 'uv run --env-file' for fast, reproducible runs with dotenv loading.
+REM   - Falls back to 'uvicorn --env-file' (requires uvicorn[standard]) or 'py -m uvicorn'.
+REM -----------------------------------------------------------------------------
 
-REM Move to script directory
-cd /d "%~dp0"
+set "MODE=%~1"
+if "%MODE%"=="" set "MODE=dev"
 
-REM Defaults (override by setting env before running, e.g., set PORT=9000)
-if "%HOST%"=="" set "HOST=127.0.0.1"
+set "PORT=%~2"
 if "%PORT%"=="" set "PORT=8000"
 
-echo.
-echo [GreenBudget] Host: %HOST%  Port: %PORT%
-echo.
+set "APP_MODULE=%~3"
+if "%APP_MODULE%"=="" set "APP_MODULE=main:app"
 
-REM Try to activate virtual environment if it exists (CMD)
-if exist "venv\Scripts\activate.bat" (
-    echo [GreenBudget] Activating venv (CMD)...
-    call "venv\Scripts\activate.bat"
+set "ENV_FILE=%~4"
+if "%ENV_FILE%"=="" set "ENV_FILE=.env"
+
+set "HOST=0.0.0.0"
+
+REM Prepare flags for .env if present/explicit
+set "ENV_FLAGS="
+if exist "%ENV_FILE%" (
+  set "ENV_FLAGS=--env-file %ENV_FILE%"
 ) else (
-    REM PowerShell users should use activate.ps1; fallback to interpreter selection below
-    echo [GreenBudget] No CMD venv activation found (venv\Scripts\activate.bat). Continuing...
+  echo Notice: ENV file "%ENV_FILE%" not found; continuing without dotenv.
 )
 
-REM Decide Python launcher and run Uvicorn
-set UVICORN_CMD=uvicorn main:app --reload --host %HOST% --port %PORT%
-
-REM If python from venv is active, python -m should work; otherwise use py launcher on Windows
-where python >nul 2>nul
-if %errorlevel%==0 (
-    echo [GreenBudget] Starting with: python -m %UVICORN_CMD%
-    python -m %UVICORN_CMD%
-    goto :end
+REM In prod, size concurrency. Uvicorn honors WEB_CONCURRENCY if set.
+if /I "%MODE%"=="prod" (
+  if "%WEB_CONCURRENCY%"=="" (
+    set "WEB_CONCURRENCY=%NUMBER_OF_PROCESSORS%"
+    REM On very high CPU-count systems, NUMBER_OF_PROCESSORS may reflect a processor group.
+    REM Consider setting WEB_CONCURRENCY explicitly on Windows Server with >64 logical CPUs.
+  )
 )
 
-where py >nul 2>nul
-if %errorlevel%==0 (
-    echo [GreenBudget] Starting with: py -m %UVICORN_CMD%
-    py -m %UVICORN_CMD%
-    goto :end
+REM Prefer uv if available
+where uv >NUL 2>&1
+if %ERRORLEVEL%==0 (
+  echo Starting with uv (mode=%MODE%, port=%PORT%)...
+  if /I "%MODE%"=="dev" (
+    uv run %ENV_FLAGS% -- uvicorn %APP_MODULE% --host %HOST% --port %PORT% --reload
+  ) else (
+    uv run %ENV_FLAGS% -- uvicorn %APP_MODULE% --host %HOST% --port %PORT%
+  )
+  goto :EOF
 )
 
-where "C:\Windows\py.exe" >nul 2>nul
-if %errorlevel%==0 (
-    echo [GreenBudget] Starting with: C:\Windows\py.exe -m %UVICORN_CMD%
-    "C:\Windows\py.exe" -m %UVICORN_CMD%
-    goto :end
+REM Fall back to uvicorn executable
+where uvicorn >NUL 2>&1
+if %ERRORLEVEL%==0 (
+  echo Starting with uvicorn (mode=%MODE%, port=%PORT%)...
+  if /I "%MODE%"=="dev" (
+    uvicorn %APP_MODULE% --host %HOST% --port %PORT% --reload %ENV_FLAGS%
+  ) else (
+    uvicorn %APP_MODULE% --host %HOST% --port %PORT% %ENV_FLAGS%
+  )
+  goto :EOF
 )
 
-REM Final fallback: try uvicorn directly if on PATH
-where uvicorn >nul 2>nul
-if %errorlevel%==0 (
-    echo [GreenBudget] Starting with: uvicorn main:app --reload --host %HOST% --port %PORT%
-    uvicorn main:app --reload --host %HOST% --port %PORT%
-    goto :end
+REM Last resort: py -m uvicorn (works when Scripts not on PATH)
+where py >NUL 2>&1
+if %ERRORLEVEL%==0 (
+  echo Starting with Python module runner (mode=%MODE%, port=%PORT%)...
+  if /I "%MODE%"=="dev" (
+    py -m uvicorn %APP_MODULE% --host %HOST% --port %PORT% --reload %ENV_FLAGS%
+  ) else (
+    py -m uvicorn %APP_MODULE% --host %HOST% --port %PORT% %ENV_FLAGS%
+  )
+  goto :EOF
 )
 
-echo [GreenBudget] ERROR: Could not find Python or Uvicorn on PATH. Ensure venv is created and dependencies are installed.
-echo Try:
-echo    python -m venv venv  ^&^&  call venv\Scripts\activate.bat  ^&^&  pip install -r requirements.txt
 echo.
-
-:end
+echo ERROR: Neither 'uv', 'uvicorn', nor 'py' was found on PATH.
+echo Install uv (https://docs.astral.sh/uv/) or uvicorn[standard] (pip/uv) and try again.
 echo.
-pause
-endlocal
+exit /b 1
