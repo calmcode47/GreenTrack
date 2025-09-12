@@ -35,28 +35,23 @@ export default function RegisterPage() {
       formData.append('username', email.trim());
       formData.append('password', password);
 
-      const response = await fetch('http://localhost:8000/signup', {
+      const response = await fetch('http://127.0.0.1:8000/signup', {
         method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: email.trim(),
-          password: password
-        }),
+        body: formData,
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || 'Registration failed. Please try again.');
+        const errorData = await response.json().catch(() => ({ detail: 'Registration failed. Please try again.' }));
+        setError(errorData.detail || 'Registration failed. Please try again.');
+        return;
       }
 
       // Redirect to login page on successful registration
       router.push('/login?registered=true');
       
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Registration failed. Please try again.');
+      console.error('Registration error:', error);
+      setError('Registration failed. Please check your connection and try again.');
     } finally {
       setIsLoading(false);
     }
