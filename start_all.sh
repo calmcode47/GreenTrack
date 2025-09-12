@@ -1,0 +1,52 @@
+#!/bin/bash
+# start_all.sh
+# Usage:
+#   ./start_all.sh
+# Notes:
+#   - Starts both frontend and backend servers
+#   - Cross-platform compatible script for macOS/Linux
+
+set -e
+
+echo "Starting GreenTrack (Frontend + Backend)..."
+
+# Start backend in background
+echo "Starting backend server..."
+BACKEND_DIR="$(cd "$(dirname "$0")" && pwd)/backend"
+if [ ! -d "$BACKEND_DIR" ]; then
+  echo "Error: Backend directory not found at $BACKEND_DIR"
+  exit 1
+fi
+cd "$BACKEND_DIR" || { echo "Error: Cannot access backend directory"; exit 1; }
+./start_backend.sh dev 8000 &
+BACKEND_PID=$!
+
+# Start frontend
+echo "Starting frontend server..."
+FRONTEND_DIR="$(cd "$(dirname "$0")" && pwd)/frontend"
+if [ ! -d "$FRONTEND_DIR" ]; then
+  echo "Error: Frontend directory not found at $FRONTEND_DIR"
+  exit 1
+fi
+cd "$FRONTEND_DIR" || { echo "Error: Cannot access frontend directory"; exit 1; }
+./start_frontend.sh dev &
+FRONTEND_PID=$!
+
+# Function to handle script termination
+cleanup() {
+  echo "Shutting down servers..."
+  kill $BACKEND_PID $FRONTEND_PID 2>/dev/null
+  exit 0
+}
+
+# Register the cleanup function for these signals
+trap cleanup INT TERM
+
+echo "Both servers are running!"
+echo "- Frontend: http://localhost:3000"
+echo "- Backend: http://localhost:8000"
+echo "- API docs: http://localhost:8000/docs"
+echo "Press Ctrl+C to stop both servers"
+
+# Wait for both processes
+wait
