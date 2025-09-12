@@ -30,7 +30,7 @@ export default function LoginPage() {
       formData.append('username', email);
       formData.append('password', password);
 
-      const response = await fetch('http://localhost:8000/token', {
+      const response = await fetch('http://localhost:8001/token', {
         method: 'POST',
         headers: {
           'Accept': 'application/json',
