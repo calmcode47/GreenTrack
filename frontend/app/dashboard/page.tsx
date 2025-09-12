@@ -51,7 +51,7 @@ const DashboardPage = () => {
     }
     
     try {
-      const response = await fetch(`http://127.0.0.1:8000/history/?user_id=${encodeURIComponent(userIdParam)}&limit=10`);
+      const response = await fetch(`http://localhost:8001/history/?user_id=${encodeURIComponent(userIdParam)}&limit=10`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }

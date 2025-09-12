@@ -35,7 +35,7 @@ export default function RegisterPage() {
       formData.append('username', email.trim());
       formData.append('password', password);
 
-      const response = await fetch('http://127.0.0.1:8000/signup', {
+      const response = await fetch('http://localhost:8001/signup', {
         method: 'POST',
         body: formData,
       });
