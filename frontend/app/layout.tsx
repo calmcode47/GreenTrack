@@ -1,26 +1,49 @@
-import type { Metadata } from "next";
+'use client';
+
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { useEffect, useState } from 'react';
 
 const inter = Inter({ subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: "GreenTrack",
-  description: "Eco-friendly Lifestyle & Carbon Footprint Tracker",
-};
+// Metadata can't be used with 'use client' - moved to a separate file
+// See: https://nextjs.org/docs/app/api-reference/functions/generate-metadata
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Only render children when component is mounted on the client
+  if (!isMounted) {
+    return (
+      <html lang="en" suppressHydrationWarning>
+        <body className={inter.className}>
+          <div>Loading...</div>
+        </body>
+      </html>
+    );
+  }
+
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <title>GreenTrack</title>
+        <meta name="description" content="Eco-friendly Lifestyle & Carbon Footprint Tracker" />
+      </head>
       <body className={inter.className}>
         <Navbar />
-        {children}
+        <main>
+          {children}
+        </main>
         <Footer />
       </body>
     </html>
