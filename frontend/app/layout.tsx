@@ -4,8 +4,10 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import ToastContainer from "../components/ToastContainer";
 import * as React from 'react';
 import { AuthProvider } from "../contexts/AuthContext";
+import { ToastProvider } from "../contexts/ToastContext";
 
 const { useEffect, useState } = React;
 
@@ -43,13 +45,16 @@ export default function RootLayout({
         <meta name="description" content="Eco-friendly Lifestyle & Carbon Footprint Tracker" />
       </head>
       <body className={inter.className}>
-        <AuthProvider>
-          <Navbar />
-          <main>
-            {children}
-          </main>
-          <Footer />
-        </AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <Navbar />
+            <main>
+              {children}
+            </main>
+            <Footer />
+            <ToastContainer />
+          </AuthProvider>
+        </ToastProvider>
       </body>
     </html>
   );

@@ -4,6 +4,7 @@ import { useState, useEffect, FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/contexts/ToastContext';
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -14,6 +15,7 @@ export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useAuth();
+  const { success, error: showError } = useToast();
 
   // Check for registration success message
   useEffect(() => {
@@ -30,11 +32,16 @@ export default function LoginPage() {
     try {
       // Use the login function from AuthContext
       await login(email, password);
-      // Show success message briefly before redirect
-      setSuccessMessage('Login successful! Redirecting to dashboard...');
+      // Show success toast notification
+      success('Signed in successfully! Welcome back!');
+      // Clear form on success
+      setEmail('');
+      setPassword('');
       // The AuthContext will handle token storage and redirection
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Login failed. Please try again.');
+      const errorMessage = error instanceof Error ? error.message : 'Login failed. Please try again.';
+      showError(errorMessage);
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }

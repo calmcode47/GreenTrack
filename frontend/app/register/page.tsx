@@ -4,6 +4,7 @@ import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/contexts/ToastContext';
 
 export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -15,6 +16,7 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
   const router = useRouter();
   const { register } = useAuth();
+  const { success, error: showError } = useToast();
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -42,12 +44,25 @@ export default function RegisterPage() {
     try {
       // Use the register method from AuthContext
       await register(email.trim(), password, fullName.trim());
-      // Show success message and redirect to login with success parameter
-      setSuccessMessage('Registration successful! Redirecting to dashboard...');
+      // Show success toast notification
+      success('Registration successful! Welcome to GreenTrack!');
+      // Clear form on success
+      setEmail('');
+      setPassword('');
+      setConfirmPassword('');
+      setFullName('');
       // The AuthContext will handle the redirect to dashboard after successful registration
     } catch (error) {
       console.error('Registration error:', error);
-      setError(error instanceof Error ? error.message : 'Registration failed. Please check your connection and try again.');
+      const errorMessage = error instanceof Error ? error.message : 'Registration failed. Please check your connection and try again.';
+      
+      // Check for specific error types
+      if (errorMessage.includes('already registered') || errorMessage.includes('Email already registered')) {
+        showError('This email is already registered. Please use a different email or try logging in.');
+      } else {
+        showError(errorMessage);
+      }
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }

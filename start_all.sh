@@ -29,7 +29,7 @@ if [ ! -d "$FRONTEND_DIR" ]; then
   exit 1
 fi
 cd "$FRONTEND_DIR" || { echo "Error: Cannot access frontend directory"; exit 1; }
-./start_frontend.sh dev &
+npm run dev &
 FRONTEND_PID=$!
 
 # Function to handle script termination
