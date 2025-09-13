@@ -91,23 +91,54 @@ Once both servers are running:
 
 ## 🎯 Testing Login & Registration
 
-1. **Register a new account**:
+### First, Test Network Connectivity:
+1. **Use the Windows Debugger** (bottom-left corner of the page):
+   - Click "Test API Endpoints" to verify backend connectivity
+   - Click "Test CORS & Network Info" to check network configuration
+   - ✅ Green = Success, ❌ Red = Error
+
+2. **Manual Backend Test**:
+   ```cmd
+   curl http://localhost:8000/ping
+   # Should return: {"message":"pong"}
+   ```
+
+### Then, Test Authentication:
+3. **Register a new account**:
    - Go to: http://localhost:3000/register
    - Fill in your details
    - Click "Create account"
    - ✅ You should see: **"Registration successful! Welcome to GreenTrack!"** popup
 
-2. **Sign in**:
+4. **Sign in**:
    - Go to: http://localhost:3000/login
    - Use your credentials
    - Click "Sign in"
    - ✅ You should see: **"Signed in successfully! Welcome back!"** popup
 
-3. **Test duplicate registration**:
+5. **Test duplicate registration**:
    - Try registering with the same email again
    - ❌ You should see: **"This email is already registered. Please use a different email or try logging in."** popup
 
 ## 🐛 Troubleshooting
+
+### "Failed to fetch" or Network Errors
+```cmd
+# 1. Check if backend is running
+curl http://localhost:8000/ping
+# Should return: {"message":"pong"}
+
+# 2. Try alternative localhost addresses
+curl http://127.0.0.1:8000/ping
+curl http://0.0.0.0:8000/ping
+
+# 3. Check Windows Firewall
+# Go to: Windows Defender Firewall > Allow an app
+# Add: Node.js, Python, or allow port 8000
+
+# 4. Disable Windows Firewall temporarily (testing only)
+# Windows Security > Firewall & network protection > Turn off
+```
 
 ### Python/pip not found
 ```cmd

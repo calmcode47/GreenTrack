@@ -107,7 +107,7 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# CORS middleware
+# CORS middleware - Enhanced for Windows compatibility
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -117,10 +117,29 @@ app.add_middleware(
         "http://127.0.0.1:3001",
         "http://localhost:3002",
         "http://127.0.0.1:3002",
+        # Windows-specific origins
+        "http://0.0.0.0:3000",
+        "http://[::1]:3000",  # IPv6 localhost
+        # Development origins
+        "http://localhost:3000/",  # With trailing slash
+        "http://127.0.0.1:3000/",  # With trailing slash
     ],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"],
+    allow_headers=[
+        "*",
+        "Content-Type",
+        "Authorization",
+        "Accept",
+        "Origin",
+        "User-Agent",
+        "DNT",
+        "Cache-Control",
+        "X-Mx-ReqToken",
+        "Keep-Alive",
+        "X-Requested-With",
+        "If-Modified-Since",
+    ],
     expose_headers=["Content-Disposition"],
 )
 
@@ -189,6 +208,33 @@ async def readyz():
 async def root():
     """Root endpoint with basic API info."""
     return {"app": settings.app_name, "version": "0.4.0"}
+
+@app.get("/ping")
+async def ping():
+    """Simple ping endpoint for connectivity testing."""
+    return {"message": "pong", "timestamp": "2025-01-01T00:00:00Z"}
+
+@app.get("/debug/network")
+async def debug_network(request: Request):
+    """Network debugging information for Windows connectivity issues."""
+    return {
+        "client_host": request.client.host if request.client else "unknown",
+        "client_port": request.client.port if request.client else "unknown",
+        "headers": dict(request.headers),
+        "method": request.method,
+        "url": str(request.url),
+        "server_info": {
+            "host": settings.host,
+            "port": settings.port,
+            "debug": settings.debug
+        },
+        "cors_origins": [
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://0.0.0.0:3000",
+            "http://[::1]:3000"
+        ]
+    }
 
 # ---------- Auth endpoints ----------
 

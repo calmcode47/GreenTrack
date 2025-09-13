@@ -5,6 +5,7 @@ import "./globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import ToastContainer from "../components/ToastContainer";
+import WindowsDebugger from "../components/WindowsDebugger";
 import * as React from 'react';
 import { AuthProvider } from "../contexts/AuthContext";
 import { ToastProvider } from "../contexts/ToastContext";
@@ -53,6 +54,7 @@ export default function RootLayout({
             </main>
             <Footer />
             <ToastContainer />
+            {process.env.NODE_ENV === 'development' && <WindowsDebugger />}
           </AuthProvider>
         </ToastProvider>
       </body>

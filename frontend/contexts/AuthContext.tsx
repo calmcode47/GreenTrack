@@ -41,7 +41,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  // Multiple API URLs for Windows compatibility
+  const getApiBaseUrl = () => {
+    if (process.env.NEXT_PUBLIC_API_URL) {
+      return process.env.NEXT_PUBLIC_API_URL;
+    }
+    // Fallback URLs for Windows compatibility
+    const possibleUrls = [
+      'http://localhost:8000',
+      'http://127.0.0.1:8000',
+      'http://0.0.0.0:8000'
+    ];
+    return possibleUrls[0]; // Default to localhost
+  };
+  
+  const API_BASE_URL = getApiBaseUrl();
 
   const fetchUserData = async (jwtToken: string) => {
     try {
@@ -61,6 +75,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     } catch (err) {
       console.error('Failed to fetch user data:', err);
+      // For Windows users, provide more helpful error info
+      if (err instanceof TypeError && err.message.includes('fetch')) {
+        console.error('Network error - Backend may not be running or accessible');
+        console.error('Please check if backend server is running on:', API_BASE_URL);
+      }
       localStorage.removeItem('access_token');
       setToken(null);
     } finally {
@@ -97,8 +116,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await fetchUserData(data.access_token);
       router.push('/dashboard');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
-      throw err;
+      console.error('Login error details:', err);
+      let errorMessage = 'Login failed';
+      
+      if (err instanceof TypeError && err.message.includes('fetch')) {
+        errorMessage = `Cannot connect to server. Please ensure the backend is running on ${API_BASE_URL}. Check your firewall settings if on Windows.`;
+      } else if (err instanceof Error) {
+        errorMessage = err.message;
+      }
+      
+      setError(errorMessage);
+      throw new Error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -141,8 +169,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // After successful registration, log the user in
       await login(email, password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed');
-      throw err;
+      console.error('Registration error details:', err);
+      let errorMessage = 'Registration failed';
+      
+      if (err instanceof TypeError && err.message.includes('fetch')) {
+        errorMessage = `Cannot connect to server. Please ensure the backend is running on ${API_BASE_URL}. Check your firewall settings if on Windows.`;
+      } else if (err instanceof Error) {
+        errorMessage = err.message;
+      }
+      
+      setError(errorMessage);
+      throw new Error(errorMessage);
     } finally {
       setLoading(false);
     }
