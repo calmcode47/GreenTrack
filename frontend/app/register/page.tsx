@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -41,7 +42,9 @@ export default function RegisterPage() {
     try {
       // Use the register method from AuthContext
       await register(email.trim(), password, fullName.trim());
-      // AuthContext will handle the redirect to dashboard after successful registration
+      // Show success message and redirect to login with success parameter
+      setSuccessMessage('Registration successful! Redirecting to dashboard...');
+      // The AuthContext will handle the redirect to dashboard after successful registration
     } catch (error) {
       console.error('Registration error:', error);
       setError(error instanceof Error ? error.message : 'Registration failed. Please check your connection and try again.');
@@ -59,6 +62,11 @@ export default function RegisterPage() {
         <p className="text-center text-gray-600 dark:text-gray-300 mb-6">
           Join GreenTrack and start tracking your carbon footprint
         </p>
+        {successMessage && (
+          <div className="mb-6 p-3 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-md text-sm">
+            {successMessage}
+          </div>
+        )}
         {error && (
           <div className="mb-6 p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-md text-sm">
             {error}
@@ -172,7 +180,7 @@ export default function RegisterPage() {
         <div className="mt-6 text-center text-sm">
           <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
             Already have an account?{' '}
-            <Link href="/auth/login" className="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
+            <Link href="/login" className="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
               Sign in
             </Link>
           </p>

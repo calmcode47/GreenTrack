@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
@@ -30,6 +30,8 @@ export default function LoginPage() {
     try {
       // Use the login function from AuthContext
       await login(email, password);
+      // Show success message briefly before redirect
+      setSuccessMessage('Login successful! Redirecting to dashboard...');
       // The AuthContext will handle token storage and redirection
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Login failed. Please try again.');
@@ -49,7 +51,7 @@ export default function LoginPage() {
         </p>
         <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
           Or{' '}
-          <Link href="/auth/register" className="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
+          <Link href="/register" className="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
             create a new account
           </Link>
         </p>
@@ -121,7 +123,7 @@ export default function LoginPage() {
         <div className="mt-6 text-center text-sm">
           <p className="text-gray-600 dark:text-gray-400">
             Don't have an account?{' '}
-            <Link href="/auth/register" className="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
+            <Link href="/register" className="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
               Sign up
             </Link>
           </p>
