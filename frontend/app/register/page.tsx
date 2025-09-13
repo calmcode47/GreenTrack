@@ -45,13 +45,13 @@ export default function RegisterPage() {
       // Use the register method from AuthContext
       await register(email.trim(), password, fullName.trim());
       // Show success toast notification
-      success('Registration successful! Welcome to GreenTrack!');
+      success('Registration successful! Signing you in and redirecting to dashboard...');
       // Clear form on success
       setEmail('');
       setPassword('');
       setConfirmPassword('');
       setFullName('');
-      // The AuthContext will handle the redirect to dashboard after successful registration
+      // Note: AuthContext will automatically sign in the user and redirect to dashboard
     } catch (error) {
       console.error('Registration error:', error);
       const errorMessage = error instanceof Error ? error.message : 'Registration failed. Please check your connection and try again.';
@@ -187,7 +187,7 @@ export default function RegisterPage() {
               disabled={isLoading}
               className={`w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
             >
-              {isLoading ? 'Creating account...' : 'Create account'}
+              {isLoading ? 'Creating account and signing you in...' : 'Create account'}
             </button>
           </div>
         </form>

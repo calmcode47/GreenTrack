@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Line, Pie } from 'react-chartjs-2';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -26,22 +27,24 @@ ChartJS.register(
 );
 
 const DashboardPage = () => {
+  const { user, token, loading: authLoading } = useAuth();
   const [historyData, setHistoryData] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [userId, setUserId] = useState('');
+  
+  // Get API URL with Windows compatibility
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001';
 
   useEffect(() => {
-    // Get user ID from localStorage
-    const storedUserId = localStorage.getItem('userId');
-    if (storedUserId) {
-      setUserId(storedUserId);
-      fetchHistory(storedUserId);
-    } else {
-      setError('Please enter a User ID in the Data Input page first');
+    if (!authLoading && user) {
+      // Use the authenticated user's email as user ID
+      const userIdentifier = user.email || user.username || 'demo-user';
+      fetchHistory(userIdentifier);
+    } else if (!authLoading && !user) {
+      setError('Please log in to view your dashboard');
       setIsLoading(false);
     }
-  }, []);
+  }, [user, authLoading]);
 
   const fetchHistory = async (userIdParam: string) => {
     if (!userIdParam) {
@@ -51,13 +54,14 @@ const DashboardPage = () => {
     }
     
     try {
-      const response = await fetch(`http://127.0.0.1:8000/history/?user_id=${encodeURIComponent(userIdParam)}&limit=10`);
+      const response = await fetch(`${API_BASE_URL}/history/?user_id=${encodeURIComponent(userIdParam)}&limit=10`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       const data = await response.json();
       setHistoryData(data.history || []);
     } catch (err) {
+      console.error('Error fetching history:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch history');
     } finally {
       setIsLoading(false);
@@ -156,11 +160,18 @@ const DashboardPage = () => {
         {/* Header Section */}
         <div className="text-center mb-12">
           <h1 className="text-6xl font-bold text-green-700 dark:text-green-400 mb-4 animate-bounce-in">
-            🌿 Your Eco Dashboard
+            🌿 Welcome{user?.full_name ? `, ${user.full_name}` : ''}!
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 animate-fade-in-up delay-200">
             Track your journey towards a sustainable future
           </p>
+          {user && (
+            <div className="mt-4 p-4 bg-green-50 dark:bg-green-900/30 rounded-xl inline-block">
+              <p className="text-green-700 dark:text-green-300 font-medium">
+                ✅ Successfully signed in as {user.email}
+              </p>
+            </div>
+          )}
         </div>
 
         {error && (

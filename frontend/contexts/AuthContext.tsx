@@ -48,9 +48,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     // Fallback URLs for Windows compatibility
     const possibleUrls = [
-      'http://localhost:8000',
-      'http://127.0.0.1:8000',
-      'http://0.0.0.0:8000'
+      'http://localhost:8001',
+      'http://127.0.0.1:8001',
+      'http://0.0.0.0:8001'
     ];
     return possibleUrls[0]; // Default to localhost
   };
@@ -166,8 +166,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         throw new Error(errorData.detail || 'Registration failed');
       }
 
-      // After successful registration, log the user in
+      // After successful registration, automatically log the user in
+      console.log('Registration successful, attempting auto-login...');
       await login(email, password);
+      console.log('Auto-login successful, user should be redirected to dashboard');
     } catch (err) {
       console.error('Registration error details:', err);
       let errorMessage = 'Registration failed';
@@ -189,7 +191,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem('access_token');
     setUser(null);
     setToken(null);
-    router.push('/auth/login');
+    router.push('/login');
   };
 
   return (

@@ -111,6 +111,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://localhost:3001",
@@ -118,9 +120,13 @@ app.add_middleware(
         "http://localhost:3002",
         "http://127.0.0.1:3002",
         # Windows-specific origins
+        "http://0.0.0.0:8000",
         "http://0.0.0.0:3000",
+        "http://[::1]:8000",  # IPv6 localhost
         "http://[::1]:3000",  # IPv6 localhost
         # Development origins
+        "http://localhost:8000/",  # With trailing slash
+        "http://127.0.0.1:8000/",  # With trailing slash
         "http://localhost:3000/",  # With trailing slash
         "http://127.0.0.1:3000/",  # With trailing slash
     ],
@@ -229,10 +235,10 @@ async def debug_network(request: Request):
             "debug": settings.debug
         },
         "cors_origins": [
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-            "http://0.0.0.0:3000",
-            "http://[::1]:3000"
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+            "http://0.0.0.0:8000",
+            "http://[::1]:8000"
         ]
     }
 

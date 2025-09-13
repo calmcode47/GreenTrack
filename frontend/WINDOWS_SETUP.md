@@ -85,9 +85,9 @@ npm run dev
 ## 🌐 Access the Application
 
 Once both servers are running:
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8000
-- **API Documentation**: http://localhost:8000/docs
+- **Frontend**: http://localhost:8000
+- **Backend API**: http://localhost:8001
+- **API Documentation**: http://localhost:8001/docs
 
 ## 🎯 Testing Login & Registration
 
@@ -105,16 +105,18 @@ Once both servers are running:
 
 ### Then, Test Authentication:
 3. **Register a new account**:
-   - Go to: http://localhost:3000/register
+   - Go to: http://localhost:8000/register
    - Fill in your details
    - Click "Create account"
-   - ✅ You should see: **"Registration successful! Welcome to GreenTrack!"** popup
+   - ✅ You should see: **"Registration successful! Signing you in and redirecting to dashboard..."** popup
+   - 🎉 You will be automatically signed in and redirected to your personal dashboard
 
 4. **Sign in**:
-   - Go to: http://localhost:3000/login
+   - Go to: http://localhost:8000/login
    - Use your credentials
    - Click "Sign in"
    - ✅ You should see: **"Signed in successfully! Welcome back!"** popup
+   - 🏠 You will be redirected to your personalized dashboard
 
 5. **Test duplicate registration**:
    - Try registering with the same email again

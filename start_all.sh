@@ -18,7 +18,7 @@ if [ ! -d "$BACKEND_DIR" ]; then
   exit 1
 fi
 cd "$BACKEND_DIR" || { echo "Error: Cannot access backend directory"; exit 1; }
-./start_backend.sh dev 8000 &
+./start_backend.sh dev 8001 &
 BACKEND_PID=$!
 
 # Start frontend
@@ -43,9 +43,9 @@ cleanup() {
 trap cleanup INT TERM
 
 echo "Both servers are running!"
-echo "- Frontend: http://localhost:3000"
-echo "- Backend: http://localhost:8000"
-echo "- API docs: http://localhost:8000/docs"
+echo "- Frontend: http://localhost:8000"
+echo "- Backend: http://localhost:8001"
+echo "- API docs: http://localhost:8001/docs"
 echo "Press Ctrl+C to stop both servers"
 
 # Wait for both processes
