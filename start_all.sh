@@ -46,9 +46,18 @@ cleanup() {
 trap cleanup INT TERM
 
 echo "Both servers are running!"
+echo ""
+echo "📱 Local Access:"
 echo "- Frontend: http://localhost:3000"
 echo "- Backend: http://localhost:8000"
 echo "- API docs: http://localhost:8000/docs"
+echo ""
+echo "🌐 Network Access (from other devices):"
+echo "- Frontend: http://10.184.35.141:3000"
+echo "- Backend: http://10.184.35.141:8000"
+echo "- API docs: http://10.184.35.141:8000/docs"
+echo ""
+echo "💡 Note: For network access, make sure to use the network environment:"
 echo "Press Ctrl+C to stop both servers"
 
 # Wait for both processes

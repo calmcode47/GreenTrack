@@ -22,8 +22,15 @@ Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$sc
 
 Write-Host ""
 Write-Host "Both servers are starting in separate windows!" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "📱 Local Access:" -ForegroundColor Cyan
 Write-Host "- Frontend: http://localhost:3000"
 Write-Host "- Backend: http://localhost:8000"
 Write-Host "- API docs: http://localhost:8000/docs"
+Write-Host ""
+Write-Host "🌐 Network Access (from other devices):" -ForegroundColor Green
+Write-Host "- Frontend: http://10.184.35.141:3000"
+Write-Host "- Backend: http://10.184.35.141:8000"
+Write-Host "- API docs: http://10.184.35.141:8000/docs"
 Write-Host ""
 Write-Host "Close the server windows when you're done." -ForegroundColor Yellow
