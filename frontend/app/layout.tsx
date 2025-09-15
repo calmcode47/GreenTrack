@@ -2,8 +2,8 @@
 
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import EnhancedNavbar from "../components/Navbar";
+import AnimatedFooter from "../components/Footer";
 import ToastContainer from "../components/ToastContainer";
 import WindowsDebugger from "../components/WindowsDebugger";
 import * as React from 'react';
@@ -48,11 +48,10 @@ export default function RootLayout({
       <body className={inter.className}>
         <ToastProvider>
           <AuthProvider>
-            <Navbar />
-            <main>
+            <EnhancedNavbar />
+            <div className="pt-20">
               {children}
-            </main>
-            <Footer />
+            </div>
             <ToastContainer />
             {process.env.NODE_ENV === 'development' && <WindowsDebugger />}
           </AuthProvider>
