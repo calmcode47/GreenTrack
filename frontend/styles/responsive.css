@@ -1,0 +1,229 @@
+/* Comprehensive Responsive Design for GreenTrack */
+
+/* Mobile First Approach - Base styles for mobile */
+@media screen and (max-width: 640px) {
+  /* Typography adjustments */
+  h1 { font-size: 2rem !important; }
+  h2 { font-size: 1.5rem !important; }
+  h3 { font-size: 1.25rem !important; }
+  
+  /* Container spacing */
+  .container {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+  
+  /* Grid adjustments */
+  .grid-cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
+  .grid-cols-3 { grid-template-columns: repeat(1, 1fr) !important; }
+  .grid-cols-2 { grid-template-columns: repeat(1, 1fr) !important; }
+  
+  /* Navigation */
+  .nav-mobile {
+    flex-direction: column !important;
+    gap: 0.5rem !important;
+  }
+  
+  /* Cards and components */
+  .card-mobile {
+    margin-bottom: 1rem !important;
+    padding: 1rem !important;
+  }
+  
+  /* Charts and visual elements */
+  .chart-container {
+    height: 200px !important;
+    margin-bottom: 1rem !important;
+  }
+  
+  /* Form elements */
+  .form-mobile input, .form-mobile select, .form-mobile textarea {
+    font-size: 16px !important; /* Prevent zoom on iOS */
+  }
+  
+  /* Button adjustments */
+  .btn-mobile {
+    width: 100% !important;
+    margin-bottom: 0.5rem !important;
+    padding: 12px !important;
+    font-size: 16px !important;
+  }
+  
+  /* Dashboard specific */
+  .dashboard-stats {
+    grid-template-columns: repeat(1, 1fr) !important;
+    gap: 1rem !important;
+  }
+  
+  /* Calculator form */
+  .calculator-step {
+    padding: 1rem !important;
+  }
+  
+  /* Community feed */
+  .community-feed {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .post-actions {
+    flex-direction: column !important;
+    gap: 0.5rem !important;
+  }
+  
+  /* Gamification */
+  .achievements-grid {
+    grid-template-columns: repeat(1, 1fr) !important;
+  }
+  
+  /* Hide non-essential elements on mobile */
+  .hide-mobile {
+    display: none !important;
+  }
+  
+  /* Show mobile-specific elements */
+  .show-mobile {
+    display: block !important;
+  }
+}
+
+/* Tablet Portrait */
+@media screen and (min-width: 641px) and (max-width: 768px) {
+  .grid-cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
+  .grid-cols-3 { grid-template-columns: repeat(2, 1fr) !important; }
+  
+  .container {
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+  }
+  
+  /* Dashboard adjustments */
+  .dashboard-stats {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  
+  .chart-container {
+    height: 250px !important;
+  }
+  
+  /* Community feed tablet layout */
+  .community-feed {
+    grid-template-columns: 2fr 1fr !important;
+  }
+}
+
+/* Tablet Landscape / Small Desktop */
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+  .grid-cols-4 { grid-template-columns: repeat(3, 1fr) !important; }
+  
+  .container {
+    padding-left: 3rem !important;
+    padding-right: 3rem !important;
+  }
+  
+  .dashboard-stats {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  
+  .chart-container {
+    height: 300px !important;
+  }
+}
+
+/* Large Desktop */
+@media screen and (min-width: 1025px) and (max-width: 1440px) {
+  .container {
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+  }
+  
+  .chart-container {
+    height: 350px !important;
+  }
+}
+
+/* Ultra-wide screens */
+@media screen and (min-width: 1441px) {
+  .container {
+    max-width: 1400px !important;
+    margin: 0 auto !important;
+  }
+  
+  .chart-container {
+    height: 400px !important;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  /* Larger touch targets */
+  button, a, input, select, textarea {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+  
+  /* Better spacing for touch */
+  .touch-friendly {
+    padding: 12px !important;
+    margin: 8px !important;
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  body {
+    font-size: 12pt !important;
+    color: black !important;
+    background: white !important;
+  }
+  
+  .print-friendly {
+    page-break-inside: avoid !important;
+  }
+}
+
+/* High DPI / Retina displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  /* Optimize images and icons for high DPI */
+  .icon, .logo {
+    image-rendering: -webkit-optimize-contrast !important;
+    image-rendering: crisp-edges !important;
+  }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .dark-mode-auto {
+    background-color: #1a1a1a !important;
+    color: #ffffff !important;
+  }
+  
+  .dark-mode-auto .card {
+    background-color: #2a2a2a !important;
+    border-color: #3a3a3a !important;
+  }
+}
+
+/* Landscape orientation on mobile */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+  .header-mobile {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+  
+  .nav-mobile {
+    height: auto !important;
+  }
+}

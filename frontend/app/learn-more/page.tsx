@@ -1,20 +1,199 @@
 'use client';
 
 import Link from "next/link";
+import { motion } from 'framer-motion';
+import { 
+  Leaf, 
+  Globe, 
+  Target, 
+  Users, 
+  TrendingUp, 
+  Star, 
+  Shield, 
+  Award,
+  Activity,
+  BarChart3,
+  Zap,
+  TreePine,
+  Sparkles,
+  ChevronRight,
+  Play
+} from 'lucide-react';
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0.6,
+      staggerChildren: 0.1
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { duration: 0.6 }
+  }
+};
 
 export default function LearnMore() {
   return (
-    <main className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800">
-      {/* Hero Section */}
-      <section className="py-20 px-4">
-        <div className="container mx-auto text-center">
-          <h1 className="text-6xl md:text-7xl font-extrabold text-green-700 dark:text-green-400 mb-6 animate-bounce-in">
-            About GreenTrack
-          </h1>
-          <p className="text-2xl md:text-3xl text-gray-700 dark:text-gray-300 mb-8 max-w-4xl mx-auto animate-slide-in-up delay-300">
-            Empowering individuals to make a real difference in the fight against climate change
-          </p>
-        </div>
+    <main className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-100 dark:from-gray-900 dark:to-gray-800 relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {[...Array(30)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-2 h-2 bg-green-400/20 rounded-full"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              y: [0, -100, 0],
+              x: [0, Math.sin(i) * 50, 0],
+              opacity: [0.2, 0.8, 0.2],
+              scale: [0.5, 1.5, 0.5]
+            }}
+            transition={{
+              duration: 8 + Math.random() * 4,
+              repeat: Infinity,
+              delay: i * 0.2,
+              ease: "easeInOut"
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Enhanced Hero Section */}
+      <section className="py-20 px-4 relative">
+        <motion.div 
+          className="container mx-auto text-center"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {/* Floating eco elements */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            {['🌱', '🌍', '📊', '🎯', '✨', '💡'].map((emoji, i) => (
+              <motion.div
+                key={i}
+                className="absolute text-4xl"
+                style={{
+                  left: `${15 + Math.random() * 70}%`,
+                  top: `${15 + Math.random() * 70}%`,
+                }}
+                animate={{
+                  y: [0, -20, 0],
+                  rotate: [0, 360],
+                  scale: [0.8, 1.2, 0.8]
+                }}
+                transition={{
+                  duration: 6 + i * 2,
+                  repeat: Infinity,
+                  delay: i * 0.5,
+                  ease: "easeInOut"
+                }}
+              >
+                {emoji}
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Main title with spectacular animation */}
+          <motion.h1 
+            className="text-6xl md:text-8xl lg:text-9xl font-black mb-8 relative z-10"
+            style={{
+              background: 'linear-gradient(135deg, #059669 0%, #10B981 25%, #06B6D4 50%, #3B82F6 75%, #8B5CF6 100%)',
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              color: 'transparent',
+              backgroundSize: '400% 400%'
+            }}
+            animate={{ 
+              backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
+            }}
+            transition={{ duration: 10, repeat: Infinity }}
+            variants={itemVariants}
+          >
+            <motion.span
+              animate={{
+                textShadow: [
+                  '0 0 20px rgba(5, 150, 105, 0.5)',
+                  '0 0 40px rgba(16, 185, 129, 0.8)',
+                  '0 0 20px rgba(5, 150, 105, 0.5)'
+                ]
+              }}
+              transition={{ duration: 3, repeat: Infinity }}
+            >
+              About GreenTrack
+            </motion.span>
+          </motion.h1>
+          
+          <motion.p 
+            className="text-2xl md:text-4xl text-gray-700 dark:text-gray-300 mb-12 max-w-6xl mx-auto leading-relaxed font-medium"
+            variants={itemVariants}
+          >
+            Empowering 
+            <motion.span 
+              className="font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent"
+              animate={{ scale: [1, 1.05, 1] }}
+              transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
+            >
+              individuals
+            </motion.span> to make a 
+            <motion.span 
+              className="font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent"
+              animate={{ scale: [1, 1.05, 1] }}
+              transition={{ duration: 2, repeat: Infinity, delay: 1 }}
+            >
+              real difference
+            </motion.span> in the fight against 
+            <motion.span 
+              className="font-bold bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent"
+              animate={{ scale: [1, 1.05, 1] }}
+              transition={{ duration: 2, repeat: Infinity, delay: 1.5 }}
+            >
+              climate change
+            </motion.span>
+          </motion.p>
+
+          {/* Action buttons */}
+          <motion.div 
+            className="flex flex-col sm:flex-row gap-6 justify-center items-center"
+            variants={itemVariants}
+          >
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Link href="/register">
+                <button className="group relative px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold rounded-2xl text-xl shadow-2xl overflow-hidden">
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-green-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  />
+                  <span className="relative z-10 flex items-center">
+                    <Play className="h-5 w-5 mr-2" />
+                    Start Your Journey
+                  </span>
+                </button>
+              </Link>
+            </motion.div>
+            
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Link href="/dashboard">
+                <button className="group relative px-8 py-4 bg-white/90 backdrop-blur-sm text-gray-800 font-bold rounded-2xl text-xl shadow-2xl border-2 border-white/50 hover:border-green-400/50 transition-all duration-300">
+                  <span className="flex items-center">
+                    <BarChart3 className="h-5 w-5 mr-2" />
+                    View Dashboard
+                    <ChevronRight className="h-5 w-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
+                  </span>
+                </button>
+              </Link>
+            </motion.div>
+          </motion.div>
+        </motion.div>
       </section>
 
       {/* Mission Section */}

@@ -1,1 +1,1405 @@
-'use client';\n\nimport React, { useState, useEffect } from 'react';\nimport { Line, Bar, Doughnut, Radar } from 'react-chartjs-2';\nimport { motion, AnimatePresence } from 'framer-motion';\nimport { useAuth } from '@/contexts/AuthContext';\nimport {\n  Chart as ChartJS,\n  CategoryScale,\n  LinearScale,\n  PointElement,\n  LineElement,\n  BarElement,\n  RadialLinearScale,\n  Title,\n  Tooltip,\n  Legend,\n  ArcElement,\n  Filler,\n} from 'chart.js';\nimport {\n  Calendar,\n  TrendingDown,\n  TrendingUp,\n  Award,\n  Target,\n  Zap,\n  Car,\n  Home,\n  Utensils,\n  Recycle,\n  Leaf,\n  ChevronRight,\n  Bell,\n  Settings,\n  Download,\n  Share2,\n  Filter,\n  Eye,\n  BarChart3,\n  PieChart,\n  Activity,\n  Users,\n  MapPin,\n  Star,\n  Trophy,\n  Globe,\n  Clock,\n} from 'lucide-react';\n\nChartJS.register(\n  CategoryScale,\n  LinearScale,\n  PointElement,\n  LineElement,\n  BarElement,\n  RadialLinearScale,\n  Title,\n  Tooltip,\n  Legend,\n  ArcElement,\n  Filler\n);\n\n// Mock data for comprehensive dashboard\nconst mockData = {\n  user: {\n    name: 'Alex Johnson',\n    level: 'Eco Warrior',\n    points: 12567,\n    streak: 23,\n    rank: 47,\n    joinDate: '2024-01-15'\n  },\n  carbonData: {\n    today: 4.2,\n    week: 28.5,\n    month: 125.3,\n    year: 1487.6,\n    target: 100.0,\n    saved: 234.7\n  },\n  activities: [\n    { date: '2024-12-15', transport: 3.2, energy: 5.1, food: 2.8, waste: 0.9 },\n    { date: '2024-12-14', transport: 4.1, energy: 4.8, food: 3.2, waste: 1.1 },\n    { date: '2024-12-13', transport: 2.9, energy: 5.3, food: 2.5, waste: 0.8 },\n    { date: '2024-12-12', transport: 5.2, energy: 4.9, food: 3.5, waste: 1.3 },\n    { date: '2024-12-11', transport: 3.8, energy: 5.0, food: 2.9, waste: 1.0 },\n    { date: '2024-12-10', transport: 4.5, energy: 4.7, food: 3.1, waste: 1.2 },\n    { date: '2024-12-09', transport: 3.1, energy: 5.2, food: 2.7, waste: 0.9 }\n  ],\n  achievements: [\n    { id: 1, title: 'Green Commuter', desc: '50 bike rides logged', icon: '🚴‍♂️', unlocked: true },\n    { id: 2, title: 'Energy Saver', desc: 'Reduced electricity by 20%', icon: '⚡', unlocked: true },\n    { id: 3, title: 'Waste Warrior', desc: '30 days of recycling', icon: '♻️', unlocked: true },\n    { id: 4, title: 'Plant Parent', desc: 'Planted 10 trees', icon: '🌱', unlocked: false },\n  ],\n  tips: [\n    'Switch to LED bulbs to save 75% energy',\n    'Walk or bike for trips under 2 miles',\n    'Eat one plant-based meal per day',\n    'Use a reusable water bottle'\n  ],\n  community: {\n    totalUsers: 45231,\n    co2Saved: 892456,\n    treesPlanted: 12456,\n    challenges: 23\n  }\n};\n\nconst DashboardPage = () => {\n  const { user: authUser, loading: authLoading } = useAuth();\n  const [selectedTimeframe, setSelectedTimeframe] = useState('week');\n  const [activeChart, setActiveChart] = useState('line');\n  const [animatedNumbers, setAnimatedNumbers] = useState({\n    todayCarbon: 0,\n    points: 0,\n    streak: 0\n  });\n\n  // Animated number counter effect\n  useEffect(() => {\n    const animateNumbers = () => {\n      let currentCarbon = 0;\n      let currentPoints = 0;\n      let currentStreak = 0;\n      \n      const interval = setInterval(() => {\n        if (currentCarbon < mockData.carbonData.today) {\n          currentCarbon += 0.1;\n          setAnimatedNumbers(prev => ({ ...prev, todayCarbon: Math.min(currentCarbon, mockData.carbonData.today) }));\n        }\n        if (currentPoints < mockData.user.points) {\n          currentPoints += 200;\n          setAnimatedNumbers(prev => ({ ...prev, points: Math.min(currentPoints, mockData.user.points) }));\n        }\n        if (currentStreak < mockData.user.streak) {\n          currentStreak += 1;\n          setAnimatedNumbers(prev => ({ ...prev, streak: Math.min(currentStreak, mockData.user.streak) }));\n        }\n        \n        if (currentCarbon >= mockData.carbonData.today && \n            currentPoints >= mockData.user.points && \n            currentStreak >= mockData.user.streak) {\n          clearInterval(interval);\n        }\n      }, 50);\n    };\n\n    setTimeout(animateNumbers, 500);\n  }, []);\n\n  // Chart data\n  const lineChartData = {\n    labels: mockData.activities.map(a => new Date(a.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })).reverse(),\n    datasets: [\n      {\n        label: 'Total CO₂ (kg)',\n        data: mockData.activities.map(a => a.transport + a.energy + a.food + a.waste).reverse(),\n        borderColor: 'rgb(34, 197, 94)',\n        backgroundColor: 'rgba(34, 197, 94, 0.1)',\n        borderWidth: 3,\n        tension: 0.4,\n        fill: true,\n        pointBackgroundColor: 'rgb(34, 197, 94)',\n        pointBorderColor: '#fff',\n        pointBorderWidth: 3,\n        pointRadius: 6,\n        pointHoverRadius: 8,\n      },\n      {\n        label: 'Target',\n        data: new Array(mockData.activities.length).fill(10),\n        borderColor: 'rgb(239, 68, 68)',\n        backgroundColor: 'rgba(239, 68, 68, 0.1)',\n        borderWidth: 2,\n        borderDash: [5, 5],\n        tension: 0,\n        fill: false,\n        pointRadius: 0,\n      }\n    ],\n  };\n\n  const doughnutData = {\n    labels: ['Transport', 'Energy', 'Food', 'Waste'],\n    datasets: [\n      {\n        data: [\n          mockData.activities[0].transport,\n          mockData.activities[0].energy,\n          mockData.activities[0].food,\n          mockData.activities[0].waste,\n        ],\n        backgroundColor: [\n          'rgba(59, 130, 246, 0.8)',  // Blue\n          'rgba(245, 158, 11, 0.8)',  // Yellow\n          'rgba(34, 197, 94, 0.8)',   // Green\n          'rgba(168, 85, 247, 0.8)',  // Purple\n        ],\n        borderColor: [\n          'rgb(59, 130, 246)',\n          'rgb(245, 158, 11)',\n          'rgb(34, 197, 94)',\n          'rgb(168, 85, 247)',\n        ],\n        borderWidth: 3,\n        hoverOffset: 10,\n      },\n    ],\n  };\n\n  const radarData = {\n    labels: ['Transport', 'Energy', 'Food', 'Waste', 'Recycling'],\n    datasets: [\n      {\n        label: 'Your Impact',\n        data: [7, 8, 6, 9, 8],\n        backgroundColor: 'rgba(34, 197, 94, 0.2)',\n        borderColor: 'rgba(34, 197, 94, 1)',\n        borderWidth: 2,\n        pointBackgroundColor: 'rgba(34, 197, 94, 1)',\n        pointBorderColor: '#fff',\n        pointHoverBackgroundColor: '#fff',\n        pointHoverBorderColor: 'rgba(34, 197, 94, 1)',\n      },\n      {\n        label: 'Community Average',\n        data: [6, 7, 7, 6, 7],\n        backgroundColor: 'rgba(156, 163, 175, 0.2)',\n        borderColor: 'rgba(156, 163, 175, 1)',\n        borderWidth: 2,\n        pointBackgroundColor: 'rgba(156, 163, 175, 1)',\n        pointBorderColor: '#fff',\n        pointHoverBackgroundColor: '#fff',\n        pointHoverBorderColor: 'rgba(156, 163, 175, 1)',\n      },\n    ],\n  };\n\n  const chartOptions = {\n    responsive: true,\n    maintainAspectRatio: false,\n    plugins: {\n      legend: {\n        position: 'top' as const,\n        labels: {\n          usePointStyle: true,\n          padding: 20,\n          font: {\n            size: 12,\n            weight: '600'\n          }\n        }\n      },\n      tooltip: {\n        backgroundColor: 'rgba(0, 0, 0, 0.8)',\n        titleColor: 'white',\n        bodyColor: 'white',\n        borderColor: 'rgba(34, 197, 94, 0.5)',\n        borderWidth: 1,\n        cornerRadius: 8,\n      }\n    },\n    scales: {\n      x: {\n        grid: {\n          display: false,\n        },\n        ticks: {\n          font: {\n            weight: '600'\n          }\n        }\n      },\n      y: {\n        grid: {\n          color: 'rgba(0, 0, 0, 0.1)',\n        },\n        ticks: {\n          font: {\n            weight: '600'\n          }\n        }\n      },\n    },\n  };\n\n  const containerVariants = {\n    hidden: { opacity: 0 },\n    visible: {\n      opacity: 1,\n      transition: {\n        staggerChildren: 0.1\n      }\n    }\n  };\n\n  const itemVariants = {\n    hidden: { y: 20, opacity: 0 },\n    visible: {\n      y: 0,\n      opacity: 1,\n      transition: {\n        duration: 0.6,\n        ease: \"easeOut\"\n      }\n    }\n  };\n\n  if (authLoading) {\n    return (\n      <div className=\"min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 flex items-center justify-center\">\n        <motion.div\n          className=\"text-center\"\n          initial={{ scale: 0.8, opacity: 0 }}\n          animate={{ scale: 1, opacity: 1 }}\n          transition={{ duration: 0.6 }}\n        >\n          <motion.div\n            className=\"text-8xl mb-6\"\n            animate={{ rotate: 360 }}\n            transition={{ duration: 2, repeat: Infinity, ease: \"linear\" }}\n          >\n            🌱\n          </motion.div>\n          <h2 className=\"text-2xl font-bold text-gray-800 mb-4\">Loading Your Dashboard...</h2>\n          <div className=\"flex justify-center space-x-2\">\n            {[0, 1, 2].map(i => (\n              <motion.div\n                key={i}\n                className=\"w-3 h-3 bg-green-500 rounded-full\"\n                animate={{ y: [0, -10, 0] }}\n                transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.2 }}\n              />\n            ))}\n          </div>\n        </motion.div>\n      </div>\n    );\n  }\n\n  return (\n    <div className=\"min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50\">\n      <motion.div\n        className=\"container mx-auto px-4 py-8\"\n        variants={containerVariants}\n        initial=\"hidden\"\n        animate=\"visible\"\n      >\n        {/* Header */}\n        <motion.div \n          className=\"mb-8\"\n          variants={itemVariants}\n        >\n          <div className=\"flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6\">\n            <div>\n              <motion.h1 \n                className=\"text-4xl lg:text-6xl font-bold bg-gradient-to-r from-green-600 via-blue-600 to-purple-600 bg-clip-text text-transparent mb-2\"\n                initial={{ x: -100 }}\n                animate={{ x: 0 }}\n                transition={{ duration: 0.8, ease: \"easeOut\" }}\n              >\n                Welcome back, {authUser?.name || mockData.user.name}! 🌟\n              </motion.h1>\n              <motion.p \n                className=\"text-xl text-gray-600 font-medium\"\n                initial={{ x: -100 }}\n                animate={{ x: 0 }}\n                transition={{ duration: 0.8, delay: 0.2, ease: \"easeOut\" }}\n              >\n                Your eco journey continues • {mockData.user.level} Level\n              </motion.p>\n            </div>\n            <motion.div \n              className=\"flex space-x-3 mt-4 lg:mt-0\"\n              initial={{ x: 100 }}\n              animate={{ x: 0 }}\n              transition={{ duration: 0.8, delay: 0.1, ease: \"easeOut\" }}\n            >\n              <motion.button \n                className=\"flex items-center space-x-2 bg-white shadow-lg hover:shadow-xl px-4 py-3 rounded-xl transition-all duration-300 hover:scale-105\"\n                whileHover={{ scale: 1.05 }}\n                whileTap={{ scale: 0.95 }}\n              >\n                <Download className=\"h-5 w-5 text-gray-600\" />\n                <span className=\"font-medium text-gray-700\">Export</span>\n              </motion.button>\n              <motion.button \n                className=\"flex items-center space-x-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105\"\n                whileHover={{ scale: 1.05 }}\n                whileTap={{ scale: 0.95 }}\n              >\n                <Share2 className=\"h-5 w-5\" />\n                <span className=\"font-medium\">Share</span>\n              </motion.button>\n            </motion.div>\n          </div>\n\n          {/* Quick Stats */}\n          <div className=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6\">\n            {[\n              {\n                title: \"Today's Carbon\",\n                value: animatedNumbers.todayCarbon.toFixed(1),\n                unit: 'kg CO₂',\n                icon: Leaf,\n                color: 'from-green-500 to-emerald-600',\n                trend: -12,\n              },\n              {\n                title: 'Eco Points',\n                value: Math.floor(animatedNumbers.points).toLocaleString(),\n                unit: 'pts',\n                icon: Star,\n                color: 'from-yellow-500 to-orange-600',\n                trend: 5,\n              },\n              {\n                title: 'Streak',\n                value: animatedNumbers.streak.toString(),\n                unit: 'days',\n                icon: Trophy,\n                color: 'from-purple-500 to-pink-600',\n                trend: 8,\n              },\n              {\n                title: 'Global Rank',\n                value: '#' + mockData.user.rank.toString(),\n                unit: 'of 45k',\n                icon: Globe,\n                color: 'from-blue-500 to-cyan-600',\n                trend: 3,\n              },\n            ].map((stat, index) => {\n              const Icon = stat.icon;\n              return (\n                <motion.div\n                  key={stat.title}\n                  className=\"bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300\"\n                  variants={itemVariants}\n                  whileHover={{ y: -5, scale: 1.02 }}\n                  initial={{ scale: 0.9, opacity: 0 }}\n                  animate={{ scale: 1, opacity: 1 }}\n                  transition={{ duration: 0.6, delay: index * 0.1 }}\n                >\n                  <div className=\"flex items-center justify-between mb-4\">\n                    <div className={`p-3 rounded-xl bg-gradient-to-r ${stat.color} text-white shadow-lg`}>\n                      <Icon className=\"h-6 w-6\" />\n                    </div>\n                    <div className=\"flex items-center space-x-1\">\n                      {stat.trend > 0 ? (\n                        <TrendingUp className=\"h-4 w-4 text-green-500\" />\n                      ) : (\n                        <TrendingDown className=\"h-4 w-4 text-red-500\" />\n                      )}\n                      <span className={`text-sm font-medium ${\n                        stat.trend > 0 ? 'text-green-500' : 'text-red-500'\n                      }`}>\n                        {Math.abs(stat.trend)}%\n                      </span>\n                    </div>\n                  </div>\n                  <div>\n                    <div className=\"text-3xl font-bold text-gray-800 mb-1\">\n                      {stat.value}\n                    </div>\n                    <div className=\"flex items-center justify-between\">\n                      <span className=\"text-gray-600 font-medium\">{stat.title}</span>\n                      <span className=\"text-sm text-gray-500\">{stat.unit}</span>\n                    </div>\n                  </div>\n                </motion.div>\n              );\n            })}\n          </div>\n        </motion.div>\n\n        {/* Charts Section */}\n        <motion.div \n          className=\"grid grid-cols-1 xl:grid-cols-3 gap-8 mb-8\"\n          variants={itemVariants}\n        >\n          {/* Main Chart */}\n          <motion.div \n            className=\"xl:col-span-2 bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300\"\n            whileHover={{ scale: 1.01 }}\n          >\n            <div className=\"flex items-center justify-between mb-6\">\n              <div className=\"flex items-center space-x-3\">\n                <Activity className=\"h-6 w-6 text-green-600\" />\n                <h3 className=\"text-xl font-bold text-gray-800\">Carbon Footprint Trends</h3>\n              </div>\n              <div className=\"flex space-x-2\">\n                {['line', 'bar'].map((type) => (\n                  <motion.button\n                    key={type}\n                    onClick={() => setActiveChart(type)}\n                    className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${\n                      activeChart === type\n                        ? 'bg-green-500 text-white shadow-lg'\n                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'\n                    }`}\n                    whileHover={{ scale: 1.05 }}\n                    whileTap={{ scale: 0.95 }}\n                  >\n                    {type === 'line' ? <BarChart3 className=\"h-4 w-4\" /> : <PieChart className=\"h-4 w-4\" />}\n                  </motion.button>\n                ))}\n              </div>\n            </div>\n            <div className=\"h-80\">\n              <AnimatePresence mode=\"wait\">\n                {activeChart === 'line' ? (\n                  <motion.div\n                    key=\"line\"\n                    initial={{ opacity: 0, y: 20 }}\n                    animate={{ opacity: 1, y: 0 }}\n                    exit={{ opacity: 0, y: -20 }}\n                    className=\"h-full\"\n                  >\n                    <Line data={lineChartData} options={chartOptions} />\n                  </motion.div>\n                ) : (\n                  <motion.div\n                    key=\"bar\"\n                    initial={{ opacity: 0, y: 20 }}\n                    animate={{ opacity: 1, y: 0 }}\n                    exit={{ opacity: 0, y: -20 }}\n                    className=\"h-full\"\n                  >\n                    <Bar data={lineChartData} options={chartOptions} />\n                  </motion.div>\n                )}\n              </AnimatePresence>\n            </div>\n          </motion.div>\n\n          {/* Category Breakdown */}\n          <motion.div \n            className=\"bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300\"\n            whileHover={{ scale: 1.01 }}\n          >\n            <div className=\"flex items-center space-x-3 mb-6\">\n              <PieChart className=\"h-6 w-6 text-blue-600\" />\n              <h3 className=\"text-xl font-bold text-gray-800\">Today's Breakdown</h3>\n            </div>\n            <div className=\"h-64 mb-6\">\n              <Doughnut data={doughnutData} options={{\n                ...chartOptions,\n                plugins: {\n                  ...chartOptions.plugins,\n                  legend: {\n                    position: 'bottom' as const,\n                    labels: {\n                      usePointStyle: true,\n                      padding: 15,\n                      font: {\n                        size: 11,\n                        weight: '600'\n                      }\n                    }\n                  }\n                }\n              }} />\n            </div>\n            <div className=\"space-y-3\">\n              {[\n                { label: 'Transport', value: mockData.activities[0].transport, color: 'bg-blue-500', icon: Car },\n                { label: 'Energy', value: mockData.activities[0].energy, color: 'bg-yellow-500', icon: Zap },\n                { label: 'Food', value: mockData.activities[0].food, color: 'bg-green-500', icon: Utensils },\n                { label: 'Waste', value: mockData.activities[0].waste, color: 'bg-purple-500', icon: Recycle },\n              ].map((item, index) => {\n                const Icon = item.icon;\n                return (\n                  <motion.div\n                    key={item.label}\n                    className=\"flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors\"\n                    initial={{ x: -20, opacity: 0 }}\n                    animate={{ x: 0, opacity: 1 }}\n                    transition={{ delay: 0.5 + index * 0.1 }}\n                  >\n                    <div className=\"flex items-center space-x-3\">\n                      <div className={`p-2 rounded-lg ${item.color} text-white`}>\n                        <Icon className=\"h-4 w-4\" />\n                      </div>\n                      <span className=\"font-medium text-gray-700\">{item.label}</span>\n                    </div>\n                    <span className=\"font-bold text-gray-800\">{item.value.toFixed(1)} kg</span>\n                  </motion.div>\n                );\n              })}\n            </div>\n          </motion.div>\n        </motion.div>\n\n        {/* Performance Analysis */}\n        <motion.div \n          className=\"grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8\"\n          variants={itemVariants}\n        >\n          {/* Radar Chart */}\n          <motion.div \n            className=\"bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300\"\n            whileHover={{ scale: 1.01 }}\n          >\n            <div className=\"flex items-center space-x-3 mb-6\">\n              <Target className=\"h-6 w-6 text-indigo-600\" />\n              <h3 className=\"text-xl font-bold text-gray-800\">Performance Analysis</h3>\n            </div>\n            <div className=\"h-64\">\n              <Radar data={radarData} options={{\n                responsive: true,\n                maintainAspectRatio: false,\n                plugins: {\n                  legend: {\n                    position: 'bottom' as const,\n                    labels: {\n                      usePointStyle: true,\n                      padding: 20,\n                      font: {\n                        size: 12,\n                        weight: '600'\n                      }\n                    }\n                  }\n                },\n                scales: {\n                  r: {\n                    beginAtZero: true,\n                    max: 10,\n                    ticks: {\n                      display: false\n                    },\n                    grid: {\n                      color: 'rgba(0, 0, 0, 0.1)'\n                    },\n                    angleLines: {\n                      color: 'rgba(0, 0, 0, 0.1)'\n                    }\n                  }\n                }\n              }} />\n            </div>\n          </motion.div>\n\n          {/* Achievements */}\n          <motion.div \n            className=\"bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300\"\n            whileHover={{ scale: 1.01 }}\n          >\n            <div className=\"flex items-center justify-between mb-6\">\n              <div className=\"flex items-center space-x-3\">\n                <Award className=\"h-6 w-6 text-yellow-600\" />\n                <h3 className=\"text-xl font-bold text-gray-800\">Recent Achievements</h3>\n              </div>\n              <motion.button \n                className=\"text-green-600 hover:text-green-700 font-medium\"\n                whileHover={{ scale: 1.05 }}\n                whileTap={{ scale: 0.95 }}\n              >\n                View All\n              </motion.button>\n            </div>\n            <div className=\"space-y-4\">\n              {mockData.achievements.map((achievement, index) => (\n                <motion.div\n                  key={achievement.id}\n                  className={`flex items-center space-x-4 p-4 rounded-xl transition-all duration-300 ${\n                    achievement.unlocked \n                      ? 'bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200' \n                      : 'bg-gray-50 border border-gray-200 opacity-60'\n                  }`}\n                  initial={{ x: -50, opacity: 0 }}\n                  animate={{ x: 0, opacity: 1 }}\n                  transition={{ delay: 0.6 + index * 0.1 }}\n                  whileHover={achievement.unlocked ? { scale: 1.02 } : {}}\n                >\n                  <div className=\"text-3xl\">{achievement.icon}</div>\n                  <div className=\"flex-1\">\n                    <h4 className=\"font-bold text-gray-800\">{achievement.title}</h4>\n                    <p className=\"text-sm text-gray-600\">{achievement.desc}</p>\n                  </div>\n                  {achievement.unlocked && (\n                    <motion.div\n                      initial={{ scale: 0 }}\n                      animate={{ scale: 1 }}\n                      transition={{ delay: 0.8 + index * 0.1, type: \"spring\" }}\n                    >\n                      <div className=\"w-8 h-8 bg-green-500 rounded-full flex items-center justify-center\">\n                        <Star className=\"h-4 w-4 text-white\" />\n                      </div>\n                    </motion.div>\n                  )}\n                </motion.div>\n              ))}\n            </div>\n          </motion.div>\n        </motion.div>\n\n        {/* Community Impact & Tips */}\n        <motion.div \n          className=\"grid grid-cols-1 lg:grid-cols-3 gap-8\"\n          variants={itemVariants}\n        >\n          {/* Community Stats */}\n          <motion.div \n            className=\"bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl p-6 text-white shadow-lg hover:shadow-xl transition-all duration-300\"\n            whileHover={{ scale: 1.02 }}\n          >\n            <div className=\"flex items-center space-x-3 mb-6\">\n              <Users className=\"h-6 w-6\" />\n              <h3 className=\"text-xl font-bold\">Community Impact</h3>\n            </div>\n            <div className=\"space-y-6\">\n              {[\n                { label: 'Active Users', value: mockData.community.totalUsers.toLocaleString(), icon: '👥' },\n                { label: 'CO₂ Saved', value: (mockData.community.co2Saved / 1000).toFixed(1) + 'K kg', icon: '🌍' },\n                { label: 'Trees Planted', value: (mockData.community.treesPlanted / 1000).toFixed(1) + 'K', icon: '🌳' },\n                { label: 'Active Challenges', value: mockData.community.challenges.toString(), icon: '🏆' },\n              ].map((stat, index) => (\n                <motion.div\n                  key={stat.label}\n                  className=\"flex items-center justify-between p-3 bg-white/10 rounded-lg backdrop-blur-sm\"\n                  initial={{ y: 20, opacity: 0 }}\n                  animate={{ y: 0, opacity: 1 }}\n                  transition={{ delay: 0.8 + index * 0.1 }}\n                >\n                  <div className=\"flex items-center space-x-3\">\n                    <span className=\"text-2xl\">{stat.icon}</span>\n                    <span className=\"font-medium\">{stat.label}</span>\n                  </div>\n                  <span className=\"text-2xl font-bold\">{stat.value}</span>\n                </motion.div>\n              ))}\n            </div>\n          </motion.div>\n\n          {/* Eco Tips */}\n          <motion.div \n            className=\"lg:col-span-2 bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300\"\n            whileHover={{ scale: 1.01 }}\n          >\n            <div className=\"flex items-center justify-between mb-6\">\n              <div className=\"flex items-center space-x-3\">\n                <Leaf className=\"h-6 w-6 text-green-600\" />\n                <h3 className=\"text-xl font-bold text-gray-800\">Personalized Eco Tips</h3>\n              </div>\n              <motion.button \n                className=\"flex items-center space-x-2 bg-green-100 hover:bg-green-200 px-4 py-2 rounded-lg transition-colors\"\n                whileHover={{ scale: 1.05 }}\n                whileTap={{ scale: 0.95 }}\n              >\n                <span className=\"text-sm font-medium text-green-800\">Get More Tips</span>\n                <ChevronRight className=\"h-4 w-4 text-green-800\" />\n              </motion.button>\n            </div>\n            <div className=\"grid grid-cols-1 md:grid-cols-2 gap-4\">\n              {mockData.tips.map((tip, index) => (\n                <motion.div\n                  key={index}\n                  className=\"flex items-start space-x-3 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-xl border border-green-100 hover:border-green-200 transition-all duration-300 cursor-pointer hover:shadow-md\"\n                  initial={{ scale: 0.9, opacity: 0 }}\n                  animate={{ scale: 1, opacity: 1 }}\n                  transition={{ delay: 0.9 + index * 0.1 }}\n                  whileHover={{ scale: 1.02 }}\n                >\n                  <div className=\"text-2xl\">\n                    {index % 4 === 0 ? '💡' : index % 4 === 1 ? '🚲' : index % 4 === 2 ? '🥗' : '♻️'}\n                  </div>\n                  <div>\n                    <p className=\"font-medium text-gray-800\">{tip}</p>\n                    <div className=\"flex items-center space-x-2 mt-2\">\n                      <span className=\"text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full font-medium\">\n                        Impact: High\n                      </span>\n                      <span className=\"text-xs text-gray-500\">• Easy to implement</span>\n                    </div>\n                  </div>\n                </motion.div>\n              ))}\n            </div>\n          </motion.div>\n        </motion.div>\n      </motion.div>\n    </div>\n  );\n};\n\nexport default DashboardPage;
+'use client';
+
+import React from 'react';
+import { Line, Bar, Doughnut, Radar, Pie } from 'react-chartjs-2';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useAuth } from '@/contexts/AuthContext';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  BarElement,
+  RadialLinearScale,
+  Title,
+  Tooltip,
+  Legend,
+  ArcElement,
+  Filler,
+} from 'chart.js';
+import {
+  Calendar,
+  TrendingDown,
+  TrendingUp,
+  Award,
+  Target,
+  Zap,
+  Car,
+  Home,
+  Utensils,
+  Recycle,
+  Leaf,
+  ChevronRight,
+  Bell,
+  Settings,
+  Download,
+  Share2,
+  Filter,
+  Eye,
+  BarChart3,
+  PieChart,
+  Activity,
+  Users,
+  MapPin,
+  Sparkles,
+  Globe,
+  TreePine,
+  Flame,
+  Droplets,
+  Wind,
+  Sun,
+  Moon,
+  Lightbulb,
+  Gauge,
+  ArrowUpRight,
+  ArrowDownRight,
+  Clock,
+  Calendar as CalendarIcon,
+  Shield,
+  Star,
+  Trophy,
+  Coins,
+  Timer,
+  RotateCcw,
+  TrendingUp as TrendUp,
+  AlertTriangle,
+} from 'lucide-react';
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  BarElement,
+  RadialLinearScale,
+  Title,
+  Tooltip,
+  Legend,
+  ArcElement,
+  Filler
+);
+
+const DashboardPage = () => {
+  const { user, token, loading: authLoading } = useAuth();
+  const [historyData, setHistoryData] = React.useState<any[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState('');
+  
+  // Get API URL with Windows compatibility
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
+  React.useEffect(() => {
+    if (!authLoading && user) {
+      // Use the authenticated user's email as user ID
+      const userIdentifier = user.email || user.username || 'demo-user';
+      fetchHistory(userIdentifier);
+    } else if (!authLoading && !user) {
+      setError('Please log in to view your dashboard');
+      setIsLoading(false);
+    }
+  }, [user, authLoading]);
+
+  const fetchHistory = async (userIdParam: string) => {
+    if (!userIdParam) {
+      setError('User ID is required');
+      setIsLoading(false);
+      return;
+    }
+    
+    try {
+      const response = await fetch(`${API_BASE_URL}/history/?user_id=${encodeURIComponent(userIdParam)}&limit=10`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setHistoryData(data.history || []);
+    } catch (err) {
+      console.error('Error fetching history:', err);
+      setError(err instanceof Error ? err.message : 'Failed to fetch history');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Mock data for enhanced visualization
+  const mockData = {
+    carbonFootprint: {
+      current: 4.2,
+      target: 3.0,
+      previous: 4.8,
+      unit: 'kg CO₂'
+    },
+    energyUsage: {
+      current: 320,
+      target: 280,
+      previous: 350,
+      unit: 'kWh'
+    },
+    waterConsumption: {
+      current: 180,
+      target: 150,
+      previous: 200,
+      unit: 'L'
+    },
+    recyclingRate: {
+      current: 72,
+      target: 85,
+      previous: 68,
+      unit: '%'
+    },
+    transportEmissions: {
+      current: 2.1,
+      target: 1.5,
+      previous: 2.4,
+      unit: 'kg CO₂'
+    },
+    sustainabilityScore: {
+      current: 78,
+      target: 90,
+      previous: 74,
+      unit: '/100'
+    }
+  };
+
+  // Generate mock historical data for charts
+  const generateMockHistory = () => {
+    const labels = ['6 days ago', '5 days ago', '4 days ago', '3 days ago', '2 days ago', 'Yesterday', 'Today'];
+    const carbonData = [5.2, 4.8, 4.5, 4.1, 3.9, 4.2, 3.8];
+    const energyData = [380, 350, 340, 320, 310, 320, 295];
+    const waterData = [220, 200, 190, 180, 175, 180, 165];
+    return { labels, carbonData, energyData, waterData };
+  };
+
+  const mockHistory = generateMockHistory();
+
+  // Calculate metrics from real data or use mock data as fallback
+  const dailyScore = historyData.length > 0 ? historyData[0]?.total || 0 : mockData.carbonFootprint.current;
+  const weeklyTrend = historyData.length >= 2 ? 
+    (historyData[0]?.total > historyData[1]?.total ? 'up' : 'down') : 
+    (mockData.carbonFootprint.current < mockData.carbonFootprint.previous ? 'down' : 'up');
+  const totalEntries = historyData.length > 0 ? historyData.length : 24;
+
+  // Prepare chart data from history or use mock data
+  const chartLabels = historyData.length > 0 
+    ? historyData.slice(0, 7).reverse().map((_: any, index: number) => `Entry ${index + 1}`)
+    : mockHistory.labels;
+  const chartData = historyData.length > 0 
+    ? historyData.slice(0, 7).reverse().map((entry: any) => entry.total || 0)
+    : mockHistory.carbonData;
+
+  const lineData = {
+    labels: chartLabels.length > 0 ? chartLabels : ['No Data'],
+    datasets: [
+      {
+        label: 'Carbon Footprint (kg CO₂)',
+        data: chartData.length > 0 ? chartData : [0],
+        borderColor: 'rgb(75, 192, 192)',
+        backgroundColor: 'rgba(75, 192, 192, 0.5)',
+        tension: 0.3,
+      },
+    ],
+  };
+
+  // Pie chart data for latest entry breakdown or mock data
+  const latestEntry = historyData[0];
+  const pieData = latestEntry ? {
+    labels: ['Car', 'Bus', 'Train', 'Flight', 'Electricity', 'Meat'],
+    datasets: [
+      {
+        data: [
+          latestEntry.car_km * 0.17,
+          latestEntry.bus_km * 0.105,
+          latestEntry.train_km * 0.035,
+          latestEntry.flight_hrs * 90.0,
+          latestEntry.electricity_kwh * 0.47,
+          latestEntry.meat_kg * 27.0,
+        ],
+        backgroundColor: [
+          '#FF6384',
+          '#36A2EB',
+          '#FFCE56',
+          '#4BC0C0',
+          '#9966FF',
+          '#FF9F40',
+        ],
+        borderWidth: 2,
+      },
+    ],
+  } : {
+    // Mock pie chart data when no real data is available
+    labels: ['Transport', 'Energy', 'Food', 'Water', 'Waste', 'Other'],
+    datasets: [
+      {
+        data: [1.8, 1.2, 0.8, 0.3, 0.2, 0.1],
+        backgroundColor: [
+          '#EF4444',
+          '#3B82F6',
+          '#F59E0B',
+          '#10B981',
+          '#8B5CF6',
+          '#F97316',
+        ],
+        borderWidth: 2,
+      },
+    ],
+  };
+
+  const options = {
+    responsive: true,
+    plugins: {
+      legend: {
+        position: 'top' as const,
+      },
+      title: {
+        display: false,
+        text: 'Carbon Footprint Over Time',
+      },
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+      },
+    },
+  };
+
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-100 dark:from-gray-900 dark:via-green-900/20 dark:to-gray-800 py-12 px-4">
+        <div className="max-w-7xl mx-auto">
+          <motion.div 
+            className="bg-white/80 backdrop-blur-xl dark:bg-gray-800/80 p-12 rounded-3xl shadow-2xl border border-white/20 dark:border-gray-700/20 text-center"
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.8 }}
+          >
+            <motion.div
+              animate={{ 
+                scale: [1, 1.1, 1],
+                rotate: [0, 5, -5, 0]
+              }}
+              transition={{ 
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+              className="inline-block mb-6"
+            >
+              <div className="text-8xl">🌱</div>
+            </motion.div>
+            <h1 className="text-6xl font-bold bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent mb-4">
+              Eco Dashboard
+            </h1>
+            <motion.div 
+              className="flex justify-center items-center space-x-2 mb-8"
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            >
+              <div className="w-3 h-3 bg-emerald-500 rounded-full animate-bounce" />
+              <div className="w-3 h-3 bg-teal-500 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
+              <div className="w-3 h-3 bg-cyan-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+            </motion.div>
+            <p className="text-xl text-gray-600 dark:text-gray-300 font-medium">Loading your sustainability insights...</p>
+          </motion.div>
+        </div>
+      </main>
+    );
+  }
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.6,
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { y: 30, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: { duration: 0.6, ease: "easeOut" }
+    }
+  };
+
+  const cardVariants = {
+    hidden: { scale: 0.8, opacity: 0 },
+    visible: {
+      scale: 1,
+      opacity: 1,
+      transition: { duration: 0.6, ease: "easeOut" }
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-100 dark:from-gray-900 dark:via-green-900/20 dark:to-gray-800 py-12 px-4">
+      <motion.div 
+        className="max-w-7xl mx-auto"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        {/* Enhanced Floating Background Elements */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {/* Large floating orbs */}
+          {[...Array(8)].map((_, i) => (
+            <motion.div
+              key={i}
+              className="absolute rounded-full blur-2xl"
+              style={{
+                width: `${60 + Math.random() * 40}px`,
+                height: `${60 + Math.random() * 40}px`,
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                background: [
+                  'radial-gradient(circle, rgba(16, 185, 129, 0.1), transparent)',
+                  'radial-gradient(circle, rgba(20, 184, 166, 0.1), transparent)',
+                  'radial-gradient(circle, rgba(34, 197, 94, 0.1), transparent)',
+                  'radial-gradient(circle, rgba(59, 130, 246, 0.1), transparent)',
+                  'radial-gradient(circle, rgba(147, 51, 234, 0.08), transparent)',
+                ][i % 5]
+              }}
+              animate={{
+                x: [0, 150, -100, 0],
+                y: [0, -120, 80, 0],
+                scale: [1, 1.3, 0.7, 1],
+                opacity: [0.3, 0.7, 0.2, 0.3]
+              }}
+              transition={{
+                duration: 20 + i * 3,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: i * 2
+              }}
+            />
+          ))}
+          
+          {/* Small particles */}
+          {[...Array(20)].map((_, i) => (
+            <motion.div
+              key={`particle-${i}`}
+              className="absolute w-2 h-2 rounded-full"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                background: [
+                  'rgba(16, 185, 129, 0.4)',
+                  'rgba(20, 184, 166, 0.4)',
+                  'rgba(34, 197, 94, 0.4)',
+                  'rgba(6, 182, 212, 0.4)',
+                ][i % 4]
+              }}
+              animate={{
+                y: [0, -100],
+                x: [0, Math.sin(i) * 50],
+                opacity: [0, 1, 0],
+                scale: [0, 1, 0]
+              }}
+              transition={{
+                duration: 4 + Math.random() * 4,
+                repeat: Infinity,
+                delay: i * 0.2,
+                ease: "easeOut"
+              }}
+            />
+          ))}
+          
+          {/* Animated lines */}
+          <svg className="absolute inset-0 w-full h-full opacity-20">
+            {[...Array(6)].map((_, i) => (
+              <motion.line
+                key={`line-${i}`}
+                x1={`${Math.random() * 100}%`}
+                y1={`${Math.random() * 100}%`}
+                x2={`${Math.random() * 100}%`}
+                y2={`${Math.random() * 100}%`}
+                stroke="url(#dashboardLineGradient)"
+                strokeWidth="1"
+                strokeDasharray="5,5"
+                animate={{
+                  strokeDashoffset: [0, -20],
+                  opacity: [0, 0.5, 0]
+                }}
+                transition={{
+                  duration: 8,
+                  repeat: Infinity,
+                  delay: i * 1.5
+                }}
+              />
+            ))}
+            <defs>
+              <linearGradient id="dashboardLineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="rgba(16, 185, 129, 0.6)" />
+                <stop offset="100%" stopColor="rgba(20, 184, 166, 0.6)" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        {/* Header Section */}
+        <motion.div 
+          className="text-center mb-8 relative"
+          variants={itemVariants}
+        >
+          <motion.div
+            className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 shadow-2xl mb-8"
+            animate={{ 
+              rotate: [0, 360],
+              scale: [1, 1.1, 1]
+            }}
+            transition={{ 
+              rotate: { duration: 20, repeat: Infinity, ease: "linear" },
+              scale: { duration: 3, repeat: Infinity, ease: "easeInOut" }
+            }}
+          >
+            <Globe className="h-12 w-12 text-white" />
+          </motion.div>
+          
+          <motion.h1 
+            className="text-7xl font-black bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent mb-6"
+            animate={{ 
+              backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+            }}
+            transition={{ duration: 5, repeat: Infinity }}
+          >
+            Eco Dashboard
+          </motion.h1>
+          
+          <motion.p 
+            className="text-2xl text-gray-600 dark:text-gray-300 font-medium mb-8"
+            variants={itemVariants}
+          >
+            Welcome{user?.full_name ? `, ${user.full_name}` : ''}! Track your sustainability journey
+          </motion.p>
+          
+          {user && (
+            <motion.div 
+              className="inline-flex items-center space-x-3 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl px-6 py-4 rounded-2xl border border-white/20 dark:border-gray-700/20 shadow-lg"
+              variants={itemVariants}
+              whileHover={{ scale: 1.05 }}
+            >
+              <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
+              <span className="text-gray-700 dark:text-gray-300 font-medium">Signed in as {user.email}</span>
+            </motion.div>
+          )}
+        </motion.div>
+
+        {/* Error Display */}
+        {error && (
+          <motion.div 
+            className="bg-red-50/80 dark:bg-red-900/30 backdrop-blur-xl border border-red-200/50 dark:border-red-700/50 text-red-800 dark:text-red-300 p-6 rounded-2xl mb-8 max-w-4xl mx-auto shadow-lg"
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            whileHover={{ scale: 1.02 }}
+          >
+            <div className="flex items-center space-x-3">
+              <motion.div
+                animate={{ rotate: [0, 10, -10, 0] }}
+                transition={{ duration: 0.5, repeat: Infinity }}
+              >
+                <AlertTriangle className="h-6 w-6" />
+              </motion.div>
+              <span className="font-semibold">Error loading data: {error}</span>
+            </div>
+            {error.includes('User ID') && (
+              <div className="mt-4">
+                <motion.a 
+                  href="/data-input" 
+                  className="inline-flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3 px-6 rounded-xl transition-colors"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <span>Go to Data Input</span>
+                  <ChevronRight className="h-4 w-4" />
+                </motion.a>
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {/* Circular Progress Cards Section - Moved after error */}
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-8"
+          variants={containerVariants}
+        >
+          {/* Carbon Footprint Circle */}
+          <motion.div
+            className="group bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl rounded-2xl md:rounded-3xl p-4 md:p-6 lg:p-8 shadow-xl border border-white/20 dark:border-gray-700/20 hover:shadow-2xl transition-all duration-500"
+            variants={cardVariants}
+            whileHover={{ scale: 1.02, rotateY: 2 }}
+          >
+            <div className="text-center">
+              <h3 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-800 dark:text-gray-200 mb-4 md:mb-6 flex items-center justify-center">
+                <motion.span 
+                  className="mr-2 md:mr-3 text-2xl md:text-3xl"
+                  animate={{ rotate: [0, 360] }}
+                  transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                >
+                  🌍
+                </motion.span>
+                <span className="text-sm md:text-base lg:text-lg">Carbon Impact</span>
+              </h3>
+              
+              {/* Circular Progress */}
+              <div className="relative w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 mx-auto mb-4 md:mb-6">
+                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 200 200">
+                  {/* Background circle */}
+                  <circle
+                    cx="100"
+                    cy="100"
+                    r="85"
+                    stroke="rgba(239, 68, 68, 0.1)"
+                    strokeWidth="12"
+                    fill="none"
+                  />
+                  {/* Progress circle */}
+                  <motion.circle
+                    cx="100"
+                    cy="100"
+                    r="85"
+                    stroke="url(#carbonGradient)"
+                    strokeWidth="12"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeDasharray={`${2 * Math.PI * 85}`}
+                    initial={{ strokeDashoffset: 2 * Math.PI * 85 }}
+                    animate={{ 
+                      strokeDashoffset: 2 * Math.PI * 85 * (1 - (mockData.carbonFootprint.target / mockData.carbonFootprint.current))
+                    }}
+                    transition={{ duration: 2, delay: 0.5, ease: "easeOut" }}
+                  />
+                  <defs>
+                    <linearGradient id="carbonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#EF4444" />
+                      <stop offset="100%" stopColor="#F97316" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                
+                {/* Center content */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <motion.div 
+                    className="text-2xl md:text-3xl lg:text-4xl font-black text-red-500 mb-1"
+                    animate={{ scale: [1, 1.1, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  >
+                    {mockData.carbonFootprint.current}
+                  </motion.div>
+                  <div className="text-xs md:text-sm text-gray-600 dark:text-gray-400">{mockData.carbonFootprint.unit}</div>
+                  <div className="text-xs text-gray-500 mt-1">Target: {mockData.carbonFootprint.target}</div>
+                </div>
+              </div>
+              
+              {/* Enhanced Stats */}
+              <div className="space-y-3 md:space-y-4">
+                <div className="flex justify-between text-xs md:text-sm">
+                  <div className="text-center">
+                    <div className="text-gray-500 dark:text-gray-400">Previous</div>
+                    <div className="font-bold text-gray-700 dark:text-gray-300">{mockData.carbonFootprint.previous}</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-gray-500 dark:text-gray-400">Change</div>
+                    <motion.div 
+                      className="font-bold text-green-500"
+                      animate={{ scale: [1, 1.1, 1] }}
+                      transition={{ duration: 1.5, repeat: Infinity }}
+                    >
+                      -{((mockData.carbonFootprint.previous - mockData.carbonFootprint.current) / mockData.carbonFootprint.previous * 100).toFixed(1)}%
+                    </motion.div>
+                  </div>
+                </div>
+                
+                {/* Additional Details */}
+                <div className="bg-gradient-to-r from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-xl p-3 md:p-4">
+                  <div className="grid grid-cols-2 gap-2 md:gap-4 text-xs">
+                    <div className="text-center">
+                      <div className="text-red-600 dark:text-red-400 font-semibold">Weekly Avg</div>
+                      <div className="text-gray-700 dark:text-gray-300">{(mockData.carbonFootprint.current * 7).toFixed(1)} kg</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-orange-600 dark:text-orange-400 font-semibold">Monthly Est</div>
+                      <div className="text-gray-700 dark:text-gray-300">{(mockData.carbonFootprint.current * 30).toFixed(1)} kg</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-green-600 dark:text-green-400 font-semibold">Target Days</div>
+                      <div className="text-gray-700 dark:text-gray-300">28 days left</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-blue-600 dark:text-blue-400 font-semibold">Rank</div>
+                      <div className="text-gray-700 dark:text-gray-300">#12 of 50</div>
+                    </div>
+                  </div>
+                  <div className="mt-2 md:mt-3 text-center">
+                    <div className="text-xs text-gray-600 dark:text-gray-400 mb-1">Daily Goal Progress</div>
+                    <div className="bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <motion.div 
+                        className="bg-gradient-to-r from-green-500 to-emerald-500 rounded-full h-2"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${(mockData.carbonFootprint.target / mockData.carbonFootprint.current) * 100}%` }}
+                        transition={{ duration: 2, delay: 1 }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Energy Usage Circle */}
+          <motion.div
+            className="group bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl rounded-2xl md:rounded-3xl p-4 md:p-6 lg:p-8 shadow-xl border border-white/20 dark:border-gray-700/20 hover:shadow-2xl transition-all duration-500"
+            variants={cardVariants}
+            whileHover={{ scale: 1.02, rotateY: -2 }}
+          >
+            <div className="text-center">
+              <h3 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-800 dark:text-gray-200 mb-4 md:mb-6 flex items-center justify-center">
+                <motion.span 
+                  className="mr-2 md:mr-3 text-2xl md:text-3xl"
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  ⚡
+                </motion.span>
+                <span className="text-sm md:text-base lg:text-lg">Energy Usage</span>
+              </h3>
+              
+              <div className="relative w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 mx-auto mb-4 md:mb-6">
+                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 200 200">
+                  <circle
+                    cx="100"
+                    cy="100"
+                    r="85"
+                    stroke="rgba(59, 130, 246, 0.1)"
+                    strokeWidth="12"
+                    fill="none"
+                  />
+                  <motion.circle
+                    cx="100"
+                    cy="100"
+                    r="85"
+                    stroke="url(#energyGradient)"
+                    strokeWidth="12"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeDasharray={`${2 * Math.PI * 85}`}
+                    initial={{ strokeDashoffset: 2 * Math.PI * 85 }}
+                    animate={{ 
+                      strokeDashoffset: 2 * Math.PI * 85 * (1 - (mockData.energyUsage.current / 400))
+                    }}
+                    transition={{ duration: 2, delay: 0.7, ease: "easeOut" }}
+                  />
+                  <defs>
+                    <linearGradient id="energyGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#3B82F6" />
+                      <stop offset="100%" stopColor="#1D4ED8" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <motion.div 
+                    className="text-2xl md:text-3xl lg:text-4xl font-black text-blue-500 mb-1"
+                    animate={{ scale: [1, 1.1, 1] }}
+                    transition={{ duration: 2.5, repeat: Infinity }}
+                  >
+                    {mockData.energyUsage.current}
+                  </motion.div>
+                  <div className="text-xs md:text-sm text-gray-600 dark:text-gray-400">{mockData.energyUsage.unit}</div>
+                  <div className="text-xs text-gray-500 mt-1">Target: {mockData.energyUsage.target}</div>
+                </div>
+              </div>
+              
+              <div className="space-y-3 md:space-y-4">
+                <div className="flex justify-between text-xs md:text-sm">
+                  <div className="text-center">
+                    <div className="text-gray-500 dark:text-gray-400">Previous</div>
+                    <div className="font-bold text-gray-700 dark:text-gray-300">{mockData.energyUsage.previous}</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-gray-500 dark:text-gray-400">Change</div>
+                    <div className="font-bold text-green-500">
+                      -{((mockData.energyUsage.previous - mockData.energyUsage.current) / mockData.energyUsage.previous * 100).toFixed(1)}%
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Energy Details */}
+                <div className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-xl p-3 md:p-4">
+                  <div className="grid grid-cols-2 gap-2 md:gap-4 text-xs">
+                    <div className="text-center">
+                      <div className="text-blue-600 dark:text-blue-400 font-semibold">Cost Today</div>
+                      <div className="text-gray-700 dark:text-gray-300">${(mockData.energyUsage.current * 0.12).toFixed(2)}</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-cyan-600 dark:text-cyan-400 font-semibold">Peak Hours</div>
+                      <div className="text-gray-700 dark:text-gray-300">3-7 PM</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-indigo-600 dark:text-indigo-400 font-semibold">Efficiency</div>
+                      <div className="text-gray-700 dark:text-gray-300">87%</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-teal-600 dark:text-teal-400 font-semibold">Renewable</div>
+                      <div className="text-gray-700 dark:text-gray-300">34%</div>
+                    </div>
+                  </div>
+                  <div className="mt-2 md:mt-3">
+                    <div className="text-xs text-gray-600 dark:text-gray-400 mb-1 text-center">Smart Tips</div>
+                    <div className="text-xs text-center bg-white/50 dark:bg-gray-800/50 rounded-lg p-2">
+                      <span className="text-blue-600 dark:text-blue-400 font-medium">💡 Tip:</span> Use appliances during off-peak hours (11PM-6AM) to save 30%
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Sustainability Score Circle */}
+          <motion.div
+            className="group bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl rounded-2xl md:rounded-3xl p-4 md:p-6 lg:p-8 shadow-xl border border-white/20 dark:border-gray-700/20 hover:shadow-2xl transition-all duration-500"
+            variants={cardVariants}
+            whileHover={{ scale: 1.02, rotateY: 2 }}
+          >
+            <div className="text-center">
+              <h3 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-800 dark:text-gray-200 mb-4 md:mb-6 flex items-center justify-center">
+                <motion.span 
+                  className="mr-2 md:mr-3 text-2xl md:text-3xl"
+                  animate={{ 
+                    rotate: [0, 360],
+                    scale: [1, 1.2, 1]
+                  }}
+                  transition={{ 
+                    rotate: { duration: 15, repeat: Infinity, ease: "linear" },
+                    scale: { duration: 3, repeat: Infinity }
+                  }}
+                >
+                  🏆
+                </motion.span>
+                <span className="text-sm md:text-base lg:text-lg">Eco Score</span>
+              </h3>
+              
+              <div className="relative w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 mx-auto mb-4 md:mb-6">
+                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 200 200">
+                  <circle
+                    cx="100"
+                    cy="100"
+                    r="85"
+                    stroke="rgba(16, 185, 129, 0.1)"
+                    strokeWidth="12"
+                    fill="none"
+                  />
+                  <motion.circle
+                    cx="100"
+                    cy="100"
+                    r="85"
+                    stroke="url(#scoreGradient)"
+                    strokeWidth="12"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeDasharray={`${2 * Math.PI * 85}`}
+                    initial={{ strokeDashoffset: 2 * Math.PI * 85 }}
+                    animate={{ 
+                      strokeDashoffset: 2 * Math.PI * 85 * (1 - (mockData.sustainabilityScore.current / 100))
+                    }}
+                    transition={{ duration: 2, delay: 0.9, ease: "easeOut" }}
+                  />
+                  <defs>
+                    <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#10B981" />
+                      <stop offset="100%" stopColor="#059669" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <motion.div 
+                    className="text-2xl md:text-3xl lg:text-4xl font-black text-emerald-500 mb-1"
+                    animate={{ 
+                      scale: [1, 1.15, 1],
+                      textShadow: [
+                        "0 0 10px rgba(16, 185, 129, 0.5)",
+                        "0 0 20px rgba(16, 185, 129, 0.8)",
+                        "0 0 10px rgba(16, 185, 129, 0.5)"
+                      ]
+                    }}
+                    transition={{ duration: 3, repeat: Infinity }}
+                  >
+                    {mockData.sustainabilityScore.current}
+                  </motion.div>
+                  <div className="text-xs md:text-sm text-gray-600 dark:text-gray-400">{mockData.sustainabilityScore.unit}</div>
+                  <div className="text-xs text-gray-500 mt-1">Target: {mockData.sustainabilityScore.target}</div>
+                </div>
+              </div>
+              
+              <div className="space-y-3 md:space-y-4">
+                <div className="flex justify-between text-xs md:text-sm">
+                  <div className="text-center">
+                    <div className="text-gray-500 dark:text-gray-400">Previous</div>
+                    <div className="font-bold text-gray-700 dark:text-gray-300">{mockData.sustainabilityScore.previous}</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-gray-500 dark:text-gray-400">Change</div>
+                    <motion.div 
+                      className="font-bold text-emerald-500"
+                      animate={{ scale: [1, 1.1, 1] }}
+                      transition={{ duration: 1.8, repeat: Infinity }}
+                    >
+                      +{((mockData.sustainabilityScore.current - mockData.sustainabilityScore.previous) / mockData.sustainabilityScore.previous * 100).toFixed(1)}%
+                    </motion.div>
+                  </div>
+                </div>
+                
+                {/* Eco Score Details */}
+                <div className="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 rounded-xl p-3 md:p-4">
+                  <div className="grid grid-cols-2 gap-2 md:gap-4 text-xs">
+                    <div className="text-center">
+                      <div className="text-emerald-600 dark:text-emerald-400 font-semibold">Badge Level</div>
+                      <div className="text-gray-700 dark:text-gray-300">Eco Warrior</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-green-600 dark:text-green-400 font-semibold">Global Rank</div>
+                      <div className="text-gray-700 dark:text-gray-300">#234</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-teal-600 dark:text-teal-400 font-semibold">Streak</div>
+                      <div className="text-gray-700 dark:text-gray-300">15 days</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-lime-600 dark:text-lime-400 font-semibold">Next Level</div>
+                      <div className="text-gray-700 dark:text-gray-300">12 pts</div>
+                    </div>
+                  </div>
+                  <div className="mt-2 md:mt-3">
+                    <div className="text-xs text-gray-600 dark:text-gray-400 mb-1 text-center">Achievement Unlocked</div>
+                    <div className="flex items-center justify-center space-x-2 bg-white/50 dark:bg-gray-800/50 rounded-lg p-2">
+                      <span className="text-lg">🏆</span>
+                      <div className="text-xs text-center">
+                        <div className="text-emerald-600 dark:text-emerald-400 font-medium">Carbon Reducer</div>
+                        <div className="text-gray-600 dark:text-gray-400">Reduced emissions for 7 days</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+
+        {/* Charts Section - Right after circular cards */}
+        <motion.div 
+          className="grid grid-cols-1 xl:grid-cols-2 gap-4 md:gap-6 lg:gap-8 mb-8"
+          variants={containerVariants}
+        >
+          {/* Enhanced Line Chart */}
+          <motion.div
+            className="group bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl md:rounded-3xl p-4 md:p-6 lg:p-8 shadow-xl border border-white/20 dark:border-gray-700/20 hover:shadow-2xl transition-all duration-500"
+            variants={cardVariants}
+            whileHover={{ scale: 1.01 }}
+          >
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 md:mb-8">
+              <div className="flex items-center space-x-3 md:space-x-4 mb-4 sm:mb-0">
+                <motion.div
+                  className="p-2 md:p-3 bg-gradient-to-br from-emerald-400 to-teal-600 rounded-xl md:rounded-2xl shadow-lg"
+                  animate={{ rotate: [0, 5, -5, 0] }}
+                  transition={{ duration: 4, repeat: Infinity }}
+                >
+                  <TrendUp className="h-4 w-4 md:h-5 lg:h-6 text-white" />
+                </motion.div>
+                <div>
+                  <h3 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-800 dark:text-gray-200">Carbon Journey</h3>
+                  <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400">Your emission trends over time</p>
+                </div>
+              </div>
+              <motion.div 
+                className="flex items-center space-x-2 bg-emerald-50/50 dark:bg-emerald-900/20 px-3 md:px-4 py-2 rounded-lg md:rounded-xl"
+                whileHover={{ scale: 1.05 }}
+              >
+                <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+                <span className="text-xs md:text-sm font-medium text-emerald-600 dark:text-emerald-400">Live Data</span>
+              </motion.div>
+            </div>
+            <motion.div 
+              className="relative bg-gradient-to-br from-emerald-50/50 to-teal-50/50 dark:from-gray-700/50 dark:to-gray-600/50 p-3 md:p-4 lg:p-6 rounded-xl md:rounded-2xl backdrop-blur-sm"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+            >
+              {/* Animated Chart Container */}
+              <div className="relative h-48 sm:h-64 md:h-72 lg:h-80">
+                <Line 
+                  data={{
+                    ...lineData,
+                    datasets: lineData.datasets.map(dataset => ({
+                      ...dataset,
+                      borderColor: 'rgb(16, 185, 129)',
+                      backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                      borderWidth: 3,
+                      pointBackgroundColor: 'rgb(16, 185, 129)',
+                      pointBorderColor: '#ffffff',
+                      pointBorderWidth: 3,
+                      pointRadius: 6,
+                      pointHoverRadius: 8,
+                      fill: true,
+                    }))
+                  }} 
+                  options={{
+                    ...options,
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                      ...options.plugins,
+                      legend: {
+                        display: false
+                      },
+                      tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        titleColor: '#374151',
+                        bodyColor: '#374151',
+                        borderColor: 'rgb(16, 185, 129)',
+                        borderWidth: 2,
+                        cornerRadius: 12,
+                        displayColors: false,
+                      }
+                    },
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        grid: {
+                          color: 'rgba(16, 185, 129, 0.1)',
+                        },
+                        ticks: {
+                          color: '#6B7280',
+                          font: { weight: 'bold' }
+                        }
+                      },
+                      x: {
+                        grid: {
+                          display: false,
+                        },
+                        ticks: {
+                          color: '#6B7280',
+                          font: { weight: 'bold' }
+                        }
+                      }
+                    },
+                    elements: {
+                      point: {
+                        hoverBackgroundColor: 'rgb(16, 185, 129)',
+                      }
+                    }
+                  }} 
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+          
+          {/* Enhanced Pie Chart */}
+          <motion.div
+            className="group bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl md:rounded-3xl p-4 md:p-6 lg:p-8 shadow-xl border border-white/20 dark:border-gray-700/20 hover:shadow-2xl transition-all duration-500"
+            variants={cardVariants}
+            whileHover={{ scale: 1.01 }}
+          >
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 md:mb-8">
+              <div className="flex items-center space-x-3 md:space-x-4 mb-4 sm:mb-0">
+                <motion.div
+                  className="p-2 md:p-3 bg-gradient-to-br from-purple-400 to-pink-600 rounded-xl md:rounded-2xl shadow-lg"
+                  animate={{ rotate: [0, 360] }}
+                  transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+                >
+                  <PieChart className="h-4 w-4 md:h-5 lg:h-6 text-white" />
+                </motion.div>
+                <div>
+                  <h3 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-800 dark:text-gray-200">Impact Breakdown</h3>
+                  <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400">Emission sources analysis</p>
+                </div>
+              </div>
+            </div>
+            <motion.div 
+              className="relative bg-gradient-to-br from-purple-50/50 to-pink-50/50 dark:from-gray-700/50 dark:to-gray-600/50 p-3 md:p-4 lg:p-6 rounded-xl md:rounded-2xl backdrop-blur-sm"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+            >
+              <div className="relative h-48 sm:h-64 md:h-72 lg:h-80">
+                <Pie 
+                  data={{
+                    ...pieData,
+                    datasets: pieData.datasets.map(dataset => ({
+                      ...dataset,
+                      backgroundColor: [
+                        'rgba(239, 68, 68, 0.8)',
+                        'rgba(59, 130, 246, 0.8)', 
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(139, 92, 246, 0.8)',
+                        'rgba(249, 115, 22, 0.8)',
+                      ],
+                      borderColor: [
+                        'rgb(239, 68, 68)',
+                        'rgb(59, 130, 246)',
+                        'rgb(245, 158, 11)',
+                        'rgb(16, 185, 129)',
+                        'rgb(139, 92, 246)',
+                        'rgb(249, 115, 22)',
+                      ],
+                      borderWidth: 3,
+                      hoverOffset: 8,
+                    }))
+                  }} 
+                  options={{ 
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                      legend: { 
+                        position: 'bottom' as const,
+                        labels: {
+                          usePointStyle: true,
+                          font: {
+                            size: 12,
+                            weight: 'bold'
+                          },
+                          padding: 20,
+                          color: '#374151'
+                        }
+                      },
+                      tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        titleColor: '#374151',
+                        bodyColor: '#374151',
+                        borderWidth: 2,
+                        cornerRadius: 12,
+                      }
+                    },
+                    animation: {
+                      animateRotate: true,
+                      animateScale: true
+                    }
+                  }} 
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        </motion.div>
+        
+        {/* Stats Cards Grid */}
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6 lg:gap-8 mb-8"
+          variants={containerVariants}
+        >
+          {/* Carbon Score Card */}
+          <motion.div
+            className="group relative overflow-hidden bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-3xl p-8 shadow-xl border border-white/20 dark:border-gray-700/20 hover:shadow-2xl transition-all duration-500"
+            variants={cardVariants}
+            whileHover={{ 
+              scale: 1.05,
+              rotateY: 5,
+              rotateX: 5,
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-emerald-400/20 to-teal-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-6">
+                <motion.div
+                  className="p-4 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-2xl shadow-lg"
+                  animate={{ rotate: [0, 5, -5, 0] }}
+                  transition={{ duration: 4, repeat: Infinity }}
+                >
+                  <Globe className="h-8 w-8 text-white" />
+                </motion.div>
+                <motion.div
+                  className="text-emerald-500"
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  {weeklyTrend === 'down' ? <TrendingDown className="h-6 w-6" /> : <TrendingUp className="h-6 w-6" />}
+                </motion.div>
+              </div>
+              <h3 className="text-lg font-bold text-gray-700 dark:text-gray-200 mb-2">Carbon Footprint</h3>
+              <motion.p 
+                className="text-4xl font-black text-emerald-600 dark:text-emerald-400 mb-1"
+                animate={{ scale: [1, 1.05, 1] }}
+                transition={{ duration: 3, repeat: Infinity }}
+              >
+                {dailyScore.toFixed(1)}
+              </motion.p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">kg CO₂ latest entry</p>
+            </div>
+          </motion.div>
+
+          {/* Trend Card */}
+          <motion.div
+            className="group relative overflow-hidden bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-3xl p-8 shadow-xl border border-white/20 dark:border-gray-700/20 hover:shadow-2xl transition-all duration-500"
+            variants={cardVariants}
+            whileHover={{ 
+              scale: 1.05,
+              rotateY: -5,
+              rotateX: 5,
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-cyan-400/20 to-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-6">
+                <motion.div
+                  className="p-4 bg-gradient-to-br from-cyan-400 to-cyan-600 rounded-2xl shadow-lg"
+                  animate={{ y: [0, -5, 0] }}
+                  transition={{ duration: 3, repeat: Infinity }}
+                >
+                  <Activity className="h-8 w-8 text-white" />
+                </motion.div>
+                <motion.div className="text-cyan-500">
+                  <BarChart3 className="h-6 w-6" />
+                </motion.div>
+              </div>
+              <h3 className="text-lg font-bold text-gray-700 dark:text-gray-200 mb-2">Weekly Trend</h3>
+              <motion.p 
+                className="text-4xl font-black text-cyan-600 dark:text-cyan-400 mb-1 capitalize"
+                animate={{ 
+                  color: weeklyTrend === 'down' ? '#10B981' : weeklyTrend === 'up' ? '#EF4444' : '#6B7280'
+                }}
+                transition={{ duration: 1 }}
+              >
+                {weeklyTrend === 'up' ? 'Rising' : weeklyTrend === 'down' ? 'Falling' : 'Stable'}
+              </motion.p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {weeklyTrend === 'down' ? 'Great progress!' : weeklyTrend === 'up' ? 'Room for improvement' : 'Keep it steady'}
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Total Entries Card */}
+          <motion.div
+            className="group relative overflow-hidden bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-3xl p-8 shadow-xl border border-white/20 dark:border-gray-700/20 hover:shadow-2xl transition-all duration-500"
+            variants={cardVariants}
+            whileHover={{ 
+              scale: 1.05,
+              rotateY: 5,
+              rotateX: -5,
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-400/20 to-pink-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-6">
+                <motion.div
+                  className="p-4 bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl shadow-lg"
+                  animate={{ rotate: [0, 360] }}
+                  transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+                >
+                  <Target className="h-8 w-8 text-white" />
+                </motion.div>
+                <motion.div className="text-purple-500">
+                  <Gauge className="h-6 w-6" />
+                </motion.div>
+              </div>
+              <h3 className="text-lg font-bold text-gray-700 dark:text-gray-200 mb-2">Total Entries</h3>
+              <motion.p 
+                className="text-4xl font-black text-purple-600 dark:text-purple-400 mb-1"
+                initial={{ opacity: 0, scale: 0 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 1, ease: "easeOut" }}
+              >
+                {totalEntries}
+              </motion.p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">data points logged</p>
+            </div>
+          </motion.div>
+
+          {/* Eco Score Card */}
+          <motion.div
+            className="group relative overflow-hidden bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-3xl p-8 shadow-xl border border-white/20 dark:border-gray-700/20 hover:shadow-2xl transition-all duration-500"
+            variants={cardVariants}
+            whileHover={{ 
+              scale: 1.05,
+              rotateY: -5,
+              rotateX: -5,
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-amber-400/20 to-orange-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-6">
+                <motion.div
+                  className="p-4 bg-gradient-to-br from-amber-400 to-amber-600 rounded-2xl shadow-lg"
+                  animate={{ 
+                    boxShadow: [
+                      "0 4px 20px rgba(245, 158, 11, 0.3)",
+                      "0 4px 40px rgba(245, 158, 11, 0.5)",
+                      "0 4px 20px rgba(245, 158, 11, 0.3)"
+                    ]
+                  }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  <Star className="h-8 w-8 text-white" />
+                </motion.div>
+                <motion.div className="text-amber-500">
+                  <Trophy className="h-6 w-6" />
+                </motion.div>
+              </div>
+              <h3 className="text-lg font-bold text-gray-700 dark:text-gray-200 mb-2">Eco Score</h3>
+              <motion.p 
+                className="text-4xl font-black text-amber-600 dark:text-amber-400 mb-1"
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ duration: 2.5, repeat: Infinity }}
+              >
+                {Math.max(0, 100 - Math.round(dailyScore * 10))}
+              </motion.p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">sustainability points</p>
+            </div>
+          </motion.div>
+        </motion.div>
+
+        {/* CTA Section */}
+        <motion.div
+          className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 rounded-3xl p-12 text-white text-center mb-8"
+          variants={cardVariants}
+          whileHover={{ scale: 1.02 }}
+        >
+          {/* Animated background elements */}
+          <div className="absolute inset-0">
+            {[...Array(15)].map((_, i) => (
+              <motion.div
+                key={i}
+                className="absolute w-2 h-2 bg-white/30 rounded-full"
+                style={{
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                }}
+                animate={{
+                  y: [0, -30, 0],
+                  opacity: [0, 1, 0],
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  delay: i * 0.2,
+                  ease: "easeInOut"
+                }}
+              />
+            ))}
+          </div>
+          
+          <div className="relative z-10 text-center">
+            <motion.div
+              className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full mb-8"
+              animate={{ rotate: [0, 360] }}
+              transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+            >
+              <Sparkles className="h-10 w-10 text-white" />
+            </motion.div>
+            
+            <motion.h3 
+              className="text-5xl font-black mb-8"
+              animate={{ 
+                textShadow: [
+                  "0 0 20px rgba(255,255,255,0.5)",
+                  "0 0 40px rgba(255,255,255,0.8)",
+                  "0 0 20px rgba(255,255,255,0.5)"
+                ]
+              }}
+              transition={{ duration: 3, repeat: Infinity }}
+            >
+              Sustainability Insights
+            </motion.h3>
+            
+            <motion.div 
+              className="grid grid-cols-1 md:grid-cols-3 gap-8"
+              variants={containerVariants}
+            >
+              <motion.div 
+                className="bg-white/20 backdrop-blur-md p-8 rounded-2xl hover:bg-white/30 transition-all duration-300 border border-white/10"
+                variants={itemVariants}
+                whileHover={{ scale: 1.05, rotateY: 5 }}
+              >
+                <motion.div 
+                  className="text-5xl mb-4"
+                  animate={{ rotate: [0, 10, -10, 0] }}
+                  transition={{ duration: 4, repeat: Infinity }}
+                >
+                  🏆
+                </motion.div>
+                <h4 className="text-2xl font-bold mb-3">Achievement Level</h4>
+                <p className="text-lg opacity-90 leading-relaxed">
+                  {totalEntries >= 10 ? 'Data Master!' : totalEntries >= 5 ? 'Tracking Pro!' : 'Getting Started!'}
+                </p>
+                <motion.div 
+                  className="mt-4 bg-white/20 rounded-full h-2"
+                  initial={{ width: 0 }}
+                  animate={{ width: '100%' }}
+                  transition={{ duration: 2, delay: 1 }}
+                >
+                  <div 
+                    className="bg-white rounded-full h-2 transition-all duration-2000"
+                    style={{ width: `${Math.min(100, (totalEntries / 10) * 100)}%` }}
+                  />
+                </motion.div>
+              </motion.div>
+              
+              <motion.div 
+                className="bg-white/20 backdrop-blur-md p-8 rounded-2xl hover:bg-white/30 transition-all duration-300 border border-white/10"
+                variants={itemVariants}
+                whileHover={{ scale: 1.05, rotateY: -5 }}
+              >
+                <motion.div 
+                  className="text-5xl mb-4"
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ duration: 3, repeat: Infinity }}
+                >
+                  💚
+                </motion.div>
+                <h4 className="text-2xl font-bold mb-3">Progress Status</h4>
+                <p className="text-lg opacity-90 leading-relaxed">
+                  {weeklyTrend === 'down' ? 'Reducing emissions beautifully!' : 
+                   weeklyTrend === 'up' ? 'Track more to find improvements!' : 
+                   'Maintaining steady progress!'}
+                </p>
+                <div className="mt-4 flex items-center space-x-2">
+                  <div className={`w-3 h-3 rounded-full ${
+                    weeklyTrend === 'down' ? 'bg-green-400' :
+                    weeklyTrend === 'up' ? 'bg-red-400' : 'bg-yellow-400'
+                  } animate-pulse`} />
+                  <span className="text-sm font-medium opacity-75">
+                    {weeklyTrend === 'down' ? 'Excellent' : 
+                     weeklyTrend === 'up' ? 'Needs Focus' : 'Stable'}
+                  </span>
+                </div>
+              </motion.div>
+              
+              <motion.div 
+                className="bg-white/20 backdrop-blur-md p-8 rounded-2xl hover:bg-white/30 transition-all duration-300 border border-white/10"
+                variants={itemVariants}
+                whileHover={{ scale: 1.05, rotateY: 5 }}
+              >
+                <motion.div 
+                  className="text-5xl mb-4"
+                  animate={{ y: [0, -10, 0] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  🚀
+                </motion.div>
+                <h4 className="text-2xl font-bold mb-3">Next Milestone</h4>
+                <p className="text-lg opacity-90 leading-relaxed">
+                  {totalEntries < 5 ? 'Log 5 entries to unlock trends!' :
+                   totalEntries < 10 ? 'Reach 10 entries for detailed analytics!' :
+                   'Explore gamification features!'}
+                </p>
+                <motion.div 
+                  className="mt-4 flex items-center space-x-2"
+                  initial={{ x: -20, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ duration: 1, delay: 0.5 }}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                  <span className="text-sm font-medium">Take Action</span>
+                </motion.div>
+              </motion.div>
+            </motion.div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </main>
+  );
+};
+
+export default DashboardPage;
