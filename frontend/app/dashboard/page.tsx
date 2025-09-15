@@ -33,7 +33,7 @@ const DashboardPage = () => {
   const [error, setError] = useState('');
   
   // Get API URL with Windows compatibility
-  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001';
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
   useEffect(() => {
     if (!authLoading && user) {

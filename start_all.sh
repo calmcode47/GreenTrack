@@ -10,20 +10,23 @@ set -e
 
 echo "Starting GreenTrack (Frontend + Backend)..."
 
+# Get base directory
+BASE_DIR="$(cd "$(dirname "$0")" && pwd)"
+BACKEND_DIR="$BASE_DIR/backend"
+FRONTEND_DIR="$BASE_DIR/frontend"
+
 # Start backend in background
 echo "Starting backend server..."
-BACKEND_DIR="$(cd "$(dirname "$0")" && pwd)/backend"
 if [ ! -d "$BACKEND_DIR" ]; then
   echo "Error: Backend directory not found at $BACKEND_DIR"
   exit 1
 fi
 cd "$BACKEND_DIR" || { echo "Error: Cannot access backend directory"; exit 1; }
-./start_backend.sh dev 8001 &
+./start_backend.sh dev 8000 &
 BACKEND_PID=$!
 
 # Start frontend
 echo "Starting frontend server..."
-FRONTEND_DIR="$(cd "$(dirname "$0")" && pwd)/frontend"
 if [ ! -d "$FRONTEND_DIR" ]; then
   echo "Error: Frontend directory not found at $FRONTEND_DIR"
   exit 1
@@ -43,9 +46,9 @@ cleanup() {
 trap cleanup INT TERM
 
 echo "Both servers are running!"
-echo "- Frontend: http://localhost:8000"
-echo "- Backend: http://localhost:8001"
-echo "- API docs: http://localhost:8001/docs"
+echo "- Frontend: http://localhost:3000"
+echo "- Backend: http://localhost:8000"
+echo "- API docs: http://localhost:8000/docs"
 echo "Press Ctrl+C to stop both servers"
 
 # Wait for both processes

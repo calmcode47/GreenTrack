@@ -14,7 +14,7 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 # Start backend in a new window
 Write-Host "Starting backend server..." -ForegroundColor Green
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$scriptDir\backend'; .\start_backend.ps1 -Mode dev -Port 8001"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$scriptDir\backend'; .\start_backend.ps1 -Mode dev -Port 8000"
 
 # Start frontend in a new window
 Write-Host "Starting frontend server..." -ForegroundColor Green
@@ -22,8 +22,8 @@ Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$sc
 
 Write-Host ""
 Write-Host "Both servers are starting in separate windows!" -ForegroundColor Yellow
-Write-Host "- Frontend: http://localhost:8000"
-Write-Host "- Backend: http://localhost:8001"
-Write-Host "- API docs: http://localhost:8001/docs"
+Write-Host "- Frontend: http://localhost:3000"
+Write-Host "- Backend: http://localhost:8000"
+Write-Host "- API docs: http://localhost:8000/docs"
 Write-Host ""
 Write-Host "Close the server windows when you're done." -ForegroundColor Yellow
