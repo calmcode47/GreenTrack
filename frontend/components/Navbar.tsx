@@ -40,17 +40,6 @@ const EnhancedNavbar = () => {
           primaryButton: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg',
           mobileButton: 'text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 dark:text-gray-300 dark:hover:text-emerald-400 dark:hover:bg-emerald-900/20'
         };
-      case '/gamification':
-        return {
-          navbar: 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl shadow-lg border-b border-teal-200/50 dark:border-teal-700/50',
-          text: 'text-gray-600 hover:text-teal-600 hover:bg-teal-50 dark:text-gray-300 dark:hover:text-teal-400 dark:hover:bg-teal-900/20',
-          logo: 'bg-gradient-to-br from-teal-500 to-cyan-500 shadow-md',
-          logoText: 'bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent',
-          logoIcon: 'text-white',
-          button: 'text-gray-600 hover:text-teal-600 hover:bg-teal-50 dark:text-gray-300 dark:hover:text-teal-400 dark:hover:bg-teal-900/20',
-          primaryButton: 'bg-teal-600 hover:bg-teal-700 text-white shadow-md hover:shadow-lg',
-          mobileButton: 'text-gray-600 hover:text-teal-600 hover:bg-teal-50 dark:text-gray-300 dark:hover:text-teal-400 dark:hover:bg-teal-900/20'
-        };
       case '/community-impact':
         return {
           navbar: 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl shadow-lg border-b border-purple-200/50 dark:border-purple-700/50',
@@ -61,6 +50,17 @@ const EnhancedNavbar = () => {
           button: 'text-gray-600 hover:text-purple-600 hover:bg-purple-50 dark:text-gray-300 dark:hover:text-purple-400 dark:hover:bg-purple-900/20',
           primaryButton: 'bg-purple-600 hover:bg-purple-700 text-white shadow-md hover:shadow-lg',
           mobileButton: 'text-gray-600 hover:text-purple-600 hover:bg-purple-50 dark:text-gray-300 dark:hover:text-purple-400 dark:hover:bg-purple-900/20'
+        };
+      case '/games':
+        return {
+          navbar: 'bg-gray-900/95 backdrop-blur-xl shadow-lg border-b border-cyan-500/30',
+          text: 'text-gray-300 hover:text-cyan-400 hover:bg-cyan-500/10',
+          logo: 'bg-gradient-to-br from-cyan-500 to-blue-600 shadow-md',
+          logoText: 'bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent',
+          logoIcon: 'text-white',
+          button: 'text-gray-300 hover:text-cyan-400 hover:bg-cyan-500/10',
+          primaryButton: 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white shadow-md hover:shadow-lg',
+          mobileButton: 'text-gray-300 hover:text-cyan-400 hover:bg-cyan-500/10'
         };
       default:
         return {
@@ -91,7 +91,7 @@ const EnhancedNavbar = () => {
     { name: 'Home', href: '/', icon: '🏠' },
     { name: 'Dashboard', href: '/dashboard', icon: '📈' },
     { name: 'Calculator', href: '/data-input', icon: '🧮' },
-    { name: 'Games', href: '/gamification', icon: '🎮' },
+    { name: 'Games', href: '/games', icon: '🎮' },
     { name: 'Community', href: '/community-impact', icon: '🌍' },
     { name: 'Learn', href: '/learn-more', icon: '📚' },
   ];
