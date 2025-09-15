@@ -48,9 +48,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     // Fallback URLs for Windows compatibility
     const possibleUrls = [
-      'http://localhost:8001',
-      'http://127.0.0.1:8001',
-      'http://0.0.0.0:8001'
+      'http://localhost:8000',
+      'http://127.0.0.1:8000',
+      'http://0.0.0.0:8000'
     ];
     return possibleUrls[0]; // Default to localhost
   };

@@ -11,9 +11,9 @@ const WindowsDebugger: React.FC = () => {
     const results: any = {};
     
     const apiUrls = [
-      'http://localhost:8001',
-      'http://127.0.0.1:8001',
-      'http://0.0.0.0:8001'
+      'http://localhost:8000',
+      'http://127.0.0.1:8000',
+      'http://0.0.0.0:8000'
     ];
     
     for (const url of apiUrls) {
@@ -54,7 +54,7 @@ const WindowsDebugger: React.FC = () => {
   const testCORS = async () => {
     setTesting(true);
     try {
-      const url = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001';
+      const url = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
       const response = await fetch(`${url}/debug/network`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' }
@@ -127,7 +127,7 @@ const WindowsDebugger: React.FC = () => {
       )}
       
       <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-        Frontend: :8000, Backend: :8001. Check firewall if issues.
+        Frontend: :3000, Backend: :8000. Check firewall if issues.
       </div>
     </div>
   );
