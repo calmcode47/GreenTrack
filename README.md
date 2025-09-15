@@ -158,8 +158,11 @@ cd GreenTrack-Hackathon
 # 🚀 Launch the full animated experience
 # Starts both frontend and backend with all animations enabled
 
-# macOS/Linux - Optimized for performance
+# macOS/Linux - Optimized for performance (Local only)
 ./start_all.sh
+
+# macOS/Linux - Network access with cache clearing (Cross-device)
+./start_network.sh
 
 # Windows (Command Prompt) - Full compatibility
 start_all.bat
@@ -168,10 +171,33 @@ start_all.bat
 .\start_all.ps1
 
 # 🎆 Your animated GreenTrack experience will be live at:
-# Frontend: http://localhost:3000 (with particles & animations)
-# Backend:  http://localhost:8000 (with API docs)
-# Network:  Available on your local network for mobile testing
+# Local:   http://localhost:3000 (with particles & animations)
+# Network: http://[YOUR_IP]:3000 (access from any device on network)
+# Backend: http://localhost:8000 (API docs)
 ```
+
+### 🌐 **NEW: Cross-Device Network Access**
+
+**Problem Solved: UI Caching Issues** ✅  
+Fixed synchronization issues where Windows devices showed old UI while macOS displayed updates.
+
+```bash
+# 🔄 Start with fresh cache and network access
+./start_network.sh
+
+# ✨ Features:
+# • Automatically detects your IP address
+# • Clears all Next.js caches before starting
+# • Configures network access for Windows/mobile devices
+# • Applies aggressive cache-busting headers
+# • Shows clear network URLs for cross-device testing
+```
+
+**Benefits:**
+- 🔄 **Fresh Cache**: No more stale UI on different devices
+- 🌍 **Network Access**: Test on phones, tablets, other computers
+- 🚀 **Auto IP Detection**: No manual IP configuration needed
+- 🛡️ **Cache Headers**: Prevents browser caching during development
 
 ### 🪟 **Windows Users - Enhanced Setup**
 
@@ -197,6 +223,31 @@ windows_setup_check.bat
 - **Node.js not found**: Install LTS version from nodejs.org
 - **Port already in use**: Kill processes with `netstat -ano | findstr :3000` then `taskkill /PID <PID> /F`
 
+### 🔧 **Troubleshooting UI Sync Issues**
+
+**Problem: Different devices showing different UI versions**
+
+```bash
+# Solution 1: Use network script (clears cache automatically)
+./start_network.sh
+
+# Solution 2: Manual cache clearing
+cd frontend
+rm -rf .next
+rm -rf node_modules/.cache
+npm run dev
+
+# Solution 3: Hard refresh in browser
+# Windows/Linux: Ctrl + F5
+# Mac: Cmd + Shift + R
+```
+
+**Network Access Issues:**
+- **Can't access from other devices**: Use `./start_network.sh` instead of `./start_all.sh`
+- **Wrong IP address**: Script auto-detects, but check with `ifconfig` (Mac) or `ipconfig` (Windows)
+- **Firewall blocking**: Ensure ports 3000 and 8000 are allowed on your network
+- **Different network**: Make sure all devices are on the same WiFi network
+
 ### 🔧 **Enhanced System Requirements (v2.0)**
 
 | Component | Minimum | Recommended | Optimal | Notes |
@@ -216,6 +267,8 @@ windows_setup_check.bat
 - **Code Splitting**: Route-based chunks for faster page loads
 - **Image Optimization**: Next.js automatic image compression and WebP conversion
 - **Memory Management**: Efficient particle cleanup and animation batching
+- **Cache Management**: Aggressive cache-busting for development consistency
+- **Network Optimization**: Cross-device synchronization with fresh cache delivery
 
 ---
 
@@ -256,6 +309,8 @@ windows_setup_check.bat
 - **AI Recommendations**: Machine learning integration with explainable results
 - **Real-time Features**: WebSocket support for live community updates
 - **Cross-platform CORS**: Windows, macOS, and Linux compatibility
+- **Network Access**: Auto IP detection and cross-device development support
+- **Cache Control**: Development-optimized headers for UI consistency
 
 ---
 
