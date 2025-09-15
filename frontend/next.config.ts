@@ -1,34 +1,38 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Disable caching during development to prevent UI sync issues
+  // Disable all caching during development
   onDemandEntries: {
-    // period (in ms) where the server will keep pages in the buffer
-    maxInactiveAge: 25 * 1000,
-    // number of pages that should be kept simultaneously without being disposed
-    pagesBufferLength: 2,
+    maxInactiveAge: 0,
+    pagesBufferLength: 1,
   },
   
-  // Enable external access for other devices on the network
+  // Disable static optimization to prevent caching
   experimental: {
-    // Allow external connections
+    forceSwcTransforms: true,
   },
   
-  // Configure hostname and port for network access
+  // Force development mode optimizations
   env: {
     NEXT_PUBLIC_HOST: process.env.NEXT_PUBLIC_HOST || '0.0.0.0',
+    NEXT_PUBLIC_CACHE_BUST: Date.now().toString(),
   },
   
-  // Headers for cache control during development
+  // Generate ETag based on timestamp for cache busting
+  generateEtags: false,
+  
+  // Disable compression to prevent caching
+  compress: false,
+  
+  // Headers for aggressive cache prevention
   async headers() {
     return [
       {
-        // Apply these headers to all routes
         source: '/(.*)',
         headers: [
           {
             key: 'Cache-Control',
-            value: 'no-cache, no-store, must-revalidate',
+            value: 'no-cache, no-store, must-revalidate, max-age=0, s-maxage=0, stale-while-revalidate=0',
           },
           {
             key: 'Pragma',
@@ -36,7 +40,28 @@ const nextConfig: NextConfig = {
           },
           {
             key: 'Expires',
-            value: '0',
+            value: '-1',
+          },
+          {
+            key: 'X-Cache-Control',
+            value: 'no-cache',
+          },
+          {
+            key: 'ETag',
+            value: `"${Date.now()}"`,
+          },
+          {
+            key: 'Last-Modified',
+            value: new Date().toUTCString(),
+          },
+        ],
+      },
+      {
+        source: '/_next/static/(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-cache, no-store, must-revalidate, max-age=0',
           },
         ],
       },

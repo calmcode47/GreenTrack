@@ -15,11 +15,22 @@ LOCAL_IP=$(ifconfig | grep 'inet ' | grep -v '127.0.0.1' | awk '{print $2}' | he
 echo "🌐 Detected IP: $LOCAL_IP"
 
 # Clear frontend cache completely
-echo "🧹 Clearing all caches..."
+echo "🧹 Clearing all caches aggressively..."
 cd "$FRONTEND_DIR"
 rm -rf .next
 rm -rf node_modules/.cache 2>/dev/null || true
 rm -rf .next/cache 2>/dev/null || true
+rm -rf .env.local 2>/dev/null || true
+
+# Generate new cache bust timestamp
+CACHE_BUST=$(date +%s)
+echo "NEXT_PUBLIC_CACHE_BUST=$CACHE_BUST" > .env.local
+echo "NODE_ENV=development" >> .env.local
+echo "HOSTNAME=0.0.0.0" >> .env.local
+echo "PORT=3000" >> .env.local
+echo "NEXT_PUBLIC_API_URL=http://$LOCAL_IP:8000" >> .env.local
+
+echo "📝 Generated fresh cache bust ID: $CACHE_BUST"
 
 # Copy network environment
 cp .env.network .env.local
@@ -61,9 +72,12 @@ echo "🌐 Network Access (from Windows/other devices):"
 echo "- Frontend: http://$LOCAL_IP:3000"
 echo "- Backend: http://$LOCAL_IP:8000"
 echo ""
-echo "💡 Windows users should use: http://$LOCAL_IP:3000"
+echo "📝 Windows users should use: http://$LOCAL_IP:3000"
 echo "⚠️  Make sure Windows devices are on the same network!"
-echo "🔄 Cache has been cleared - UI changes should now be visible!"
+echo "🔄 AGGRESSIVE CACHE CLEARING APPLIED!"
+echo "✨ Fresh cache bust ID: $CACHE_BUST"
+echo "🚀 UI changes should now be visible on ALL devices!"
+echo "🔍 Look for green 'Fresh v######' indicator in top-right corner"
 echo ""
 echo "Press Ctrl+C to stop both servers"
 
