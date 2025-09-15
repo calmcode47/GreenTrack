@@ -173,6 +173,30 @@ start_all.bat
 # Network:  Available on your local network for mobile testing
 ```
 
+### 🪟 **Windows Users - Enhanced Setup**
+
+If you're experiencing issues on Windows, use our specialized setup scripts:
+
+```powershell
+# Method 1: PowerShell Setup (Recommended)
+# Right-click PowerShell as Administrator, then:
+.\setup-windows.ps1
+
+# Method 2: Batch Setup with Diagnostics
+windows_setup_check.bat
+windows_auto_setup.bat
+
+# Method 3: Manual troubleshooting
+# Check if all requirements are met:
+windows_setup_check.bat
+```
+
+**Common Windows Issues & Solutions:**
+- **"execution of scripts is disabled"**: Run `Set-ExecutionPolicy RemoteSigned` in PowerShell as Admin
+- **Python not found**: Install from python.org and check "Add to PATH"
+- **Node.js not found**: Install LTS version from nodejs.org
+- **Port already in use**: Kill processes with `netstat -ano | findstr :3000` then `taskkill /PID <PID> /F`
+
 ### 🔧 **Enhanced System Requirements (v2.0)**
 
 | Component | Minimum | Recommended | Optimal | Notes |
