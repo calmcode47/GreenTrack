@@ -76,12 +76,8 @@ export default function LoginPage() {
 
   const buttonVariants = {
     idle: { scale: 1 },
-    hover: { 
-      scale: 1.02,
-      boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
-      transition: { duration: 0.2 }
-    },
-    tap: { scale: 0.98 }
+    hover: { scale: 1 },
+    tap: { scale: 1 }
   };
 
   return (
@@ -101,8 +97,6 @@ export default function LoginPage() {
           >
             <motion.div
               className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 shadow-lg mb-6"
-              whileHover={{ rotate: 360, scale: 1.1 }}
-              transition={{ duration: 0.6 }}
             >
               <LogIn className="h-10 w-10 text-white" />
             </motion.div>
@@ -169,8 +163,6 @@ export default function LoginPage() {
           <motion.div
             className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-white/20"
             variants={itemVariants}
-            whileHover={{ y: -5 }}
-            transition={{ duration: 0.3 }}
           >
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Email Field */}
@@ -200,8 +192,6 @@ export default function LoginPage() {
                     className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-0 transition-all duration-200 bg-white/50 backdrop-blur-sm"
                     placeholder="Enter your email"
                     disabled={isLoading}
-                    whileFocus={{ scale: 1.02 }}
-                    transition={{ duration: 0.2 }}
                   />
                 </div>
               </motion.div>
@@ -214,7 +204,7 @@ export default function LoginPage() {
                   </label>
                   <Link 
                     href="#" 
-                    className="text-xs text-blue-600 hover:text-blue-500 font-medium transition-colors duration-200"
+                    className="text-xs text-blue-600 font-medium"
                   >
                     Forgot password?
                   </Link>
@@ -241,20 +231,16 @@ export default function LoginPage() {
                     className="w-full pl-12 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-0 transition-all duration-200 bg-white/50 backdrop-blur-sm"
                     placeholder="Enter your password"
                     disabled={isLoading}
-                    whileFocus={{ scale: 1.02 }}
-                    transition={{ duration: 0.2 }}
                   />
                   <motion.button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute inset-y-0 right-0 pr-4 flex items-center"
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
                   >
                     {showPassword ? (
-                      <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                      <EyeOff className="h-5 w-5 text-gray-400" />
                     ) : (
-                      <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                      <Eye className="h-5 w-5 text-gray-400" />
                     )}
                   </motion.button>
                 </div>
@@ -266,16 +252,11 @@ export default function LoginPage() {
                   type="submit"
                   disabled={isLoading}
                   className="w-full relative bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 px-6 rounded-xl font-semibold shadow-lg disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden"
-                  variants={buttonVariants}
-                  initial="idle"
-                  whileHover={!isLoading ? "hover" : "idle"}
-                  whileTap={!isLoading ? "tap" : "idle"}
                 >
                   {/* Button Background Animation */}
                   <motion.div
                     className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-700"
                     initial={{ x: '-100%' }}
-                    whileHover={{ x: '0%' }}
                     transition={{ duration: 0.3 }}
                   />
                   
@@ -323,9 +304,7 @@ export default function LoginPage() {
               <motion.div className="mt-4">
                 <Link href="/register">
                   <motion.span
-                    className="inline-flex items-center space-x-2 text-blue-600 hover:text-blue-500 font-semibold cursor-pointer"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                    className="inline-flex items-center space-x-2 text-blue-600 font-semibold cursor-pointer"
                   >
                     <span>Create your account</span>
                     <motion.div
@@ -348,21 +327,18 @@ export default function LoginPage() {
             <div className="flex items-center justify-center space-x-6 text-sm text-gray-500">
               <motion.div 
                 className="flex items-center space-x-1"
-                whileHover={{ scale: 1.05 }}
               >
                 <span>🔒</span>
                 <span>SSL Secured</span>
               </motion.div>
               <motion.div 
                 className="flex items-center space-x-1"
-                whileHover={{ scale: 1.05 }}
               >
                 <span>🛡️</span>
                 <span>Privacy Protected</span>
               </motion.div>
               <motion.div 
                 className="flex items-center space-x-1"
-                whileHover={{ scale: 1.05 }}
               >
                 <span>⚡</span>
                 <span>Fast & Reliable</span>

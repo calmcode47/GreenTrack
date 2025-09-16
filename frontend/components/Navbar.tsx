@@ -1,12 +1,18 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { Search, X } from 'lucide-react';
 
 const EnhancedNavbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const searchInputRef = useRef(null);
+  const router = useRouter();
   const pathname = usePathname();
   
   // Determine if we're on the home page
@@ -87,14 +93,64 @@ const EnhancedNavbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Search functionality
+  const allPages = [
+    { name: 'Home', href: '/', icon: '🏠', description: 'Welcome to GreenTrack' },
+    { name: 'Dashboard', href: '/dashboard', icon: '📈', description: 'View your sustainability metrics' },
+    { name: 'Calculator', href: '/data-input', icon: '🧮', description: 'Calculate your carbon footprint' },
+    { name: 'Achievements', href: '/achievements', icon: '🏆', description: 'View your eco achievements' },
+    { name: 'Games', href: '/games', icon: '🎮', description: 'Play sustainability games' },
+    { name: 'Community', href: '/community-impact', icon: '🌍', description: 'See community impact' },
+    { name: 'Learn', href: '/learn-more', icon: '📚', description: 'Learn about sustainability' },
+    { name: 'Login', href: '/login', icon: '🔐', description: 'Sign in to your account' },
+    { name: 'Register', href: '/register', icon: '📝', description: 'Create a new account' },
+  ];
+
   const navItems = [
     { name: 'Home', href: '/', icon: '🏠' },
     { name: 'Dashboard', href: '/dashboard', icon: '📈' },
     { name: 'Calculator', href: '/data-input', icon: '🧮' },
+    { name: 'Achievements', href: '/achievements', icon: '🏆' },
     { name: 'Games', href: '/games', icon: '🎮' },
     { name: 'Community', href: '/community-impact', icon: '🌍' },
     { name: 'Learn', href: '/learn-more', icon: '📚' },
   ];
+
+  // Search functionality
+  useEffect(() => {
+    if (searchQuery.trim()) {
+      const filtered = allPages.filter(page =>
+        page.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        page.description.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      setSearchResults(filtered);
+    } else {
+      setSearchResults([]);
+    }
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (isSearchOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [isSearchOpen]);
+
+  const handleSearchSelect = (href) => {
+    router.push(href);
+    setIsSearchOpen(false);
+    setSearchQuery('');
+    setSearchResults([]);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      setIsSearchOpen(false);
+      setSearchQuery('');
+      setSearchResults([]);
+    } else if (e.key === 'Enter' && searchResults.length > 0) {
+      handleSearchSelect(searchResults[0].href);
+    }
+  };
 
   const authItems = [
     { name: 'Login', href: '/login', variant: 'ghost' },
@@ -143,7 +199,7 @@ const EnhancedNavbar = () => {
           </motion.div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-1">
+          <div className="hidden lg:flex items-center space-x-1">
             {navItems.map((item, index) => (
               <motion.div
                 key={item.name}
@@ -153,7 +209,7 @@ const EnhancedNavbar = () => {
               >
                 <Link href={item.href}>
                   <motion.div
-                    className={`relative px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center space-x-2 group ${colors.text}`}
+                    className={`relative px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center space-x-2 group ${colors.text}`}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -163,6 +219,98 @@ const EnhancedNavbar = () => {
                 </Link>
               </motion.div>
             ))}
+          </div>
+
+          {/* Search Bar */}
+          <div className="hidden md:flex items-center relative">
+            <motion.div
+              className="relative"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.5, duration: 0.5 }}
+            >
+              <motion.button
+                onClick={() => setIsSearchOpen(!isSearchOpen)}
+                className={`p-2.5 rounded-lg transition-all duration-200 ${colors.button} flex items-center space-x-2`}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Search className="h-4 w-4" />
+                <span className="text-sm hidden lg:block">Search...</span>
+              </motion.button>
+              
+              <AnimatePresence>
+                {isSearchOpen && (
+                  <motion.div
+                    className="absolute top-full right-0 mt-2 w-80 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl rounded-xl shadow-2xl border border-gray-200/50 dark:border-gray-700/50 overflow-hidden z-50"
+                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="p-4">
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <input
+                          ref={searchInputRef}
+                          type="text"
+                          placeholder="Search pages..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          onKeyDown={handleKeyDown}
+                          className="w-full pl-10 pr-10 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-gray-900 dark:text-gray-100"
+                        />
+                        <button
+                          onClick={() => {
+                            setIsSearchOpen(false);
+                            setSearchQuery('');
+                            setSearchResults([]);
+                          }}
+                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                      
+                      {searchResults.length > 0 && (
+                        <div className="mt-4 max-h-64 overflow-y-auto">
+                          {searchResults.map((page, index) => (
+                            <motion.button
+                              key={page.href}
+                              onClick={() => handleSearchSelect(page.href)}
+                              className="w-full text-left p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center space-x-3"
+                              initial={{ opacity: 0, x: -20 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: index * 0.05 }}
+                              whileHover={{ scale: 1.02 }}
+                            >
+                              <span className="text-lg">{page.icon}</span>
+                              <div>
+                                <div className="font-medium text-gray-900 dark:text-gray-100">{page.name}</div>
+                                <div className="text-sm text-gray-500 dark:text-gray-400">{page.description}</div>
+                              </div>
+                            </motion.button>
+                          ))}
+                        </div>
+                      )}
+                      
+                      {searchQuery && searchResults.length === 0 && (
+                        <div className="mt-4 text-center py-8 text-gray-500 dark:text-gray-400">
+                          <Search className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                          <p>No pages found for "{searchQuery}"</p>
+                        </div>
+                      )}
+                      
+                      {!searchQuery && (
+                        <div className="mt-4 text-center py-4 text-gray-500 dark:text-gray-400">
+                          <p className="text-sm">Type to search pages...</p>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
           </div>
 
           {/* Auth Buttons */}

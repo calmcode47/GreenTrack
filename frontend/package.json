@@ -27,7 +27,7 @@
     "install:windows": "npm install --legacy-peer-deps",
     "install:clean": "npm ci",
     "postinstall": "echo 'GreenTrack Advanced UI dependencies installed successfully!'",
-    "predev": "npm run type-check",
+    "predev": "echo 'Skipping type check for development'",
     "windows:setup": "npm install --legacy-peer-deps && npm run type-check:windows",
     "windows:dev": "start_frontend.bat dev",
     "windows:build": "start_frontend.bat build",

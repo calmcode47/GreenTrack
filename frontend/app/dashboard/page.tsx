@@ -159,7 +159,36 @@ const DashboardPage = () => {
       target: 90,
       previous: 74,
       unit: '/100'
-    }
+    },
+    // New enhanced metrics
+    totalImpact: {
+      carbonSaved: 156.7,
+      treesEquivalent: 12,
+      moneySaved: 89.50,
+      unit: 'kg CO₂'
+    },
+    monthlyMetrics: {
+      reduction: 23.4,
+      saved: 45.20,
+      streak: 15,
+      unit: '%'
+    },
+    achievements: [
+      { id: 1, title: 'Carbon Reducer', description: 'Reduced emissions for 7 days', icon: '🌱', unlocked: true, date: '2024-01-15' },
+      { id: 2, title: 'Eco Warrior', description: 'Maintained streak for 15 days', icon: '⚔️', unlocked: true, date: '2024-01-20' },
+      { id: 3, title: 'Green Champion', description: 'Saved 100kg CO₂ total', icon: '🏆', unlocked: true, date: '2024-01-25' },
+      { id: 4, title: 'Sustainability Master', description: 'Reach 90+ eco score', icon: '🎯', unlocked: false, progress: 78 },
+      { id: 5, title: 'Data Enthusiast', description: 'Log data for 30 days', icon: '📊', unlocked: false, progress: 15 },
+      { id: 6, title: 'Community Leader', description: 'Top 10% in your area', icon: '👑', unlocked: false, progress: 65 }
+    ],
+    quickActions: [
+      { id: 1, title: 'Log Today\'s Data', description: 'Track your daily emissions', icon: '📝', action: '/data-input', color: 'emerald' },
+      { id: 2, title: 'View Trends', description: 'Analyze your progress', icon: '📈', action: '/analytics', color: 'blue' },
+      { id: 3, title: 'Play Eco Games', description: 'Learn while having fun', icon: '🎮', action: '/games', color: 'purple' },
+      { id: 4, title: 'Community Impact', description: 'See collective progress', icon: '🌍', action: '/community-impact', color: 'teal' },
+      { id: 5, title: 'Achievements', description: 'Check your badges', icon: '🏆', action: '/achievements', color: 'amber' },
+      { id: 6, title: 'Learn More', description: 'Sustainability tips', icon: '💡', action: '/learn-more', color: 'green' }
+    ]
   };
 
   // Generate mock historical data for charts
@@ -1085,6 +1114,501 @@ const DashboardPage = () => {
           </motion.div>
         </motion.div>
         
+        {/* Enhanced Total Impact Section with Advanced Animations */}
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-8"
+          variants={containerVariants}
+        >
+          {/* Card 1: Total Impact - Enhanced with 3D effects and particle system */}
+          <motion.div
+            className="group relative overflow-hidden bg-gradient-to-br from-green-500 via-emerald-600 to-teal-700 rounded-3xl p-8 text-white shadow-2xl border border-white/20 hover:shadow-3xl transition-all duration-700"
+            variants={cardVariants}
+            whileHover={{ 
+              scale: 1.08, 
+              rotateY: 8, 
+              rotateX: 3,
+              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.1)"
+            }}
+            style={{
+              transformStyle: "preserve-3d",
+              perspective: "1000px"
+            }}
+          >
+            {/* Animated background particles */}
+            <div className="absolute inset-0 overflow-hidden">
+              {[...Array(12)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  className="absolute w-1 h-1 bg-white/40 rounded-full"
+                  style={{
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                  }}
+                  animate={{
+                    y: [0, -20, 0],
+                    x: [0, Math.sin(i) * 10, 0],
+                    opacity: [0.2, 0.8, 0.2],
+                    scale: [0.5, 1.2, 0.5]
+                  }}
+                  transition={{
+                    duration: 3 + Math.random() * 2,
+                    repeat: Infinity,
+                    delay: i * 0.2,
+                    ease: "easeInOut"
+                  }}
+                />
+              ))}
+            </div>
+
+            {/* Glowing border effect */}
+            <motion.div
+              className="absolute inset-0 rounded-3xl"
+              animate={{
+                boxShadow: [
+                  "inset 0 0 20px rgba(255, 255, 255, 0.1)",
+                  "inset 0 0 40px rgba(255, 255, 255, 0.2)",
+                  "inset 0 0 20px rgba(255, 255, 255, 0.1)"
+                ]
+              }}
+              transition={{ duration: 3, repeat: Infinity }}
+            />
+
+            <div className="relative z-10 text-center">
+              <motion.div
+                className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full mb-6 shadow-lg"
+                animate={{ 
+                  rotate: [0, 360],
+                  scale: [1, 1.1, 1],
+                  boxShadow: [
+                    "0 0 20px rgba(255, 255, 255, 0.3)",
+                    "0 0 40px rgba(255, 255, 255, 0.5)",
+                    "0 0 20px rgba(255, 255, 255, 0.3)"
+                  ]
+                }}
+                transition={{ 
+                  rotate: { duration: 20, repeat: Infinity, ease: "linear" },
+                  scale: { duration: 4, repeat: Infinity },
+                  boxShadow: { duration: 3, repeat: Infinity }
+                }}
+                whileHover={{ scale: 1.2, rotate: 45 }}
+              >
+                <TreePine className="h-10 w-10 text-white drop-shadow-lg" />
+              </motion.div>
+              
+              <motion.h3 
+                className="text-3xl font-bold mb-4"
+                animate={{ 
+                  textShadow: [
+                    "0 0 10px rgba(255, 255, 255, 0.5)",
+                    "0 0 20px rgba(255, 255, 255, 0.8)",
+                    "0 0 10px rgba(255, 255, 255, 0.5)"
+                  ]
+                }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                Total Impact
+              </motion.h3>
+              
+              <motion.div 
+                className="text-6xl font-black mb-2 relative"
+                animate={{ 
+                  scale: [1, 1.15, 1],
+                  rotateX: [0, 5, 0],
+                  textShadow: [
+                    "0 4px 8px rgba(0, 0, 0, 0.3)",
+                    "0 8px 16px rgba(0, 0, 0, 0.4)",
+                    "0 4px 8px rgba(0, 0, 0, 0.3)"
+                  ]
+                }}
+                transition={{ duration: 3, repeat: Infinity }}
+                whileHover={{ scale: 1.2, rotateY: 10 }}
+              >
+                {mockData.totalImpact.carbonSaved}
+                <motion.div
+                  className="absolute -top-2 -right-2 w-4 h-4 bg-yellow-400 rounded-full"
+                  animate={{ 
+                    scale: [0, 1.2, 0],
+                    rotate: [0, 180, 360]
+                  }}
+                  transition={{ duration: 2, repeat: Infinity, delay: 1 }}
+                />
+              </motion.div>
+              
+              <motion.p 
+                className="text-xl opacity-90 mb-6 font-medium"
+                animate={{ y: [0, -2, 0] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                kg CO₂ saved
+              </motion.p>
+              
+              <motion.div 
+                className="bg-white/20 backdrop-blur-sm rounded-2xl p-6 border border-white/10"
+                whileHover={{ scale: 1.05, backgroundColor: "rgba(255, 255, 255, 0.25)" }}
+                transition={{ duration: 0.3 }}
+              >
+                <div className="grid grid-cols-2 gap-6 text-sm">
+                  <motion.div
+                    whileHover={{ scale: 1.1, rotateY: 5 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <div className="text-white/80 mb-2">Trees Equivalent</div>
+                    <motion.div 
+                      className="text-2xl font-bold"
+                      animate={{ 
+                        scale: [1, 1.1, 1],
+                        color: ["#ffffff", "#86efac", "#ffffff"]
+                      }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                    >
+                      {mockData.totalImpact.treesEquivalent}
+                    </motion.div>
+                  </motion.div>
+                  <motion.div
+                    whileHover={{ scale: 1.1, rotateY: -5 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <div className="text-white/80 mb-2">Money Saved</div>
+                    <motion.div 
+                      className="text-2xl font-bold"
+                      animate={{ 
+                        scale: [1, 1.1, 1],
+                        color: ["#ffffff", "#fbbf24", "#ffffff"]
+                      }}
+                      transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
+                    >
+                      ${mockData.totalImpact.moneySaved}
+                    </motion.div>
+                  </motion.div>
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+
+          {/* Card 2: Monthly Reduction - Enhanced with wave animations */}
+          <motion.div
+            className="group relative overflow-hidden bg-gradient-to-br from-blue-500 via-cyan-600 to-indigo-700 rounded-3xl p-8 text-white shadow-2xl border border-white/20 hover:shadow-3xl transition-all duration-700"
+            variants={cardVariants}
+            whileHover={{ 
+              scale: 1.08, 
+              rotateY: -8, 
+              rotateX: 3,
+              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.1)"
+            }}
+            style={{
+              transformStyle: "preserve-3d",
+              perspective: "1000px"
+            }}
+          >
+            {/* Animated wave background */}
+            <div className="absolute inset-0">
+              <motion.div
+                className="absolute inset-0 opacity-20"
+                style={{
+                  background: "linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%)"
+                }}
+                animate={{
+                  x: ["-100%", "100%"]
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "linear"
+                }}
+              />
+            </div>
+
+            {/* Floating elements */}
+            <div className="absolute inset-0 overflow-hidden">
+              {[...Array(8)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  className="absolute w-2 h-2 bg-white/30 rounded-full"
+                  style={{
+                    left: `${20 + Math.random() * 60}%`,
+                    top: `${20 + Math.random() * 60}%`,
+                  }}
+                  animate={{
+                    y: [0, -30, 0],
+                    rotate: [0, 360],
+                    scale: [0.5, 1.5, 0.5],
+                    opacity: [0.3, 0.8, 0.3]
+                  }}
+                  transition={{
+                    duration: 4 + Math.random() * 2,
+                    repeat: Infinity,
+                    delay: i * 0.3,
+                    ease: "easeInOut"
+                  }}
+                />
+              ))}
+            </div>
+
+            <div className="relative z-10 text-center">
+              <motion.div
+                className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full mb-6 shadow-lg"
+                animate={{ 
+                  scale: [1, 1.3, 1],
+                  rotateX: [0, 360, 0],
+                  boxShadow: [
+                    "0 0 20px rgba(59, 130, 246, 0.4)",
+                    "0 0 40px rgba(59, 130, 246, 0.6)",
+                    "0 0 20px rgba(59, 130, 246, 0.4)"
+                  ]
+                }}
+                transition={{ 
+                  scale: { duration: 2, repeat: Infinity },
+                  rotateX: { duration: 8, repeat: Infinity, ease: "linear" },
+                  boxShadow: { duration: 3, repeat: Infinity }
+                }}
+                whileHover={{ scale: 1.3, rotateZ: 180 }}
+              >
+                <TrendingDown className="h-10 w-10 text-white drop-shadow-lg" />
+              </motion.div>
+              
+              <motion.h3 
+                className="text-3xl font-bold mb-4"
+                animate={{ 
+                  scale: [1, 1.05, 1],
+                  textShadow: [
+                    "0 0 10px rgba(59, 130, 246, 0.5)",
+                    "0 0 20px rgba(59, 130, 246, 0.8)",
+                    "0 0 10px rgba(59, 130, 246, 0.5)"
+                  ]
+                }}
+                transition={{ duration: 2.5, repeat: Infinity }}
+              >
+                Monthly Reduction
+              </motion.h3>
+              
+              <motion.div 
+                className="text-6xl font-black mb-2 relative"
+                animate={{ 
+                  scale: [1, 1.15, 1],
+                  rotateZ: [0, 2, -2, 0],
+                  textShadow: [
+                    "0 4px 8px rgba(0, 0, 0, 0.3)",
+                    "0 8px 16px rgba(0, 0, 0, 0.4)",
+                    "0 4px 8px rgba(0, 0, 0, 0.3)"
+                  ]
+                }}
+                transition={{ duration: 2.5, repeat: Infinity }}
+                whileHover={{ scale: 1.2, rotateY: -10 }}
+              >
+                {mockData.monthlyMetrics.reduction}%
+                <motion.div
+                  className="absolute -top-1 -right-1 text-2xl"
+                  animate={{ 
+                    rotate: [0, 360],
+                    scale: [0.8, 1.2, 0.8]
+                  }}
+                  transition={{ duration: 3, repeat: Infinity }}
+                >
+                  ⬇️
+                </motion.div>
+              </motion.div>
+              
+              <motion.p 
+                className="text-xl opacity-90 mb-6 font-medium"
+                animate={{ 
+                  y: [0, -3, 0],
+                  opacity: [0.9, 1, 0.9]
+                }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                emissions reduced
+              </motion.p>
+              
+              <motion.div 
+                className="bg-white/20 backdrop-blur-sm rounded-2xl p-6 border border-white/10"
+                whileHover={{ scale: 1.05, backgroundColor: "rgba(255, 255, 255, 0.25)" }}
+              >
+                <div className="text-sm text-white/80 mb-3 font-medium">This Month's Progress</div>
+                <div className="bg-white/20 rounded-full h-4 overflow-hidden">
+                  <motion.div 
+                    className="bg-gradient-to-r from-white via-blue-200 to-white rounded-full h-4 relative"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${mockData.monthlyMetrics.reduction}%` }}
+                    transition={{ duration: 2, delay: 0.5, ease: "easeOut" }}
+                  >
+                    <motion.div
+                      className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                      animate={{ x: ["-100%", "100%"] }}
+                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                    />
+                  </motion.div>
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+
+          {/* Card 3: Current Streak - Enhanced with fire effects */}
+          <motion.div
+            className="group relative overflow-hidden bg-gradient-to-br from-purple-500 via-pink-600 to-rose-700 rounded-3xl p-8 text-white shadow-2xl border border-white/20 hover:shadow-3xl transition-all duration-700"
+            variants={cardVariants}
+            whileHover={{ 
+              scale: 1.08, 
+              rotateY: 8, 
+              rotateX: 3,
+              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.1)"
+            }}
+            style={{
+              transformStyle: "preserve-3d",
+              perspective: "1000px"
+            }}
+          >
+            {/* Fire particle effects */}
+            <div className="absolute inset-0 overflow-hidden">
+              {[...Array(15)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  className="absolute rounded-full"
+                  style={{
+                    width: `${2 + Math.random() * 4}px`,
+                    height: `${2 + Math.random() * 4}px`,
+                    left: `${Math.random() * 100}%`,
+                    top: `${80 + Math.random() * 20}%`,
+                    background: ["#ff6b6b", "#ff8e53", "#ff6b9d", "#c44569"][Math.floor(Math.random() * 4)]
+                  }}
+                  animate={{
+                    y: [0, -100 - Math.random() * 50],
+                    x: [0, (Math.random() - 0.5) * 30],
+                    opacity: [0.8, 0],
+                    scale: [1, 0.3]
+                  }}
+                  transition={{
+                    duration: 2 + Math.random() * 2,
+                    repeat: Infinity,
+                    delay: i * 0.1,
+                    ease: "easeOut"
+                  }}
+                />
+              ))}
+            </div>
+
+            {/* Pulsing glow effect */}
+            <motion.div
+              className="absolute inset-0 rounded-3xl"
+              animate={{
+                boxShadow: [
+                  "inset 0 0 30px rgba(255, 105, 180, 0.2)",
+                  "inset 0 0 60px rgba(255, 105, 180, 0.4)",
+                  "inset 0 0 30px rgba(255, 105, 180, 0.2)"
+                ]
+              }}
+              transition={{ duration: 2, repeat: Infinity }}
+            />
+
+            <div className="relative z-10 text-center">
+              <motion.div
+                className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full mb-6 shadow-lg"
+                animate={{ 
+                  rotate: [0, 360],
+                  scale: [1, 1.2, 1],
+                  boxShadow: [
+                    "0 0 20px rgba(255, 105, 180, 0.4)",
+                    "0 0 40px rgba(255, 105, 180, 0.6)",
+                    "0 0 60px rgba(255, 105, 180, 0.8)",
+                    "0 0 40px rgba(255, 105, 180, 0.6)",
+                    "0 0 20px rgba(255, 105, 180, 0.4)"
+                  ]
+                }}
+                transition={{ 
+                  rotate: { duration: 10, repeat: Infinity, ease: "linear" },
+                  scale: { duration: 3, repeat: Infinity },
+                  boxShadow: { duration: 2, repeat: Infinity }
+                }}
+                whileHover={{ scale: 1.3, rotate: 45 }}
+              >
+                <Flame className="h-10 w-10 text-white drop-shadow-lg" />
+              </motion.div>
+              
+              <motion.h3 
+                className="text-3xl font-bold mb-4"
+                animate={{ 
+                  textShadow: [
+                    "0 0 10px rgba(255, 105, 180, 0.5)",
+                    "0 0 20px rgba(255, 105, 180, 0.8)",
+                    "0 0 30px rgba(255, 105, 180, 1)",
+                    "0 0 20px rgba(255, 105, 180, 0.8)",
+                    "0 0 10px rgba(255, 105, 180, 0.5)"
+                  ]
+                }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                Current Streak
+              </motion.h3>
+              
+              <motion.div 
+                className="text-6xl font-black mb-2 relative"
+                animate={{ 
+                  scale: [1, 1.2, 1],
+                  rotateX: [0, 10, 0],
+                  textShadow: [
+                    "0 4px 8px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 105, 180, 0.5)",
+                    "0 8px 16px rgba(0, 0, 0, 0.4), 0 0 40px rgba(255, 105, 180, 0.8)",
+                    "0 4px 8px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 105, 180, 0.5)"
+                  ]
+                }}
+                transition={{ duration: 2, repeat: Infinity }}
+                whileHover={{ scale: 1.25, rotateY: 10 }}
+              >
+                {mockData.monthlyMetrics.streak}
+                <motion.div
+                  className="absolute -top-2 -right-2 text-3xl"
+                  animate={{ 
+                    rotate: [0, 360],
+                    scale: [0.8, 1.3, 0.8]
+                  }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  🔥
+                </motion.div>
+              </motion.div>
+              
+              <motion.p 
+                className="text-xl opacity-90 mb-6 font-medium"
+                animate={{ 
+                  y: [0, -2, 0],
+                  opacity: [0.9, 1, 0.9]
+                }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                days active
+              </motion.p>
+              
+              <motion.div 
+                className="bg-white/20 backdrop-blur-sm rounded-2xl p-6 border border-white/10"
+                whileHover={{ scale: 1.05, backgroundColor: "rgba(255, 255, 255, 0.25)" }}
+              >
+                <div className="text-sm text-white/80 mb-3 font-medium">Keep it up!</div>
+                <div className="flex items-center justify-center space-x-2">
+                  {[...Array(7)].map((_, i) => (
+                    <motion.div
+                      key={i}
+                      className={`w-4 h-4 rounded-full ${i < 5 ? 'bg-white shadow-lg' : 'bg-white/30'}`}
+                      animate={{ 
+                        scale: i < 5 ? [1, 1.4, 1] : [1, 1.1, 1],
+                        boxShadow: i < 5 ? [
+                          "0 0 10px rgba(255, 255, 255, 0.5)",
+                          "0 0 20px rgba(255, 255, 255, 0.8)",
+                          "0 0 10px rgba(255, 255, 255, 0.5)"
+                        ] : []
+                      }}
+                      transition={{ 
+                        duration: 1, 
+                        delay: i * 0.1, 
+                        repeat: Infinity 
+                      }}
+                      whileHover={{ scale: 1.5, rotate: 180 }}
+                    />
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+        </motion.div>
+
         {/* Stats Cards Grid */}
         <motion.div 
           className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6 lg:gap-8 mb-8"
@@ -1247,6 +1771,205 @@ const DashboardPage = () => {
               </motion.p>
               <p className="text-sm text-gray-500 dark:text-gray-400">sustainability points</p>
             </div>
+          </motion.div>
+        </motion.div>
+
+        {/* Quick Actions Section */}
+        <motion.div 
+          className="mb-8"
+          variants={containerVariants}
+        >
+          <motion.div 
+            className="text-center mb-8"
+            variants={itemVariants}
+          >
+            <h2 className="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent mb-4">
+              Quick Actions
+            </h2>
+            <p className="text-xl text-gray-600 dark:text-gray-300">
+              Take action to improve your sustainability journey
+            </p>
+          </motion.div>
+          
+          <motion.div 
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"
+            variants={containerVariants}
+          >
+            {mockData.quickActions.map((action, index) => (
+              <motion.a
+                key={action.id}
+                href={action.action}
+                className={`group relative overflow-hidden bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-white/20 dark:border-gray-700/20 hover:shadow-2xl transition-all duration-500 cursor-pointer`}
+                variants={cardVariants}
+                whileHover={{ 
+                  scale: 1.05,
+                  rotateY: index % 2 === 0 ? 5 : -5,
+                }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <div className={`absolute inset-0 bg-gradient-to-br ${
+                  action.color === 'emerald' ? 'from-emerald-400/20 to-teal-500/20' :
+                  action.color === 'blue' ? 'from-blue-400/20 to-cyan-500/20' :
+                  action.color === 'purple' ? 'from-purple-400/20 to-pink-500/20' :
+                  action.color === 'teal' ? 'from-teal-400/20 to-cyan-500/20' :
+                  action.color === 'amber' ? 'from-amber-400/20 to-orange-500/20' :
+                  'from-green-400/20 to-emerald-500/20'
+                } opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+                
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-4">
+                    <motion.div
+                      className={`p-3 rounded-xl shadow-lg ${
+                        action.color === 'emerald' ? 'bg-gradient-to-br from-emerald-400 to-emerald-600' :
+                        action.color === 'blue' ? 'bg-gradient-to-br from-blue-400 to-blue-600' :
+                        action.color === 'purple' ? 'bg-gradient-to-br from-purple-400 to-purple-600' :
+                        action.color === 'teal' ? 'bg-gradient-to-br from-teal-400 to-teal-600' :
+                        action.color === 'amber' ? 'bg-gradient-to-br from-amber-400 to-amber-600' :
+                        'bg-gradient-to-br from-green-400 to-green-600'
+                      }`}
+                      animate={{ rotate: [0, 5, -5, 0] }}
+                      transition={{ duration: 4, repeat: Infinity, delay: index * 0.2 }}
+                    >
+                      <span className="text-2xl">{action.icon}</span>
+                    </motion.div>
+                    <motion.div
+                      className={`${
+                        action.color === 'emerald' ? 'text-emerald-500' :
+                        action.color === 'blue' ? 'text-blue-500' :
+                        action.color === 'purple' ? 'text-purple-500' :
+                        action.color === 'teal' ? 'text-teal-500' :
+                        action.color === 'amber' ? 'text-amber-500' :
+                        'text-green-500'
+                      }`}
+                      animate={{ x: [0, 5, 0] }}
+                      transition={{ duration: 2, repeat: Infinity, delay: index * 0.3 }}
+                    >
+                      <ChevronRight className="h-6 w-6" />
+                    </motion.div>
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-800 dark:text-gray-200 mb-2">
+                    {action.title}
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    {action.description}
+                  </p>
+                </div>
+              </motion.a>
+            ))}
+          </motion.div>
+        </motion.div>
+
+        {/* Achievements Section */}
+        <motion.div 
+          className="mb-8"
+          variants={containerVariants}
+        >
+          <motion.div 
+            className="text-center mb-8"
+            variants={itemVariants}
+          >
+            <h2 className="text-4xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent mb-4">
+              Achievements
+            </h2>
+            <p className="text-xl text-gray-600 dark:text-gray-300">
+              Your sustainability milestones and badges
+            </p>
+          </motion.div>
+          
+          <motion.div 
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"
+            variants={containerVariants}
+          >
+            {mockData.achievements.map((achievement, index) => (
+              <motion.div
+                key={achievement.id}
+                className={`group relative overflow-hidden backdrop-blur-xl rounded-2xl p-6 shadow-xl border transition-all duration-500 ${
+                  achievement.unlocked 
+                    ? 'bg-gradient-to-br from-amber-50/80 to-orange-50/80 dark:from-amber-900/20 dark:to-orange-900/20 border-amber-200/50 dark:border-amber-700/50' 
+                    : 'bg-white/60 dark:bg-gray-800/60 border-gray-200/50 dark:border-gray-700/50'
+                }`}
+                variants={cardVariants}
+                whileHover={{ 
+                  scale: achievement.unlocked ? 1.05 : 1.02,
+                  rotateY: index % 2 === 0 ? 3 : -3,
+                }}
+              >
+                <div className={`absolute inset-0 ${
+                  achievement.unlocked 
+                    ? 'bg-gradient-to-br from-amber-400/20 to-orange-500/20 opacity-0 group-hover:opacity-100' 
+                    : 'bg-gradient-to-br from-gray-400/10 to-gray-500/10 opacity-0 group-hover:opacity-100'
+                } transition-opacity duration-500`} />
+                
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-4">
+                    <motion.div
+                      className={`p-3 rounded-xl shadow-lg ${
+                        achievement.unlocked 
+                          ? 'bg-gradient-to-br from-amber-400 to-amber-600' 
+                          : 'bg-gradient-to-br from-gray-400 to-gray-600'
+                      }`}
+                      animate={achievement.unlocked ? { 
+                        rotate: [0, 360],
+                        scale: [1, 1.1, 1]
+                      } : {}}
+                      transition={achievement.unlocked ? { 
+                        rotate: { duration: 10, repeat: Infinity, ease: "linear" },
+                        scale: { duration: 3, repeat: Infinity }
+                      } : {}}
+                    >
+                      <span className="text-2xl">{achievement.icon}</span>
+                    </motion.div>
+                    {achievement.unlocked && (
+                      <motion.div
+                        className="text-amber-500"
+                        animate={{ scale: [1, 1.2, 1] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                      >
+                        <Trophy className="h-6 w-6" />
+                      </motion.div>
+                    )}
+                  </div>
+                  
+                  <h3 className={`text-lg font-bold mb-2 ${
+                    achievement.unlocked 
+                      ? 'text-amber-800 dark:text-amber-200' 
+                      : 'text-gray-600 dark:text-gray-400'
+                  }`}>
+                    {achievement.title}
+                  </h3>
+                  
+                  <p className={`text-sm mb-4 ${
+                    achievement.unlocked 
+                      ? 'text-amber-700 dark:text-amber-300' 
+                      : 'text-gray-500 dark:text-gray-500'
+                  }`}>
+                    {achievement.description}
+                  </p>
+                  
+                  {achievement.unlocked ? (
+                    <div className="bg-amber-100/50 dark:bg-amber-900/20 rounded-lg p-3">
+                      <div className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+                        Unlocked on {achievement.date}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="bg-gray-100/50 dark:bg-gray-800/50 rounded-lg p-3">
+                      <div className="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                        Progress: {achievement.progress}%
+                      </div>
+                      <div className="bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <motion.div 
+                          className="bg-gradient-to-r from-amber-400 to-orange-500 rounded-full h-2"
+                          initial={{ width: 0 }}
+                          animate={{ width: `${achievement.progress}%` }}
+                          transition={{ duration: 2, delay: index * 0.1 }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            ))}
           </motion.div>
         </motion.div>
 

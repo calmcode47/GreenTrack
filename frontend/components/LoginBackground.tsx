@@ -1,19 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
 
 const LoginBackground = () => {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
 
   const orbs = Array.from({ length: 8 }, (_, i) => ({
     id: i,
@@ -102,25 +91,7 @@ const LoginBackground = () => {
         />
       ))}
 
-      {/* Interactive Cursor Effect */}
-      <motion.div
-        className="absolute w-96 h-96 rounded-full opacity-5"
-        style={{
-          background: 'radial-gradient(circle, rgba(59, 130, 246, 0.6), transparent)',
-          left: mousePosition.x - 192,
-          top: mousePosition.y - 192,
-          pointerEvents: 'none',
-        }}
-        animate={{
-          scale: [1, 1.1, 1],
-        }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-
+      
       {/* Floating Particles */}
       {Array.from({ length: 15 }).map((_, i) => (
         <motion.div

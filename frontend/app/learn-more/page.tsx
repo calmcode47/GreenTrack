@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { 
   Leaf, 
   Globe, 
@@ -17,85 +17,301 @@ import {
   TreePine,
   Sparkles,
   ChevronRight,
-  Play
+  Play,
+  Rocket,
+  Heart,
+  Brain,
+  Eye,
+  Lightbulb,
+  Compass,
+  ArrowRight,
+  CheckCircle,
+  Flame,
+  Waves,
+  Wind,
+  Sun,
+  Moon,
+  Mountain,
+  Fish
 } from 'lucide-react';
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      duration: 0.6,
-      staggerChildren: 0.1
-    }
-  }
-};
-
-const itemVariants = {
-  hidden: { y: 20, opacity: 0 },
-  visible: {
-    y: 0,
-    opacity: 1,
-    transition: { duration: 0.6 }
-  }
-};
+import { useRef } from 'react';
 
 export default function LearnMore() {
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end start"]
+  });
+
+  const backgroundY = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "200%"]);
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.6,
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: { duration: 0.6 }
+    }
+  };
+
+  const features = [
+    {
+      icon: Brain,
+      title: "AI-Powered Insights",
+      description: "Advanced machine learning algorithms analyze your data to provide personalized recommendations and predict future trends.",
+      color: "from-purple-500 to-indigo-600",
+      bgIcon: "🧠",
+      stats: "99.7% Accuracy"
+    },
+    {
+      icon: Rocket,
+      title: "Real-Time Tracking",
+      description: "Monitor your carbon footprint in real-time with instant updates and live calculations as you input your daily activities.",
+      color: "from-blue-500 to-cyan-600",
+      bgIcon: "🚀",
+      stats: "Live Updates"
+    },
+    {
+      icon: Globe,
+      title: "Global Community",
+      description: "Connect with millions of eco-conscious individuals worldwide, share achievements, and participate in global challenges.",
+      color: "from-green-500 to-emerald-600",
+      bgIcon: "🌍",
+      stats: "2M+ Users"
+    },
+    {
+      icon: Target,
+      title: "Smart Goal Setting",
+      description: "Set personalized sustainability goals with AI assistance and track your progress with detailed analytics and milestones.",
+      color: "from-orange-500 to-red-600",
+      bgIcon: "🎯",
+      stats: "Goal Tracking"
+    },
+    {
+      icon: Award,
+      title: "Gamified Experience",
+      description: "Earn badges, maintain streaks, and compete in challenges that make sustainability fun and engaging for everyone.",
+      color: "from-pink-500 to-purple-600",
+      bgIcon: "🏆",
+      stats: "50+ Badges"
+    },
+    {
+      icon: BarChart3,
+      title: "Advanced Analytics",
+      description: "Comprehensive dashboards with beautiful visualizations, trend analysis, and detailed breakdowns of your environmental impact.",
+      color: "from-teal-500 to-green-600",
+      bgIcon: "📊",
+      stats: "Deep Insights"
+    }
+  ];
+
+  const impactStats = [
+    { 
+      icon: "🌱", 
+      value: "2.5M kg", 
+      label: "CO₂ Reduced", 
+      description: "Total carbon emissions prevented by our community",
+      color: "from-green-400 to-emerald-500"
+    },
+    { 
+      icon: "👥", 
+      value: "500K+", 
+      label: "Active Users", 
+      description: "People actively tracking their carbon footprint",
+      color: "from-blue-400 to-cyan-500"
+    },
+    { 
+      icon: "🌍", 
+      value: "195", 
+      label: "Countries", 
+      description: "Global reach across all continents",
+      color: "from-purple-400 to-pink-500"
+    },
+    { 
+      icon: "🏆", 
+      value: "1M+", 
+      label: "Achievements", 
+      description: "Sustainability milestones unlocked",
+      color: "from-yellow-400 to-orange-500"
+    },
+    { 
+      icon: "🔬", 
+      value: "99.7%", 
+      label: "Accuracy", 
+      description: "Scientific precision in calculations",
+      color: "from-indigo-400 to-purple-500"
+    },
+    { 
+      icon: "⚡", 
+      value: "24/7", 
+      label: "Real-Time", 
+      description: "Continuous monitoring and updates",
+      color: "from-red-400 to-pink-500"
+    }
+  ];
+
+  const journeySteps = [
+    {
+      step: "01",
+      title: "Discover Your Impact",
+      description: "Start by calculating your current carbon footprint using our comprehensive assessment tool.",
+      icon: Eye,
+      color: "from-blue-500 to-cyan-500"
+    },
+    {
+      step: "02", 
+      title: "Set Smart Goals",
+      description: "Define personalized sustainability targets with AI-powered recommendations tailored to your lifestyle.",
+      icon: Target,
+      color: "from-purple-500 to-pink-500"
+    },
+    {
+      step: "03",
+      title: "Take Action",
+      description: "Implement suggested changes and track your progress with real-time feedback and guidance.",
+      icon: Rocket,
+      color: "from-green-500 to-emerald-500"
+    },
+    {
+      step: "04",
+      title: "Join the Community",
+      description: "Connect with like-minded individuals, share achievements, and participate in global challenges.",
+      icon: Users,
+      color: "from-orange-500 to-red-500"
+    }
+  ];
+
   return (
-    <main className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-100 dark:from-gray-900 dark:to-gray-800 relative overflow-hidden">
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(30)].map((_, i) => (
+    <main ref={containerRef} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
+      {/* Dynamic Animated Background */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        {/* Large floating orbs */}
+        {[...Array(8)].map((_, i) => (
           <motion.div
-            key={i}
-            className="absolute w-2 h-2 bg-green-400/20 rounded-full"
+            key={`orb-${i}`}
+            className="absolute rounded-full blur-3xl opacity-20"
+            style={{
+              width: `${300 + Math.random() * 200}px`,
+              height: `${300 + Math.random() * 200}px`,
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              background: [
+                'linear-gradient(45deg, #8B5CF6, #3B82F6)',
+                'linear-gradient(45deg, #06B6D4, #3B82F6)',
+                'linear-gradient(45deg, #10B981, #059669)',
+                'linear-gradient(45deg, #F59E0B, #EF4444)',
+                'linear-gradient(45deg, #6366F1, #8B5CF6)',
+                'linear-gradient(45deg, #3B82F6, #6366F1)',
+                'linear-gradient(45deg, #14B8A6, #059669)',
+                'linear-gradient(45deg, #F97316, #DC2626)'
+              ][i % 8]
+            }}
+            animate={{
+              x: [0, 200, -100, 0],
+              y: [0, -150, 100, 0],
+              scale: [1, 1.3, 0.8, 1],
+              rotate: [0, 180, 360]
+            }}
+            transition={{
+              duration: 25 + i * 5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: i * 3
+            }}
+          />
+        ))}
+
+        {/* Floating icons */}
+        {[Sun, Moon, Star, TreePine, Waves, Wind, Mountain, Fish, Leaf, Globe].map((Icon, i) => (
+          <motion.div
+            key={`icon-${i}`}
+            className="absolute text-white/10"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              fontSize: `${2 + Math.random() * 2}rem`
+            }}
+            animate={{
+              y: [0, -50, 0],
+              rotate: [0, 360],
+              scale: [0.5, 1.2, 0.5],
+              opacity: [0.1, 0.3, 0.1]
+            }}
+            transition={{
+              duration: 10 + Math.random() * 10,
+              repeat: Infinity,
+              delay: i * 1.5,
+              ease: "easeInOut"
+            }}
+          >
+            <Icon className="w-full h-full" />
+          </motion.div>
+        ))}
+
+        {/* Particle system */}
+        {[...Array(100)].map((_, i) => (
+          <motion.div
+            key={`particle-${i}`}
+            className="absolute w-1 h-1 bg-white/20 rounded-full"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
             }}
             animate={{
               y: [0, -100, 0],
-              x: [0, Math.sin(i) * 50, 0],
               opacity: [0.2, 0.8, 0.2],
               scale: [0.5, 1.5, 0.5]
             }}
             transition={{
               duration: 8 + Math.random() * 4,
               repeat: Infinity,
-              delay: i * 0.2,
+              delay: i * 0.1,
               ease: "easeInOut"
             }}
           />
         ))}
       </div>
 
-      {/* Enhanced Hero Section */}
-      <section className="py-20 px-4 relative">
+      {/* Hero Section */}
+      <section className="relative min-h-screen flex items-center justify-center px-4">
         <motion.div 
-          className="container mx-auto text-center"
+          className="text-center max-w-6xl mx-auto"
+          style={{ y: textY }}
           variants={containerVariants}
           initial="hidden"
           animate="visible"
         >
-          {/* Floating eco elements */}
+          {/* Floating badges */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            {['🌱', '🌍', '📊', '🎯', '✨', '💡'].map((emoji, i) => (
+            {['🌱', '����', '⚡', '🎯', '🚀', '💡', '🏆', '❤️'].map((emoji, i) => (
               <motion.div
                 key={i}
-                className="absolute text-4xl"
+                className="absolute text-6xl"
                 style={{
-                  left: `${15 + Math.random() * 70}%`,
-                  top: `${15 + Math.random() * 70}%`,
+                  left: `${10 + Math.random() * 80}%`,
+                  top: `${10 + Math.random() * 80}%`,
                 }}
                 animate={{
-                  y: [0, -20, 0],
+                  y: [0, -30, 0],
                   rotate: [0, 360],
-                  scale: [0.8, 1.2, 0.8]
+                  scale: [0.8, 1.3, 0.8]
                 }}
                 transition={{
-                  duration: 6 + i * 2,
+                  duration: 8 + i * 2,
                   repeat: Infinity,
-                  delay: i * 0.5,
+                  delay: i * 0.8,
                   ease: "easeInOut"
                 }}
               >
@@ -105,77 +321,87 @@ export default function LearnMore() {
           </div>
 
           {/* Main title with spectacular animation */}
-          <motion.h1 
-            className="text-6xl md:text-8xl lg:text-9xl font-black mb-8 relative z-10"
-            style={{
-              background: 'linear-gradient(135deg, #059669 0%, #10B981 25%, #06B6D4 50%, #3B82F6 75%, #8B5CF6 100%)',
-              backgroundClip: 'text',
-              WebkitBackgroundClip: 'text',
-              color: 'transparent',
-              backgroundSize: '400% 400%'
-            }}
-            animate={{ 
-              backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
-            }}
-            transition={{ duration: 10, repeat: Infinity }}
+          <motion.div
+            className="relative z-10 mb-8"
             variants={itemVariants}
           >
-            <motion.span
-              animate={{
-                textShadow: [
-                  '0 0 20px rgba(5, 150, 105, 0.5)',
-                  '0 0 40px rgba(16, 185, 129, 0.8)',
-                  '0 0 20px rgba(5, 150, 105, 0.5)'
-                ]
+            <motion.h1 
+              className="text-4xl md:text-5xl lg:text-6xl font-black mb-8 leading-none"
+              style={{
+                background: 'linear-gradient(135deg, #8B5CF6 0%, #3B82F6 25%, #06B6D4 50%, #10B981 75%, #F59E0B 100%)',
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text',
+                color: 'transparent',
+                backgroundSize: '400% 400%'
               }}
-              transition={{ duration: 3, repeat: Infinity }}
+              animate={{ 
+                backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
+              }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
             >
-              About GreenTrack
-            </motion.span>
-          </motion.h1>
+              <motion.span
+                className="block"
+                animate={{
+                  textShadow: [
+                    '0 0 20px rgba(139, 92, 246, 0.5)',
+                    '0 0 40px rgba(59, 130, 246, 0.8)',
+                    '0 0 60px rgba(6, 182, 212, 0.6)',
+                    '0 0 40px rgba(16, 185, 129, 0.8)',
+                    '0 0 20px rgba(139, 92, 246, 0.5)'
+                  ]
+                }}
+                transition={{ duration: 4, repeat: Infinity }}
+              >
+                GreenTrack
+              </motion.span>
+              <motion.span 
+                className="block text-2xl md:text-3xl lg:text-4xl mt-4 bg-gradient-to-r from-white via-gray-200 to-white bg-clip-text text-transparent"
+                animate={{ opacity: [0.8, 1, 0.8] }}
+                transition={{ duration: 3, repeat: Infinity }}
+              >
+                Reimagined
+              </motion.span>
+            </motion.h1>
+          </motion.div>
           
           <motion.p 
-            className="text-2xl md:text-4xl text-gray-700 dark:text-gray-300 mb-12 max-w-6xl mx-auto leading-relaxed font-medium"
+            className="text-lg md:text-xl lg:text-2xl text-gray-300 mb-12 max-w-5xl mx-auto leading-relaxed font-light"
             variants={itemVariants}
           >
-            Empowering 
+            The future of 
             <motion.span 
-              className="font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent"
+              className="font-bold bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent mx-3"
               animate={{ scale: [1, 1.05, 1] }}
               transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
             >
-              individuals
-            </motion.span> to make a 
+              sustainability tracking
+            </motion.span> 
+            is here. Experience carbon footprint monitoring like never before with 
             <motion.span 
-              className="font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent"
+              className="font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mx-3"
               animate={{ scale: [1, 1.05, 1] }}
               transition={{ duration: 2, repeat: Infinity, delay: 1 }}
             >
-              real difference
-            </motion.span> in the fight against 
-            <motion.span 
-              className="font-bold bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent"
-              animate={{ scale: [1, 1.05, 1] }}
-              transition={{ duration: 2, repeat: Infinity, delay: 1.5 }}
-            >
-              climate change
+              AI-powered insights
             </motion.span>
+            and immersive visualizations.
           </motion.p>
 
-          {/* Action buttons */}
+          {/* CTA Buttons */}
           <motion.div 
-            className="flex flex-col sm:flex-row gap-6 justify-center items-center"
+            className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16"
             variants={itemVariants}
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link href="/register">
-                <button className="group relative px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold rounded-2xl text-xl shadow-2xl overflow-hidden">
+                <button className="group relative px-12 py-6 bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-bold rounded-3xl text-2xl shadow-2xl overflow-hidden">
                   <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-green-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                    className="absolute inset-0 bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                   />
                   <span className="relative z-10 flex items-center">
-                    <Play className="h-5 w-5 mr-2" />
+                    <Rocket className="h-8 w-8 mr-3 group-hover:animate-bounce" />
                     Start Your Journey
+                    <Sparkles className="h-6 w-6 ml-3 group-hover:animate-spin" />
                   </span>
                 </button>
               </Link>
@@ -183,193 +409,286 @@ export default function LearnMore() {
             
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link href="/dashboard">
-                <button className="group relative px-8 py-4 bg-white/90 backdrop-blur-sm text-gray-800 font-bold rounded-2xl text-xl shadow-2xl border-2 border-white/50 hover:border-green-400/50 transition-all duration-300">
+                <button className="group relative px-12 py-6 bg-white/10 backdrop-blur-xl text-white font-bold rounded-3xl text-2xl shadow-2xl border-2 border-white/20 hover:border-white/40 transition-all duration-500">
                   <span className="flex items-center">
-                    <BarChart3 className="h-5 w-5 mr-2" />
-                    View Dashboard
-                    <ChevronRight className="h-5 w-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
+                    <Play className="h-8 w-8 mr-3 group-hover:translate-x-1 transition-transform duration-300" />
+                    Explore Demo
+                    <ChevronRight className="h-6 w-6 ml-3 group-hover:translate-x-2 transition-transform duration-300" />
                   </span>
                 </button>
               </Link>
             </motion.div>
           </motion.div>
+
+          {/* Scroll indicator */}
+          <motion.div
+            className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 2, repeat: Infinity }}
+          >
+            <div className="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center">
+              <motion.div
+                className="w-1 h-3 bg-white/60 rounded-full mt-2"
+                animate={{ y: [0, 12, 0] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+            </div>
+          </motion.div>
         </motion.div>
       </section>
 
-      {/* Mission Section */}
-      <section className="py-16 px-4 bg-white dark:bg-gray-800">
-        <div className="container mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="animate-fade-in-left">
-              <h2 className="text-5xl font-bold text-green-700 dark:text-green-400 mb-6">Our Mission</h2>
-              <p className="text-lg text-gray-700 dark:text-gray-300 mb-6 leading-relaxed">
-                GreenTrack was born from the urgent need to democratize environmental awareness. 
-                We believe that every individual has the power to contribute to global sustainability, 
-                but many lack the tools and knowledge to measure their environmental impact.
-              </p>
-              <p className="text-lg text-gray-700 dark:text-gray-300 leading-relaxed">
-                Our platform transforms complex environmental data into actionable insights, 
-                making sustainability accessible, engaging, and rewarding for everyone.
-              </p>
-            </div>
-            <div className="animate-fade-in-right">
-              <div className="bg-gradient-to-br from-green-100 to-blue-100 dark:from-green-900 dark:to-blue-900 p-8 rounded-3xl shadow-2xl">
-                <h3 className="text-3xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Why It Matters</h3>
-                <ul className="space-y-4 text-gray-700 dark:text-gray-300">
-                  <li className="flex items-center">
-                    <span className="text-green-600 mr-3 text-2xl">🌍</span>
-                    <span>Global emissions must be reduced by 45% by 2030</span>
-                  </li>
-                  <li className="flex items-center">
-                    <span className="text-blue-600 mr-3 text-2xl">💡</span>
-                    <span>Individual actions collectively create massive impact</span>
-                  </li>
-                  <li className="flex items-center">
-                    <span className="text-purple-600 mr-3 text-2xl">📊</span>
-                    <span>Data-driven decisions lead to better outcomes</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Features Section */}
+      <section className="py-32 px-4 relative">
+        <div className="container mx-auto max-w-7xl">
+          <motion.div
+            className="text-center mb-20"
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-black text-white mb-8">
+              Revolutionary Features
+            </h2>
+            <p className="text-2xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
+              Discover the cutting-edge technology that makes GreenTrack the most advanced sustainability platform on Earth
+            </p>
+          </motion.div>
 
-      {/* Key Features */}
-      <section className="py-16 px-4 bg-gray-50 dark:bg-gray-900">
-        <div className="container mx-auto">
-          <h2 className="text-5xl font-bold text-center text-green-700 dark:text-green-400 mb-16 animate-zoom-in">
-            Powerful Features
-          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              {
-                icon: "📱",
-                title: "Smart Tracking",
-                description: "Effortlessly log your daily activities with our intuitive interface. Track transportation, energy usage, food consumption, and more."
-              },
-              {
-                icon: "🧮",
-                title: "AI-Powered Calculations",
-                description: "Our advanced algorithms automatically calculate your carbon footprint using the latest environmental data and scientific models."
-              },
-              {
-                icon: "📈",
-                title: "Visual Analytics",
-                description: "Understand your progress with beautiful charts, graphs, and visual representations of your environmental impact over time."
-              },
-              {
-                icon: "🎯",
-                title: "Personal Goals",
-                description: "Set customizable sustainability targets and receive personalized recommendations to achieve your environmental objectives."
-              },
-              {
-                icon: "🏆",
-                title: "Gamification",
-                description: "Earn badges, maintain streaks, and compete with friends to make sustainability fun and engaging."
-              },
-              {
-                icon: "🌱",
-                title: "Community Impact",
-                description: "See how your efforts contribute to broader environmental goals and connect with like-minded eco-warriors."
-              }
-            ].map((feature, index) => (
-              <div
-                key={index}
-                className={`bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-105 animate-card-flip delay-${(index + 1) * 100}`}
-              >
-                <div className="text-6xl mb-4 text-center">{feature.icon}</div>
-                <h3 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-4 text-center">
-                  {feature.title}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400 text-center leading-relaxed">
-                  {feature.description}
-                </p>
-              </div>
-            ))}
+            {features.map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <motion.div
+                  key={feature.title}
+                  className="group relative bg-white/5 backdrop-blur-xl rounded-3xl p-8 border border-white/10 hover:border-white/20 transition-all duration-500 overflow-hidden"
+                  initial={{ opacity: 0, y: 50 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                  viewport={{ once: true }}
+                  whileHover={{ scale: 1.05, y: -10 }}
+                >
+                  {/* Background gradient */}
+                  <div className={`absolute inset-0 bg-gradient-to-br ${feature.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500`} />
+                  
+                  {/* Background icon */}
+                  <div className="absolute top-4 right-4 text-6xl opacity-10 group-hover:opacity-20 transition-opacity duration-500">
+                    {feature.bgIcon}
+                  </div>
+
+                  <div className="relative z-10">
+                    <div className={`inline-block p-4 bg-gradient-to-r ${feature.color} rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300`}>
+                      <Icon className="h-8 w-8 text-white" />
+                    </div>
+                    
+                    <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:bg-clip-text group-hover:from-white group-hover:to-gray-300 transition-all duration-300">
+                      {feature.title}
+                    </h3>
+                    
+                    <p className="text-gray-400 leading-relaxed mb-6 group-hover:text-gray-300 transition-colors duration-300">
+                      {feature.description}
+                    </p>
+                    
+                    <div className={`inline-flex items-center space-x-2 px-4 py-2 bg-gradient-to-r ${feature.color} bg-opacity-20 rounded-full border border-white/20`}>
+                      <Sparkles className="h-4 w-4 text-white" />
+                      <span className="text-white font-medium text-sm">{feature.stats}</span>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* Impact Statistics */}
-      <section className="py-16 px-4 bg-gradient-to-r from-green-600 to-blue-600 text-white">
-        <div className="container mx-auto text-center">
-          <h2 className="text-5xl font-bold mb-16 animate-glow">Global Impact</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            {[
-              { number: "50,000+", label: "Active Users", icon: "👥" },
-              { number: "2.5M kg", label: "CO₂ Saved", icon: "🌱" },
-              { number: "180+", label: "Countries", icon: "🌍" },
-              { number: "95%", label: "User Satisfaction", icon: "⭐" }
-            ].map((stat, index) => (
-              <div
-                key={index}
-                className={`bg-white bg-opacity-10 backdrop-blur-md p-8 rounded-2xl animate-counter delay-${(index + 1) * 200}`}
+      <section className="py-32 px-4 relative">
+        <div className="container mx-auto max-w-7xl">
+          <motion.div
+            className="text-center mb-20"
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-black text-white mb-8">
+              Global Impact
+            </h2>
+            <p className="text-2xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
+              Together, we're creating the largest environmental impact in history
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {impactStats.map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                className="group relative bg-white/5 backdrop-blur-xl rounded-3xl p-8 border border-white/10 hover:border-white/20 transition-all duration-500 text-center overflow-hidden"
+                initial={{ opacity: 0, scale: 0.8 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                viewport={{ once: true }}
+                whileHover={{ scale: 1.05, y: -10 }}
               >
-                <div className="text-6xl mb-4">{stat.icon}</div>
-                <div className="text-4xl font-bold mb-2">{stat.number}</div>
-                <div className="text-xl opacity-90">{stat.label}</div>
-              </div>
+                <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500`} />
+                
+                <div className="relative z-10">
+                  <motion.div 
+                    className="text-8xl mb-6 group-hover:scale-110 transition-transform duration-300"
+                    animate={{ rotate: [0, 5, -5, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, delay: index * 0.5 }}
+                  >
+                    {stat.icon}
+                  </motion.div>
+                  
+                  <motion.div
+                    className={`text-5xl font-black mb-4 bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}
+                    initial={{ scale: 0 }}
+                    whileInView={{ scale: 1 }}
+                    transition={{ duration: 0.8, delay: 0.5 + index * 0.1, type: "spring", bounce: 0.6 }}
+                    viewport={{ once: true }}
+                  >
+                    {stat.value}
+                  </motion.div>
+                  
+                  <h3 className="text-2xl font-bold text-white mb-3">
+                    {stat.label}
+                  </h3>
+                  
+                  <p className="text-gray-400 leading-relaxed">
+                    {stat.description}
+                  </p>
+                </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How We Calculate */}
-      <section className="py-16 px-4 bg-white dark:bg-gray-800">
-        <div className="container mx-auto">
-          <h2 className="text-5xl font-bold text-center text-green-700 dark:text-green-400 mb-16 animate-zoom-in">
-            Scientific Accuracy
-          </h2>
-          <div className="max-w-4xl mx-auto">
-            <p className="text-xl text-gray-700 dark:text-gray-300 mb-8 text-center leading-relaxed">
-              Our carbon footprint calculations are based on internationally recognized methodologies 
-              and constantly updated emission factors from leading environmental organizations.
+      {/* Journey Steps */}
+      <section className="py-32 px-4 relative">
+        <div className="container mx-auto max-w-7xl">
+          <motion.div
+            className="text-center mb-20"
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-black text-white mb-8">
+              Your Journey
+            </h2>
+            <p className="text-2xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
+              Four simple steps to transform your environmental impact
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl animate-slide-in-left">
-                <h3 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Data Sources</h3>
-                <ul className="space-y-2 text-gray-600 dark:text-gray-400">
-                  <li>• IPCC Guidelines for National Greenhouse Gas Inventories</li>
-                  <li>• EPA Emission Factors Hub</li>
-                  <li>• International Energy Agency (IEA) Database</li>
-                  <li>• Carbon Trust Conversion Factors</li>
-                </ul>
-              </div>
-              <div className="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl animate-slide-in-right">
-                <h3 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Calculation Methods</h3>
-                <ul className="space-y-2 text-gray-600 dark:text-gray-400">
-                  <li>• Activity-based emission factors</li>
-                  <li>• Regional electricity grid considerations</li>
-                  <li>• Lifecycle assessments for products</li>
-                  <li>• Regular updates with latest research</li>
-                </ul>
-              </div>
+          </motion.div>
+
+          <div className="relative">
+            {/* Connection line */}
+            <div className="absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-gradient-to-b from-purple-500 via-pink-500 to-orange-500 rounded-full opacity-30 hidden lg:block" />
+            
+            <div className="space-y-20">
+              {journeySteps.map((step, index) => {
+                const Icon = step.icon;
+                const isEven = index % 2 === 0;
+                
+                return (
+                  <motion.div
+                    key={step.step}
+                    className={`flex items-center ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} flex-col lg:gap-16 gap-8`}
+                    initial={{ opacity: 0, x: isEven ? -100 : 100 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.8, delay: index * 0.2 }}
+                    viewport={{ once: true }}
+                  >
+                    <div className={`lg:w-1/2 ${isEven ? 'lg:text-right' : 'lg:text-left'} text-center`}>
+                      <motion.div
+                        className="bg-white/5 backdrop-blur-xl rounded-3xl p-8 border border-white/10 hover:border-white/20 transition-all duration-500 group"
+                        whileHover={{ scale: 1.02, y: -5 }}
+                      >
+                        <div className={`text-8xl font-black mb-6 bg-gradient-to-r ${step.color} bg-clip-text text-transparent`}>
+                          {step.step}
+                        </div>
+                        <h3 className="text-3xl font-bold text-white mb-4 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:bg-clip-text group-hover:from-white group-hover:to-gray-300 transition-all duration-300">
+                          {step.title}
+                        </h3>
+                        <p className="text-xl text-gray-400 leading-relaxed group-hover:text-gray-300 transition-colors duration-300">
+                          {step.description}
+                        </p>
+                      </motion.div>
+                    </div>
+                    
+                    {/* Center icon */}
+                    <motion.div
+                      className="relative z-10 flex-shrink-0"
+                      whileHover={{ scale: 1.1, rotate: 5 }}
+                    >
+                      <div className={`p-6 bg-gradient-to-r ${step.color} rounded-full shadow-2xl`}>
+                        <Icon className="h-12 w-12 text-white" />
+                      </div>
+                    </motion.div>
+                    
+                    <div className="lg:w-1/2" />
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
       {/* Call to Action */}
-      <section className="py-20 px-4 bg-gradient-to-br from-green-600 to-blue-600 text-white">
-        <div className="container mx-auto text-center">
-          <h2 className="text-5xl font-bold mb-6 animate-pulse-glow">Ready to Make a Difference?</h2>
-          <p className="text-2xl mb-12 max-w-3xl mx-auto opacity-90">
-            Join thousands of eco-conscious individuals who are already tracking their impact and creating positive change.
-          </p>
-          <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-6 justify-center">
-            <Link href="/register">
-              <button className="bg-white text-green-600 hover:bg-gray-100 font-bold py-4 px-8 rounded-full text-xl shadow-lg transform transition duration-300 hover:scale-110 animate-button-bounce">
-                Start Your Journey
-              </button>
-            </Link>
-            <Link href="/dashboard">
-              <button className="bg-transparent border-2 border-white hover:bg-white hover:text-green-600 text-white font-bold py-4 px-8 rounded-full text-xl shadow-lg transform transition duration-300 hover:scale-110 animate-button-bounce delay-200">
-                View Dashboard
-              </button>
-            </Link>
+      <section className="py-32 px-4 relative">
+        <motion.div
+          className="container mx-auto max-w-6xl text-center"
+          initial={{ opacity: 0, scale: 0.9 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8 }}
+          viewport={{ once: true }}
+        >
+          <div className="bg-gradient-to-r from-purple-600/20 via-pink-600/20 to-red-600/20 backdrop-blur-xl rounded-3xl p-16 border border-white/20 shadow-2xl">
+            <motion.div
+              className="text-8xl mb-8"
+              animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.1, 1] }}
+              transition={{ duration: 3, repeat: Infinity }}
+            >
+              🚀
+            </motion.div>
+            
+            <h2 className="text-4xl lg:text-5xl font-black text-white mb-8">
+              Ready to Change the World?
+            </h2>
+            
+            <p className="text-2xl text-gray-300 mb-12 max-w-4xl mx-auto leading-relaxed">
+              Join millions of people who are already making a difference. Your sustainability journey starts with a single click.
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-6 justify-center">
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Link href="/register">
+                  <button className="group px-12 py-6 bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-bold rounded-3xl text-2xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-500">
+                    <span className="flex items-center">
+                      <Heart className="h-8 w-8 mr-3 group-hover:animate-pulse" />
+                      Start Your Impact
+                      <ArrowRight className="h-6 w-6 ml-3 group-hover:translate-x-2 transition-transform duration-300" />
+                    </span>
+                  </button>
+                </Link>
+              </motion.div>
+              
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Link href="/dashboard">
+                  <button className="group px-12 py-6 bg-white/10 backdrop-blur-xl text-white font-bold rounded-3xl text-2xl shadow-2xl border-2 border-white/20 hover:border-white/40 transition-all duration-500">
+                    <span className="flex items-center">
+                      <BarChart3 className="h-8 w-8 mr-3 group-hover:animate-bounce" />
+                      Explore Platform
+                    </span>
+                  </button>
+                </Link>
+              </motion.div>
+            </div>
           </div>
-        </div>
+        </motion.div>
       </section>
     </main>
   );

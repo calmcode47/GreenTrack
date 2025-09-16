@@ -145,8 +145,6 @@ export default function RegisterPage() {
           >
             <motion.div
               className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 shadow-lg mb-6"
-              whileHover={{ rotate: 360, scale: 1.1 }}
-              transition={{ duration: 0.6 }}
             >
               <UserPlus className="h-10 w-10 text-white" />
             </motion.div>
@@ -256,8 +254,6 @@ export default function RegisterPage() {
                         className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white/50 backdrop-blur-sm"
                         placeholder="Enter your full name"
                         disabled={isLoading}
-                        whileFocus={{ scale: 1.02 }}
-                        transition={{ duration: 0.2 }}
                       />
                     </div>
                   </motion.div>
@@ -289,8 +285,6 @@ export default function RegisterPage() {
                         className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white/50 backdrop-blur-sm"
                         placeholder="Enter your email"
                         disabled={isLoading}
-                        whileFocus={{ scale: 1.02 }}
-                        transition={{ duration: 0.2 }}
                       />
                     </div>
                   </motion.div>
@@ -322,20 +316,16 @@ export default function RegisterPage() {
                         className="w-full pl-12 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white/50 backdrop-blur-sm"
                         placeholder="Create a strong password"
                         disabled={isLoading}
-                        whileFocus={{ scale: 1.02 }}
-                        transition={{ duration: 0.2 }}
                       />
                       <motion.button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute inset-y-0 right-0 pr-4 flex items-center"
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
                       >
                         {showPassword ? (
-                          <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                          <EyeOff className="h-5 w-5 text-gray-400" />
                         ) : (
-                          <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                          <Eye className="h-5 w-5 text-gray-400" />
                         )}
                       </motion.button>
                     </div>
@@ -395,20 +385,16 @@ export default function RegisterPage() {
                         className="w-full pl-12 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white/50 backdrop-blur-sm"
                         placeholder="Confirm your password"
                         disabled={isLoading}
-                        whileFocus={{ scale: 1.02 }}
-                        transition={{ duration: 0.2 }}
                       />
                       <motion.button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         className="absolute inset-y-0 right-0 pr-4 flex items-center"
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
                       >
                         {showConfirmPassword ? (
-                          <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                          <EyeOff className="h-5 w-5 text-gray-400" />
                         ) : (
-                          <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                          <Eye className="h-5 w-5 text-gray-400" />
                         )}
                       </motion.button>
                     </div>
@@ -450,11 +436,11 @@ export default function RegisterPage() {
                     />
                     <label htmlFor="terms" className="text-sm text-gray-700">
                       I agree to the{' '}
-                      <Link href="#" className="text-emerald-600 hover:text-emerald-500 font-medium">
+                      <Link href="#" className="text-emerald-600 font-medium">
                         Terms of Service
                       </Link>{' '}
                       and{' '}
-                      <Link href="#" className="text-emerald-600 hover:text-emerald-500 font-medium">
+                      <Link href="#" className="text-emerald-600 font-medium">
                         Privacy Policy
                       </Link>
                     </label>
@@ -466,13 +452,10 @@ export default function RegisterPage() {
                       type="submit"
                       disabled={isLoading}
                       className="w-full relative bg-gradient-to-r from-emerald-500 to-teal-600 text-white py-3 px-6 rounded-xl font-semibold shadow-lg disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden"
-                      whileHover={!isLoading ? { scale: 1.02 } : {}}
-                      whileTap={!isLoading ? { scale: 0.98 } : {}}
                     >
                       <motion.div
                         className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-teal-700"
                         initial={{ x: '-100%' }}
-                        whileHover={{ x: '0%' }}
                         transition={{ duration: 0.3 }}
                       />
                       
@@ -506,9 +489,7 @@ export default function RegisterPage() {
                   <motion.div className="mt-4">
                     <Link href="/login">
                       <motion.span
-                        className="inline-flex items-center space-x-2 text-emerald-600 hover:text-emerald-500 font-semibold cursor-pointer"
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                        className="inline-flex items-center space-x-2 text-emerald-600 font-semibold cursor-pointer"
                       >
                         <span>Sign in instead</span>
                         <motion.div
@@ -574,21 +555,18 @@ export default function RegisterPage() {
             <div className="flex items-center justify-center space-x-6 text-sm text-gray-500">
               <motion.div 
                 className="flex items-center space-x-1"
-                whileHover={{ scale: 1.05 }}
               >
                 <span>🔒</span>
                 <span>256-bit SSL</span>
               </motion.div>
               <motion.div 
                 className="flex items-center space-x-1"
-                whileHover={{ scale: 1.05 }}
               >
                 <span>🛡️</span>
                 <span>GDPR Compliant</span>
               </motion.div>
               <motion.div 
                 className="flex items-center space-x-1"
-                whileHover={{ scale: 1.05 }}
               >
                 <span>🌱</span>
                 <span>Carbon Neutral</span>

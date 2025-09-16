@@ -298,10 +298,69 @@ const AchievementsPage = () => {
   };
 
   return (
-    <div className="min-h-screen">
-      <PageBackground variant="achievements" />
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-100 dark:from-gray-900 dark:via-amber-900/20 dark:to-gray-800">
+      {/* Enhanced Floating Background Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {/* Trophy particles */}
+        {[...Array(15)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute text-4xl opacity-20"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              y: [0, -30, 0],
+              rotate: [0, 360],
+              scale: [0.5, 1, 0.5],
+              opacity: [0.1, 0.3, 0.1]
+            }}
+            transition={{
+              duration: 8 + Math.random() * 4,
+              repeat: Infinity,
+              delay: i * 0.5,
+              ease: "easeInOut"
+            }}
+          >
+            {['🏆', '🥇', '⭐', '🎖️', '👑'][Math.floor(Math.random() * 5)]}
+          </motion.div>
+        ))}
+        
+        {/* Glowing orbs */}
+        {[...Array(8)].map((_, i) => (
+          <motion.div
+            key={`orb-${i}`}
+            className="absolute rounded-full blur-2xl"
+            style={{
+              width: `${60 + Math.random() * 40}px`,
+              height: `${60 + Math.random() * 40}px`,
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              background: [
+                'radial-gradient(circle, rgba(245, 158, 11, 0.15), transparent)',
+                'radial-gradient(circle, rgba(249, 115, 22, 0.15), transparent)',
+                'radial-gradient(circle, rgba(234, 179, 8, 0.15), transparent)',
+                'radial-gradient(circle, rgba(251, 191, 36, 0.15), transparent)',
+              ][i % 4]
+            }}
+            animate={{
+              x: [0, 100, -50, 0],
+              y: [0, -80, 60, 0],
+              scale: [1, 1.2, 0.8, 1],
+              opacity: [0.3, 0.6, 0.2, 0.3]
+            }}
+            transition={{
+              duration: 15 + i * 2,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: i * 1.5
+            }}
+          />
+        ))}
+      </div>
       
-      <div className="container mx-auto px-4 py-8 relative z-10">
+      <div className="container mx-auto px-4 py-12 relative z-10">
         {/* Header */}
         <motion.div
           className="text-center mb-8"

@@ -41,7 +41,7 @@ const AnimatedFooter = () => {
     { name: 'How It Works', href: '/learn-more#how-it-works' },
     { name: 'Carbon Calculator', href: '/data-input' },
     { name: 'Community', href: '/community-impact' },
-    { name: 'Achievements', href: '/gamification' },
+    { name: 'Achievements', href: '/achievements' },
     { name: 'API Documentation', href: '/api-docs' },
   ];
 
