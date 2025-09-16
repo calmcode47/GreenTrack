@@ -1,4 +1,9 @@
 import type { NextConfig } from "next";
+import { join } from "path";
+
+// Detect platform for Windows-specific configuration
+const isWindows = process.platform === 'win32';
+const isDev = process.env.NODE_ENV === 'development';
 
 const nextConfig: NextConfig = {
   typescript: {
@@ -7,6 +12,40 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  
+  // Windows-specific optimizations
+  ...(isWindows && {
+    images: {
+      unoptimized: true, // Better performance on Windows
+    },
+    swcMinify: true, // Use SWC minifier for better Windows performance
+    experimental: {
+      forceSwcTransforms: true,
+      esmExternals: false, // Better Windows compatibility
+      serverComponentsExternalPackages: [],
+      // Windows-specific optimizations
+      windowsFileHandling: true,
+    },
+    webpack: (config: any, { dev, isServer }: any) => {
+      // Windows-specific webpack optimizations
+      if (isWindows) {
+        config.cache = false; // Disable webpack cache on Windows for stability
+        config.watchOptions = {
+          ignored: /node_modules/,
+          aggregateTimeout: 300,
+          poll: 1000, // Use polling for Windows file watching
+        };
+        
+        // Fix Windows path issues
+        config.resolve.symlinks = false;
+        config.resolve.alias = {
+          ...config.resolve.alias,
+          '@': join(process.cwd(), '.'),
+        };
+      }
+      return config;
+    },
+  }),
   // Disable all caching during development
   onDemandEntries: {
     maxInactiveAge: 0,

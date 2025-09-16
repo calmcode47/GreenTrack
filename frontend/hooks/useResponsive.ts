@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import * as React from 'react';
 
 interface BreakpointValues {
   mobile: boolean;
@@ -162,11 +163,11 @@ export const ResponsiveComponent = ({
 }) => {
   const { isMobile, isTablet, isDesktop } = useResponsive();
 
-  if (mobile && isMobile) return <>{mobile}</>;
-  if (tablet && isTablet) return <>{tablet}</>;
-  if (desktop && isDesktop) return <>{desktop}</>;
-  if (children) return <>{children}</>;
-  return <>{fallback}</>;
+  if (mobile && isMobile) return React.createElement(React.Fragment, null, mobile);
+  if (tablet && isTablet) return React.createElement(React.Fragment, null, tablet);
+  if (desktop && isDesktop) return React.createElement(React.Fragment, null, desktop);
+  if (children) return React.createElement(React.Fragment, null, children);
+  return React.createElement(React.Fragment, null, fallback);
 };
 
 export default useResponsive;

@@ -18,7 +18,25 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Windows-specific font smoothing */
+@supports (-ms-ime-align: auto) {
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    text-rendering: auto;
+  }
+}
+
+/* Windows 10/11 specific adjustments */
+@media (-ms-high-contrast: none), (-ms-high-contrast: active) {
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
 }
 
 @keyframes fade-in-down {
@@ -605,4 +623,212 @@ body {
 }
 .delay-3000 {
   animation-delay: 3s;
+}
+
+/* Windows-specific UI enhancements */
+/* Windows scrollbar styling for better compatibility */
+@media screen and (-ms-high-contrast: active), (-ms-high-contrast: none) {
+  ::-webkit-scrollbar {
+    width: 16px; /* Windows standard scrollbar width */
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 0;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 0;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+  }
+}
+
+/* Windows Edge/Chrome scrollbar compatibility */
+* {
+  scrollbar-width: auto;
+  scrollbar-color: #c1c1c1 #f1f1f1;
+}
+
+/* Windows button styling */
+.windows-button {
+  background: #0078d4;
+  border: 1px solid #005a9e;
+  color: white;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.windows-button:hover {
+  background: #106ebe;
+  border-color: #004578;
+}
+
+.windows-button:active {
+  background: #005a9e;
+  border-color: #004578;
+}
+
+/* Windows input field styling */
+.windows-input {
+  background: white;
+  border: 2px solid #8a8886;
+  color: #323130;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 14px;
+  padding: 8px 12px;
+  border-radius: 2px;
+  transition: border-color 0.15s ease;
+}
+
+.windows-input:hover {
+  border-color: #323130;
+}
+
+.windows-input:focus {
+  border-color: #0078d4;
+  outline: none;
+  box-shadow: inset 0 0 0 1px #0078d4;
+}
+
+/* Windows card styling */
+.windows-card {
+  background: white;
+  border: 1px solid #edebe9;
+  border-radius: 2px;
+  box-shadow: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.132), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.108);
+  padding: 16px;
+  transition: box-shadow 0.15s ease;
+}
+
+.windows-card:hover {
+  box-shadow: 0 3.2px 7.2px 0 rgba(0, 0, 0, 0.132), 0 0.6px 1.8px 0 rgba(0, 0, 0, 0.108);
+}
+
+/* Windows notification/toast styling */
+.windows-toast {
+  background: white;
+  border: 1px solid #d2d0ce;
+  border-left: 4px solid #0078d4;
+  border-radius: 2px;
+  box-shadow: 0 3.2px 7.2px 0 rgba(0, 0, 0, 0.132);
+  color: #323130;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 14px;
+  padding: 16px;
+}
+
+/* Windows dark theme support */
+@media (prefers-color-scheme: dark) {
+  .windows-button {
+    background: #0078d4;
+    border-color: #106ebe;
+  }
+  
+  .windows-input {
+    background: #2d2d30;
+    border-color: #3e3e42;
+    color: #cccccc;
+  }
+  
+  .windows-input:hover {
+    border-color: #5a5a5c;
+  }
+  
+  .windows-input:focus {
+    border-color: #0078d4;
+    box-shadow: inset 0 0 0 1px #0078d4;
+  }
+  
+  .windows-card {
+    background: #2d2d30;
+    border-color: #3e3e42;
+    color: #cccccc;
+  }
+  
+  .windows-toast {
+    background: #2d2d30;
+    border-color: #3e3e42;
+    color: #cccccc;
+  }
+}
+
+/* Windows high contrast mode support */
+@media (prefers-contrast: high) {
+  .windows-button {
+    border: 2px solid;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  
+  .windows-input {
+    border: 2px solid;
+    background: Field;
+    color: FieldText;
+  }
+  
+  .windows-card {
+    border: 1px solid;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+/* Windows reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .animate-fade-in-down,
+  .animate-fade-in-up,
+  .animate-fade-in-scale,
+  .animate-bounce-in,
+  .animate-slide-in-up,
+  .animate-slide-in-left,
+  .animate-slide-in-right,
+  .animate-fade-in-left,
+  .animate-fade-in-right,
+  .animate-zoom-in,
+  .animate-card-flip {
+    animation: none;
+  }
+}
+
+/* Windows touch device optimizations */
+@media (pointer: coarse) {
+  /* Larger touch targets for Windows tablets/touch devices */
+  button, 
+  input[type="button"], 
+  input[type="submit"], 
+  input[type="reset"],
+  a[role="button"],
+  .clickable {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 12px 20px;
+  }
+  
+  /* Better spacing for touch interaction */
+  .touch-spacing {
+    margin: 8px;
+    padding: 12px;
+  }
+  
+  /* Hover effects disabled on touch devices */
+  .hover-lift:hover,
+  .hover-glow:hover,
+  .hover-scale:hover {
+    transform: none;
+    box-shadow: none;
+  }
 }

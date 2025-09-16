@@ -152,9 +152,9 @@ function checkSessionStorageSupport(): boolean {
 export const platformConfig = {
   windows: {
     scrollbarWidth: 17,
-    fontStack: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+    fontStack: ['Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Roboto', 'sans-serif'],
     animations: {
-      duration: 300,
+      duration: 150, // Shorter duration for Windows feel
       easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
     },
     shortcuts: {
@@ -163,6 +163,19 @@ export const platformConfig = {
       undo: 'Ctrl+Z',
       redo: 'Ctrl+Y',
       selectAll: 'Ctrl+A',
+    },
+    ui: {
+      borderRadius: '2px', // Windows-style sharp corners
+      buttonHeight: '32px',
+      inputHeight: '32px',
+      shadowStyle: '0 1.6px 3.6px 0 rgba(0, 0, 0, 0.132), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.108)',
+      focusRingColor: '#0078d4',
+      accentColor: '#0078d4',
+    },
+    accessibility: {
+      highContrastSupport: true,
+      reducedMotionSupport: true,
+      screenReaderOptimized: true,
     },
   },
   macos: {

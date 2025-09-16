@@ -192,6 +192,52 @@ pip install -r requirements.txt
 - **Easy Process Management**: Each server runs in its own window, easy to close individually
 - **Path Compatibility**: All paths use Windows-compatible formats
 - **Virtual Environment**: Properly configured for Windows Python installations
+- **Windows Fluent Design UI**: Native Windows 10/11 styling with proper Segoe UI fonts
+- **High Contrast Support**: Automatic detection and support for Windows high contrast mode
+- **Touch Device Optimization**: Enhanced touch targets for Windows tablets and Surface devices
+- **Windows Scrollbar Styling**: Native Windows scrollbar appearance and behavior
+- **Dark Mode Integration**: Seamless Windows dark theme detection and switching
+- **Reduced Motion Support**: Respects Windows accessibility preferences for motion
+- **Windows Shortcut Keys**: Standard Windows keyboard shortcuts (Ctrl+C, Ctrl+V, etc.)
+- **Edge Browser Optimization**: Enhanced compatibility with Microsoft Edge browser
+- **Windows File Path Handling**: Proper backslash path separator support
+- **Windows Registry Integration**: Optional integration with Windows system preferences
+
+## 🎨 Windows UI Compatibility
+
+The GreenTrack application includes enhanced Windows compatibility features:
+
+### Automatic Platform Detection
+- The app automatically detects Windows OS and applies appropriate styling
+- Uses Windows Fluent Design System colors and typography
+- Respects Windows system preferences (dark mode, high contrast, reduced motion)
+
+### Windows-Specific UI Elements
+- **Buttons**: Native Windows button styling with proper focus states
+- **Input Fields**: Windows-style input fields with appropriate borders and focus rings
+- **Cards**: Windows shadow system and border styling
+- **Scrollbars**: Native Windows scrollbar appearance
+- **Fonts**: Prioritizes Segoe UI font family for authentic Windows look
+- **Animations**: Shorter, Windows-appropriate animation durations
+
+### Accessibility Features
+- **High Contrast Mode**: Automatically detected and supported
+- **Reduced Motion**: Respects Windows accessibility settings
+- **Screen Reader**: Optimized for Windows screen readers
+- **Touch Devices**: Enhanced for Windows tablets and Surface devices
+- **Keyboard Navigation**: Standard Windows keyboard shortcuts and tab order
+
+### Browser Compatibility
+- **Microsoft Edge**: Fully optimized for Edge browser
+- **Chrome on Windows**: Enhanced compatibility with Windows Chrome
+- **Firefox on Windows**: Proper styling and functionality
+- **Internet Explorer**: Basic functionality support (limited)
+
+### Theme Integration
+- **Light Mode**: Clean Windows 10/11 light theme
+- **Dark Mode**: Automatic Windows dark theme detection
+- **High Contrast**: Full support for Windows high contrast themes
+- **Custom Themes**: Windows accent color integration
 
 ## ✅ Success Indicators
 
@@ -201,6 +247,9 @@ When everything is working correctly:
 3. Frontend window shows: `ready - started server on 0.0.0.0:3000`
 4. Browser shows the GreenTrack application at http://localhost:3000
 5. Toast notifications work for login/registration actions
+6. **Windows UI Elements**: Interface uses native Windows styling with Segoe UI fonts
+7. **Theme Detection**: App respects your Windows dark/light theme preference
+8. **Accessibility**: High contrast and reduced motion settings are honored
 
 ## 📞 Support
 
