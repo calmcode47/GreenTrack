@@ -24,6 +24,197 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Enhanced Cross-platform compatibility */
+/* Windows-specific optimizations */
+@media screen and (-ms-high-contrast: none), (-ms-high-contrast: active) {
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    text-rendering: auto;
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
+  }
+  
+  /* Windows-specific button styling */
+  button, input[type="button"], input[type="submit"] {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    border-radius: 2px;
+    transition: all 0.15s ease;
+  }
+  
+  /* Windows focus styles */
+  button:focus, input:focus, select:focus, textarea:focus {
+    outline: 2px solid #0078d4;
+    outline-offset: 2px;
+  }
+}
+
+/* Windows 10/11 detection and optimization */
+@supports (-ms-ime-align: auto) {
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    text-rendering: auto;
+  }
+  
+  /* Windows Fluent Design shadows */
+  .shadow-lg {
+    box-shadow: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.132), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.108);
+  }
+  
+  .shadow-xl {
+    box-shadow: 0 3.2px 7.2px 0 rgba(0, 0, 0, 0.132), 0 0.6px 1.8px 0 rgba(0, 0, 0, 0.108);
+  }
+  
+  .shadow-2xl {
+    box-shadow: 0 6.4px 14.4px 0 rgba(0, 0, 0, 0.132), 0 1.2px 3.6px 0 rgba(0, 0, 0, 0.108);
+  }
+}
+
+/* macOS-specific optimizations */
+@supports (-webkit-backdrop-filter: blur(10px)) {
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  /* macOS-style buttons */
+  button, input[type="button"], input[type="submit"] {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    border-radius: 8px;
+    transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  
+  /* macOS focus styles */
+  button:focus, input:focus, select:focus, textarea:focus {
+    outline: 2px solid #007AFF;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.3);
+  }
+  
+  /* macOS backdrop blur effects */
+  .backdrop-blur-sm {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  
+  .backdrop-blur {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  
+  .backdrop-blur-lg {
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  
+  .backdrop-blur-xl {
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+}
+
+/* Enhanced Safari-specific optimizations */
+@supports (-webkit-appearance: none) and (not (-ms-ime-align: auto)) {
+  /* Safari on macOS */
+  .glass {
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    background: rgba(255, 255, 255, 0.8);
+  }
+  
+  .glass-dark {
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    background: rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* Cross-platform scrollbar styling */
+/* Webkit browsers (Chrome, Safari, Edge) */
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(45deg, #22c55e, #3b82f6);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(45deg, #16a34a, #2563eb);
+}
+
+/* Windows-specific scrollbar */
+@media screen and (-ms-high-contrast: none), (-ms-high-contrast: active) {
+  ::-webkit-scrollbar {
+    width: 17px; /* Windows standard */
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 0;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 0;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+  }
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #22c55e #f1f1f1;
+}
+
+/* Platform-specific button enhancements */
+button, input[type="button"], input[type="submit"] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  border: none;
+  outline: none;
+}
+
+/* Windows button focus styles */
+@media screen and (-ms-high-contrast: none), (-ms-high-contrast: active) {
+  button:focus, input[type="button"]:focus, input[type="submit"]:focus {
+    outline: 2px solid #0078d4;
+    outline-offset: 2px;
+  }
+}
+
+/* Touch device optimizations */
+@media (pointer: coarse) {
+  button, a, input, select, textarea {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* High DPI display optimizations */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  /* Sharper borders and shadows */
+  * {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+}
+
 /* Windows-specific font smoothing */
 @supports (-ms-ime-align: auto) {
   body {
@@ -1317,4 +1508,76 @@ body {
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
+}
+
+/* Performance-based optimizations */
+.performance-low {
+  /* Disable expensive animations on low-performance devices */
+}
+
+.performance-low .animate-blob,
+.performance-low .animate-matrix-rain,
+.performance-low .animate-morphing,
+.performance-low .animate-sparkle,
+.performance-low .animate-wave,
+.performance-low .animate-magnetic {
+  animation: none !important;
+}
+
+.performance-low .backdrop-blur-xl {
+  backdrop-filter: blur(4px) !important;
+}
+
+.performance-low .backdrop-blur-lg {
+  backdrop-filter: blur(2px) !important;
+}
+
+.performance-low .bg-gradient-to-r,
+.performance-low .bg-gradient-to-br,
+.performance-low .bg-gradient-to-bl {
+  background: #22c55e !important;
+}
+
+.performance-low .shadow-2xl,
+.performance-low .shadow-xl {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Data saver optimizations */
+.save-data .animate-blob,
+.save-data .animate-matrix-rain,
+.save-data .animate-sparkle,
+.save-data .animate-wave,
+.save-data .animate-morphing,
+.save-data .animate-magnetic,
+.save-data .animate-float,
+.save-data .animate-wiggle {
+  animation: none !important;
+}
+
+.save-data .backdrop-blur,
+.save-data .backdrop-blur-sm,
+.save-data .backdrop-blur-lg,
+.save-data .backdrop-blur-xl {
+  backdrop-filter: none !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+}
+
+.save-data .bg-gradient-to-r,
+.save-data .bg-gradient-to-br,
+.save-data .bg-gradient-to-bl {
+  background: #22c55e !important;
+}
+
+/* Reduce animations based on performance */
+.reduce-animations * {
+  animation-duration: 0.1s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.1s !important;
+}
+
+.reduce-animations .animate-pulse,
+.reduce-animations .animate-bounce,
+.reduce-animations .animate-spin {
+  animation: none !important;
 }

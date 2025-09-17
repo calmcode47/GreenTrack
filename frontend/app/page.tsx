@@ -4,10 +4,11 @@ import { motion } from "framer-motion";
 import { AnimatedBackground, FloatingShapes, GradientWave } from "../components/AnimatedBackground";
 import { FeatureCard, StatCard, TestimonialCard, InfoCard } from "../components/AnimatedCard";
 import AnimatedFooter from "../components/Footer";
+import { CrossPlatformWrapper } from "../components/CrossPlatformWrapper";
 
 export default function Home() {
   return (
-    <div className="relative overflow-hidden min-h-screen bg-gradient-to-br from-slate-50 via-green-50 to-blue-50 dark:from-gray-900 dark:via-green-900/10 dark:to-blue-900/10">
+    <CrossPlatformWrapper className="relative overflow-hidden min-h-screen bg-gradient-to-br from-slate-50 via-green-50 to-blue-50 dark:from-gray-900 dark:via-green-900/10 dark:to-blue-900/10">
       {/* Animated Background Elements */}
       <AnimatedBackground />
       <FloatingShapes />
@@ -475,6 +476,6 @@ export default function Home() {
 
       {/* Animated Footer */}
       <AnimatedFooter />
-    </div>
+    </CrossPlatformWrapper>
   );
 }
