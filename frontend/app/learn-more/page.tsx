@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import { 
   Leaf, 
   Globe, 
@@ -34,7 +34,8 @@ import {
   Mountain,
   Fish
 } from 'lucide-react';
-import { useRef } from 'react';
+import React from 'react';
+const { useRef } = React;
 
 export default function LearnMore() {
   const containerRef = useRef(null);
@@ -71,7 +72,7 @@ export default function LearnMore() {
       icon: Brain,
       title: "AI-Powered Insights",
       description: "Advanced machine learning algorithms analyze your data to provide personalized recommendations and predict future trends.",
-      color: "from-purple-500 to-indigo-600",
+      color: "from-orange-500 to-pink-600",
       bgIcon: "🧠",
       stats: "99.7% Accuracy"
     },
@@ -79,7 +80,7 @@ export default function LearnMore() {
       icon: Rocket,
       title: "Real-Time Tracking",
       description: "Monitor your carbon footprint in real-time with instant updates and live calculations as you input your daily activities.",
-      color: "from-blue-500 to-cyan-600",
+      color: "from-pink-500 to-purple-600",
       bgIcon: "🚀",
       stats: "Live Updates"
     },
@@ -87,7 +88,7 @@ export default function LearnMore() {
       icon: Globe,
       title: "Global Community",
       description: "Connect with millions of eco-conscious individuals worldwide, share achievements, and participate in global challenges.",
-      color: "from-green-500 to-emerald-600",
+      color: "from-purple-500 to-orange-600",
       bgIcon: "🌍",
       stats: "2M+ Users"
     },
@@ -95,7 +96,7 @@ export default function LearnMore() {
       icon: Target,
       title: "Smart Goal Setting",
       description: "Set personalized sustainability goals with AI assistance and track your progress with detailed analytics and milestones.",
-      color: "from-orange-500 to-red-600",
+      color: "from-yellow-500 to-orange-600",
       bgIcon: "🎯",
       stats: "Goal Tracking"
     },
@@ -103,7 +104,7 @@ export default function LearnMore() {
       icon: Award,
       title: "Gamified Experience",
       description: "Earn badges, maintain streaks, and compete in challenges that make sustainability fun and engaging for everyone.",
-      color: "from-pink-500 to-purple-600",
+      color: "from-pink-500 to-red-600",
       bgIcon: "🏆",
       stats: "50+ Badges"
     },
@@ -111,54 +112,54 @@ export default function LearnMore() {
       icon: BarChart3,
       title: "Advanced Analytics",
       description: "Comprehensive dashboards with beautiful visualizations, trend analysis, and detailed breakdowns of your environmental impact.",
-      color: "from-teal-500 to-green-600",
+      color: "from-orange-500 to-yellow-600",
       bgIcon: "📊",
       stats: "Deep Insights"
     }
   ];
 
   const impactStats = [
-    { 
-      icon: "🌱", 
-      value: "2.5M kg", 
-      label: "CO₂ Reduced", 
+    {
+      icon: "🌱",
+      value: "2.5M kg",
+      label: "CO₂ Reduced",
       description: "Total carbon emissions prevented by our community",
-      color: "from-green-400 to-emerald-500"
+      color: "from-orange-400 to-pink-500"
     },
-    { 
-      icon: "👥", 
-      value: "500K+", 
-      label: "Active Users", 
+    {
+      icon: "👥",
+      value: "500K+",
+      label: "Active Users",
       description: "People actively tracking their carbon footprint",
-      color: "from-blue-400 to-cyan-500"
+      color: "from-pink-400 to-purple-500"
     },
-    { 
-      icon: "🌍", 
-      value: "195", 
-      label: "Countries", 
+    {
+      icon: "🌍",
+      value: "195",
+      label: "Countries",
       description: "Global reach across all continents",
-      color: "from-purple-400 to-pink-500"
+      color: "from-purple-400 to-orange-500"
     },
-    { 
-      icon: "🏆", 
-      value: "1M+", 
-      label: "Achievements", 
+    {
+      icon: "🏆",
+      value: "1M+",
+      label: "Achievements",
       description: "Sustainability milestones unlocked",
       color: "from-yellow-400 to-orange-500"
     },
-    { 
-      icon: "🔬", 
-      value: "99.7%", 
-      label: "Accuracy", 
+    {
+      icon: "🔬",
+      value: "99.7%",
+      label: "Accuracy",
       description: "Scientific precision in calculations",
-      color: "from-indigo-400 to-purple-500"
+      color: "from-pink-400 to-red-500"
     },
-    { 
-      icon: "⚡", 
-      value: "24/7", 
-      label: "Real-Time", 
+    {
+      icon: "⚡",
+      value: "24/7",
+      label: "Real-Time",
       description: "Continuous monitoring and updates",
-      color: "from-red-400 to-pink-500"
+      color: "from-orange-400 to-yellow-500"
     }
   ];
 
@@ -168,120 +169,163 @@ export default function LearnMore() {
       title: "Discover Your Impact",
       description: "Start by calculating your current carbon footprint using our comprehensive assessment tool.",
       icon: Eye,
-      color: "from-blue-500 to-cyan-500"
+      color: "from-orange-500 to-pink-500"
     },
     {
-      step: "02", 
+      step: "02",
       title: "Set Smart Goals",
       description: "Define personalized sustainability targets with AI-powered recommendations tailored to your lifestyle.",
       icon: Target,
-      color: "from-purple-500 to-pink-500"
+      color: "from-pink-500 to-purple-500"
     },
     {
       step: "03",
       title: "Take Action",
       description: "Implement suggested changes and track your progress with real-time feedback and guidance.",
       icon: Rocket,
-      color: "from-green-500 to-emerald-500"
+      color: "from-purple-500 to-orange-500"
     },
     {
       step: "04",
       title: "Join the Community",
       description: "Connect with like-minded individuals, share achievements, and participate in global challenges.",
       icon: Users,
-      color: "from-orange-500 to-red-500"
+      color: "from-orange-500 to-yellow-500"
     }
   ];
 
+  // Update animation transitions with lower frameRate
+  const smoothTransition = {
+    duration: 10,
+    repeat: Infinity,
+    ease: "linear",
+    frameRate: 30  // Set frame rate to 30 FPS
+  };
+
   return (
-    <main ref={containerRef} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
-      {/* Dynamic Animated Background */}
+    <main ref={containerRef} className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
+      {/* Enhanced Dynamic Background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        {/* Large floating orbs */}
-        {[...Array(8)].map((_, i) => (
+        {/* Animated gradient background */}
+        <motion.div
+          className="absolute inset-0"
+          animate={{
+            background: [
+              'radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.1) 0%, transparent 50%)',
+              'radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 50%)',
+              'radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 50%)',
+              'radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.1) 0%, transparent 50%)',
+            ]
+          }}
+          transition={{
+            ...smoothTransition,
+            duration: 8
+          }}
+        />
+
+        {/* Floating 3D particles */}
+        {[...Array(20)].map((_, i) => (  // Reduced number of particles
+          <motion.div
+            key={`particle-3d-${i}`}
+            className="absolute w-2 h-2"
+            style={{
+              background: `rgba(${Math.random() * 200 + 55}, ${Math.random() * 200 + 55}, ${Math.random() * 200 + 55}, 0.3)`,
+              backdropFilter: 'blur(8px)',
+              borderRadius: '50%',
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              x: [0, Math.random() * 200 - 100],
+              y: [0, Math.random() * 200 - 100],
+              scale: [1, Math.random() * 1.5 + 1],  // Reduced scale range
+              opacity: [0.2, 0.6, 0.2],  // Reduced opacity range
+            }}
+            transition={{
+              ...smoothTransition,
+              duration: 12 + i * 2,
+              delay: i * 0.5
+            }}
+          />
+        ))}
+
+        {/* Interactive light beams */}
+        {[...Array(3)].map((_, i) => (  // Reduced number of beams
+          <motion.div
+            key={`beam-${i}`}
+            className="absolute w-px h-[500px] bg-gradient-to-b from-transparent via-white to-transparent opacity-20"
+            style={{
+              left: `${30 + i * 20}%`,
+            }}
+            animate={{
+              y: [-1000, 1000],
+              opacity: [0, 0.15, 0],  // Reduced opacity
+            }}
+            transition={{
+              ...smoothTransition,
+              duration: 10 + i * 2,
+              delay: i * 2
+            }}
+          />
+        ))}
+
+        {/* Glowing orbs */}
+        {[...Array(5)].map((_, i) => (  // Reduced number of orbs
           <motion.div
             key={`orb-${i}`}
-            className="absolute rounded-full blur-3xl opacity-20"
+            className="absolute rounded-full"
             style={{
-              width: `${300 + Math.random() * 200}px`,
-              height: `${300 + Math.random() * 200}px`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              background: [
-                'linear-gradient(45deg, #8B5CF6, #3B82F6)',
-                'linear-gradient(45deg, #06B6D4, #3B82F6)',
-                'linear-gradient(45deg, #10B981, #059669)',
-                'linear-gradient(45deg, #F59E0B, #EF4444)',
-                'linear-gradient(45deg, #6366F1, #8B5CF6)',
-                'linear-gradient(45deg, #3B82F6, #6366F1)',
-                'linear-gradient(45deg, #14B8A6, #059669)',
-                'linear-gradient(45deg, #F97316, #DC2626)'
-              ][i % 8]
+              background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%)',
+              width: `${200 + Math.random() * 200}px`,  // Reduced size range
+              height: `${200 + Math.random() * 200}px`,
+              filter: 'blur(40px)',  // Reduced blur
             }}
             animate={{
-              x: [0, 200, -100, 0],
-              y: [0, -150, 100, 0],
-              scale: [1, 1.3, 0.8, 1],
-              rotate: [0, 180, 360]
+              x: [0, Math.random() * 50 - 25],  // Reduced movement range
+              y: [0, Math.random() * 50 - 25],
+              scale: [1, 1.1, 1],  // Reduced scale range
             }}
             transition={{
-              duration: 25 + i * 5,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: i * 3
+              ...smoothTransition,
+              duration: 15 + i * 2
             }}
           />
         ))}
 
-        {/* Floating icons */}
-        {[Sun, Moon, Star, TreePine, Waves, Wind, Mountain, Fish, Leaf, Globe].map((Icon, i) => (
+        {/* Animated mesh grid */}
+        <div 
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)',
+            backgroundSize: '50px 50px',
+          }}
+        >
           <motion.div
-            key={`icon-${i}`}
-            className="absolute text-white/10"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              fontSize: `${2 + Math.random() * 2}rem`
-            }}
+            className="w-full h-full"
             animate={{
-              y: [0, -50, 0],
-              rotate: [0, 360],
-              scale: [0.5, 1.2, 0.5],
-              opacity: [0.1, 0.3, 0.1]
+              scale: [1, 1.1, 1],
+              rotate: [0, 5, 0],
             }}
             transition={{
-              duration: 10 + Math.random() * 10,
+              duration: 20,
               repeat: Infinity,
-              delay: i * 1.5,
-              ease: "easeInOut"
-            }}
-          >
-            <Icon className="w-full h-full" />
-          </motion.div>
-        ))}
-
-        {/* Particle system */}
-        {[...Array(100)].map((_, i) => (
-          <motion.div
-            key={`particle-${i}`}
-            className="absolute w-1 h-1 bg-white/20 rounded-full"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, -100, 0],
-              opacity: [0.2, 0.8, 0.2],
-              scale: [0.5, 1.5, 0.5]
-            }}
-            transition={{
-              duration: 8 + Math.random() * 4,
-              repeat: Infinity,
-              delay: i * 0.1,
-              ease: "easeInOut"
+              ease: "linear",
             }}
           />
-        ))}
+        </div>
+
+        {/* Subtle wave effect */}
+        <motion.div
+          className="absolute bottom-0 left-0 right-0 h-96 bg-gradient-to-t from-black/20 to-transparent"
+          animate={{
+            y: [0, 20, 0],
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+        />
       </div>
 
       {/* Hero Section */}
@@ -325,8 +369,8 @@ export default function LearnMore() {
             className="relative z-10 mb-8"
             variants={itemVariants}
           >
-            <motion.h1 
-              className="text-4xl md:text-5xl lg:text-6xl font-black mb-8 leading-none"
+            <motion.h1
+              className="text-3xl md:text-4xl lg:text-5xl font-black mb-8 leading-none"
               style={{
                 background: 'linear-gradient(135deg, #8B5CF6 0%, #3B82F6 25%, #06B6D4 50%, #10B981 75%, #F59E0B 100%)',
                 backgroundClip: 'text',
@@ -393,17 +437,17 @@ export default function LearnMore() {
             variants={itemVariants}
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Link href="/register">
-                <button className="group relative px-12 py-6 bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-bold rounded-3xl text-2xl shadow-2xl overflow-hidden">
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                  />
+              <Link 
+                href="/register" 
+                className="group relative px-12 py-6 bg-gradient-to-r from-emerald-600 via-teal-600 to-green-600 text-white font-bold rounded-3xl text-2xl shadow-2xl overflow-hidden inline-block"
+              >
+                <motion.div>
                   <span className="relative z-10 flex items-center">
                     <Rocket className="h-8 w-8 mr-3 group-hover:animate-bounce" />
                     Start Your Journey
                     <Sparkles className="h-6 w-6 ml-3 group-hover:animate-spin" />
                   </span>
-                </button>
+                </motion.div>
               </Link>
             </motion.div>
             
