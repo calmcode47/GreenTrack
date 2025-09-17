@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import PageBackground from '@/components/PageBackground';
 import { 
   Car, 
   Bus, 
@@ -40,7 +41,18 @@ import {
   Coffee,
   Rocket,
   Star,
-  Heart
+  Heart,
+  ArrowRight,
+  Play,
+  Pause,
+  RefreshCw,
+  Eye,
+  EyeOff,
+  Settings,
+  Info,
+  Shield,
+  Clock,
+  Gauge
 } from 'lucide-react';
 
 const CalculatorPage = () => {
@@ -51,22 +63,41 @@ const CalculatorPage = () => {
   const [error, setError] = React.useState('');
   const [progress, setProgress] = React.useState(0);
   
-  // Form data with enhanced structure
+  // Enhanced form data with more features
   const [formData, setFormData] = React.useState({
     userId: '',
     transport: {
-      car: { distance: '', days: '', efficiency: 'average' },
+      car: { distance: '', days: '', efficiency: 'average', fuelType: 'gasoline' },
       bus: { distance: '', days: '' },
       train: { distance: '', days: '' },
-      flight: { hours: '', type: 'domestic' }
+      flight: { hours: '', type: 'domestic' },
+      motorcycle: { distance: '', days: '', efficiency: 'average' },
+      bicycle: { distance: '', days: '' }
     },
     energy: {
-      electricity: { kwh: '', greenEnergy: false },
-      heating: { type: 'gas', usage: '' }
+      electricity: { kwh: '', greenEnergy: false, solarPanels: false },
+      heating: { type: 'gas', usage: '', insulation: 'average' },
+      cooling: { type: 'electric', usage: '', efficiency: 'average' },
+      appliances: { refrigerator: 'standard', washingMachine: 'standard', dryer: 'standard' }
     },
     lifestyle: {
       meat: { kg: '', type: 'mixed' },
-      waste: { kg: '', recycling: 0 }
+      waste: { kg: '', recycling: 0, composting: false },
+      shopping: { clothing: 'moderate', electronics: 'low', localProducts: 50 },
+      water: { usage: 'average', conservation: false }
+    },
+    housing: {
+      type: 'apartment',
+      size: '',
+      occupants: 1,
+      age: 'modern',
+      energyRating: 'C'
+    },
+    digital: {
+      streaming: 'moderate',
+      cloudStorage: 'low',
+      devices: 'average',
+      onlineActivities: 'moderate'
     }
   });
 
@@ -472,128 +503,296 @@ const CalculatorPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
-      {/* Dynamic Background */}
-      <div className="absolute inset-0">
-        {/* Animated gradient orbs */}
-        {[...Array(6)].map((_, i) => (
+    <>
+      {/* Modern Scientific Background - Teal/Cyan Theme */}
+      <div className="fixed inset-0 bg-gradient-to-br from-teal-950 via-cyan-900 to-slate-900">
+        {/* Scientific Grid Pattern */}
+        <div className="absolute inset-0 opacity-[0.08]">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `
+              linear-gradient(rgba(20, 184, 166, 0.3) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(20, 184, 166, 0.3) 1px, transparent 1px)
+            `,
+            backgroundSize: '40px 40px'
+          }} />
+        </div>
+
+        {/* Floating Scientific Elements */}
+        {[...Array(12)].map((_, i) => (
           <motion.div
-            key={i}
-            className="absolute rounded-full blur-3xl opacity-20"
+            key={`science-${i}`}
+            className="absolute opacity-15"
             style={{
-              width: `${200 + Math.random() * 300}px`,
-              height: `${200 + Math.random() * 300}px`,
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
-              background: [
-                'linear-gradient(45deg, #8B5CF6, #3B82F6)',
-                'linear-gradient(45deg, #06B6D4, #3B82F6)',
-                'linear-gradient(45deg, #10B981, #059669)',
-                'linear-gradient(45deg, #F59E0B, #EF4444)',
-                'linear-gradient(45deg, #6366F1, #8B5CF6)',
-                'linear-gradient(45deg, #3B82F6, #6366F1)'
-              ][i % 6]
+              width: `${40 + Math.random() * 30}px`,
+              height: `${40 + Math.random() * 30}px`,
             }}
             animate={{
-              x: [0, 100, -50, 0],
-              y: [0, -100, 50, 0],
-              scale: [1, 1.2, 0.8, 1],
+              y: [0, -40, 0],
+              rotate: [0, 180, 360],
+              scale: [0.8, 1.2, 0.8],
             }}
             transition={{
-              duration: 20 + i * 5,
+              duration: 12 + Math.random() * 8,
+              repeat: Infinity,
+              delay: i * 1.5,
+              ease: "easeInOut"
+            }}
+          >
+            <div className={`w-full h-full ${
+              i % 4 === 0 ? 'bg-teal-400 rounded-full' :
+              i % 4 === 1 ? 'bg-cyan-400 rotate-45 rounded-lg' :
+              i % 4 === 2 ? 'bg-emerald-400 rounded-full border-2 border-teal-300' :
+              'bg-sky-400 rounded-lg'
+            }`} />
+          </motion.div>
+        ))}
+
+        {/* Scientific Data Visualization Elements */}
+        {[...Array(6)].map((_, i) => (
+          <motion.div
+            key={`data-${i}`}
+            className="absolute opacity-10"
+            style={{
+              left: `${10 + i * 15}%`,
+              top: `${20 + Math.random() * 60}%`,
+              width: '2px',
+              height: `${50 + Math.random() * 100}px`,
+            }}
+            animate={{
+              scaleY: [0.5, 1.5, 0.5],
+              opacity: [0.1, 0.3, 0.1],
+            }}
+            transition={{
+              duration: 3 + i * 0.5,
+              repeat: Infinity,
+              delay: i * 0.3,
+              ease: "easeInOut"
+            }}
+          >
+            <div className="w-full h-full bg-gradient-to-t from-teal-400 to-cyan-300 rounded-full" />
+          </motion.div>
+        ))}
+
+        {/* Floating Molecules/Atoms */}
+        {[...Array(8)].map((_, i) => (
+          <motion.div
+            key={`molecule-${i}`}
+            className="absolute"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              x: [0, 50, -30, 0],
+              y: [0, -30, 40, 0],
+              rotate: [0, 360],
+            }}
+            transition={{
+              duration: 15 + Math.random() * 10,
               repeat: Infinity,
               ease: "easeInOut",
               delay: i * 2
             }}
-          />
+          >
+            <div className="relative">
+              <div className="w-4 h-4 bg-teal-400 rounded-full opacity-20" />
+              <div className="absolute -top-1 -right-1 w-2 h-2 bg-cyan-300 rounded-full opacity-30" />
+              <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-emerald-400 rounded-full opacity-25" />
+            </div>
+          </motion.div>
         ))}
 
-        {/* Floating particles */}
-        {[...Array(30)].map((_, i) => (
+        {/* Scientific Gradient Orbs */}
+        {[...Array(5)].map((_, i) => (
           <motion.div
-            key={`particle-${i}`}
-            className="absolute w-1 h-1 bg-white/30 rounded-full"
+            key={`sci-orb-${i}`}
+            className="absolute rounded-full blur-3xl opacity-15"
             style={{
+              width: `${150 + Math.random() * 100}px`,
+              height: `${150 + Math.random() * 100}px`,
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
+              background: [
+                'radial-gradient(circle, rgba(20, 184, 166, 0.4), transparent)',
+                'radial-gradient(circle, rgba(6, 182, 212, 0.4), transparent)',
+                'radial-gradient(circle, rgba(16, 185, 129, 0.4), transparent)',
+                'radial-gradient(circle, rgba(14, 165, 233, 0.4), transparent)',
+                'radial-gradient(circle, rgba(34, 197, 94, 0.4), transparent)'
+              ][i % 5]
             }}
             animate={{
-              y: [0, -50, 0],
-              opacity: [0.3, 1, 0.3],
+              x: [0, 80, -40, 0],
+              y: [0, -60, 50, 0],
+              scale: [1, 1.3, 0.9, 1],
             }}
             transition={{
-              duration: 6 + Math.random() * 4,
+              duration: 18 + i * 4,
               repeat: Infinity,
-              delay: i * 0.2,
-              ease: "easeInOut"
+              ease: "easeInOut",
+              delay: i * 2.5
             }}
           />
         ))}
+
+        {/* Depth Overlays */}
+        <div className="absolute inset-0 bg-gradient-to-t from-teal-950/60 via-transparent to-cyan-900/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-900/30 via-transparent to-teal-900/30" />
       </div>
 
-      <div className="container mx-auto px-4 py-8 relative z-10">
-        {/* Header */}
-        <motion.div 
-          className="text-center mb-12"
-          initial={{ y: -50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.8 }}
-        >
-          <motion.div
-            className="inline-block p-6 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 rounded-full text-white text-6xl mb-6 shadow-2xl"
-            animate={{ 
-              rotate: [0, 360],
-              scale: [1, 1.1, 1]
-            }}
-            transition={{ 
-              rotate: { duration: 20, repeat: Infinity, ease: "linear" },
-              scale: { duration: 2, repeat: Infinity, ease: "easeInOut" }
-            }}
+      <div className="min-h-screen relative overflow-hidden">
+        <div className="container mx-auto px-4 py-8 relative z-10">
+          {/* Professional Header */}
+          <motion.div 
+            className="text-center mb-16"
+            initial={{ y: -50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.6 }}
           >
-            <Calculator className="h-12 w-12" />
-          </motion.div>
-          <h1 className="text-4xl lg:text-6xl font-black text-white mb-6 leading-tight">
-            Carbon Calculator
-            <motion.span 
-              className="block text-2xl lg:text-3xl bg-gradient-to-r from-purple-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent"
-              animate={{ opacity: [0.7, 1, 0.7] }}
-              transition={{ duration: 2, repeat: Infinity }}
+            <motion.div
+              className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-teal-500 via-cyan-500 to-emerald-500 rounded-2xl mb-8 shadow-xl relative overflow-hidden"
+              animate={{ 
+                scale: [1, 1.05, 1],
+                boxShadow: [
+                  "0 10px 30px rgba(20, 184, 166, 0.4)",
+                  "0 15px 40px rgba(6, 182, 212, 0.5)",
+                  "0 10px 30px rgba(20, 184, 166, 0.4)"
+                ]
+              }}
+              transition={{ 
+                scale: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+                boxShadow: { duration: 3, repeat: Infinity }
+              }}
             >
-              Reimagined
-            </motion.span>
-          </h1>
-          <p className="text-lg lg:text-xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
-            Discover your environmental impact with our next-generation calculator featuring AI insights and beautiful visualizations
-          </p>
-        </motion.div>
+              <Calculator className="h-12 w-12 text-white relative z-10" />
+              
+              {/* Scientific Elements */}
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-r from-teal-400/20 to-cyan-400/20 rounded-2xl"
+                animate={{ 
+                  opacity: [0.3, 0.6, 0.3]
+                }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+            </motion.div>
+            
+            <motion.h1 
+              className="text-5xl lg:text-7xl font-bold text-white mb-4 leading-tight"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+            >
+              Scientific Carbon
+              <motion.span 
+                className="block text-3xl lg:text-5xl bg-gradient-to-r from-teal-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent"
+                animate={{ 
+                  backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
+                }}
+                transition={{ duration: 4, repeat: Infinity }}
+              >
+                Analysis Platform
+              </motion.span>
+            </motion.h1>
+            
+            <motion.p 
+              className="text-xl text-teal-100 max-w-3xl mx-auto leading-relaxed mb-8"
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+            >
+              Advanced environmental impact assessment using cutting-edge algorithms and real-time data processing
+            </motion.p>
+
+            {/* Scientific Feature Cards */}
+            <motion.div 
+              className="flex flex-wrap justify-center gap-6 mb-8"
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+            >
+              {[
+                { icon: Activity, label: 'Real-time', desc: 'Live Processing', color: 'from-teal-500 to-cyan-500' },
+                { icon: Shield, label: 'Validated', desc: 'Scientific Methods', color: 'from-cyan-500 to-emerald-500' },
+                { icon: BarChart3, label: 'Precise', desc: 'Data Analytics', color: 'from-emerald-500 to-teal-500' }
+              ].map((stat, index) => (
+                <motion.div
+                  key={index}
+                  className="flex items-center space-x-3 bg-white/10 backdrop-blur-sm rounded-2xl px-6 py-4 border border-teal-400/30 shadow-lg"
+                  initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ delay: 0.4 + index * 0.1, duration: 0.4 }}
+                  whileHover={{ 
+                    scale: 1.05, 
+                    y: -4,
+                    boxShadow: "0 15px 35px rgba(20, 184, 166, 0.2)"
+                  }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <motion.div 
+                    className={`p-3 bg-gradient-to-br ${stat.color} rounded-xl shadow-md`}
+                    whileHover={{ rotate: 5 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <stat.icon className="h-5 w-5 text-white" />
+                  </motion.div>
+                  <div className="text-left">
+                    <div className="font-semibold text-white text-base">{stat.label}</div>
+                    <div className="text-sm text-teal-200">{stat.desc}</div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.div>
 
         {/* Main Calculator Container */}
         <div className="max-w-7xl mx-auto">
-          {/* Progress Indicator */}
+          {/* Nature-Themed Progress Indicator */}
           <motion.div
-            className="mb-12"
+            className="mb-16"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-6 border border-white/20">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-2xl font-bold text-white">Your Progress</h3>
-                <span className="text-lg text-gray-300">{currentStep + 1} of {steps.length}</span>
+            <div className="bg-white/80 dark:bg-emerald-900/80 backdrop-blur-2xl rounded-3xl p-8 border border-emerald-200/50 dark:border-emerald-700/50 shadow-2xl">
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <h3 className="text-3xl font-bold text-emerald-900 dark:text-emerald-100 mb-2">Your Eco Journey</h3>
+                  <p className="text-emerald-700 dark:text-emerald-300">Step {currentStep + 1} of {steps.length}</p>
+                </div>
+                <div className="text-right">
+                  <motion.div 
+                    className="text-4xl font-black text-emerald-600 mb-1"
+                    animate={{ scale: [1, 1.1, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  >
+                    {Math.round(progress)}%
+                  </motion.div>
+                  <div className="text-sm text-emerald-500 dark:text-emerald-400">Complete</div>
+                </div>
               </div>
               
-              {/* Progress Bar */}
-              <div className="w-full bg-white/20 rounded-full h-4 mb-6 overflow-hidden">
+              {/* Nature-Themed Progress Bar */}
+              <div className="relative w-full bg-emerald-100/50 dark:bg-emerald-800/50 rounded-full h-8 mb-8 overflow-hidden border border-emerald-200/50">
                 <motion.div
-                  className="h-full bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-emerald-400 via-teal-500 to-green-500 rounded-full relative"
                   initial={{ width: 0 }}
                   animate={{ width: `${progress}%` }}
                   transition={{ duration: 0.8, ease: "easeOut" }}
-                />
+                >
+                  <motion.div 
+                    className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent rounded-full"
+                    animate={{ x: ['-100%', '100%'] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                  <div className="absolute right-2 top-1/2 transform -translate-y-1/2 text-white text-sm font-bold">
+                    🌱
+                  </div>
+                </motion.div>
               </div>
 
-              {/* Step Indicators */}
-              <div className="grid grid-cols-4 gap-4">
+              {/* Nature-Themed Step Indicators */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                 {steps.map((step, index) => {
                   const Icon = step.icon;
                   const isActive = index === currentStep;
@@ -602,30 +801,82 @@ const CalculatorPage = () => {
                   return (
                     <motion.div
                       key={step.id}
-                      className={`text-center p-4 rounded-xl transition-all ${
+                      className={`relative p-6 rounded-2xl transition-all duration-300 ${
                         isActive 
-                          ? 'bg-white/20 border-2 border-white/40' 
+                          ? 'bg-gradient-to-br from-emerald-400/20 to-teal-400/20 border-2 border-emerald-400/50 shadow-lg' 
                           : isCompleted 
-                            ? 'bg-green-500/20 border-2 border-green-400/40'
-                            : 'bg-white/5 border-2 border-white/10'
+                            ? 'bg-gradient-to-br from-green-400/20 to-emerald-400/20 border-2 border-green-400/50'
+                            : 'bg-white/60 dark:bg-emerald-800/30 border-2 border-emerald-200/30 dark:border-emerald-700/30'
                       }`}
-                      animate={isActive ? { scale: [1, 1.05, 1] } : { scale: 1 }}
+                      animate={isActive ? { 
+                        scale: [1, 1.02, 1],
+                        boxShadow: [
+                          '0 10px 25px rgba(16, 185, 129, 0.1)',
+                          '0 15px 35px rgba(16, 185, 129, 0.2)',
+                          '0 10px 25px rgba(16, 185, 129, 0.1)'
+                        ]
+                      } : { scale: 1 }}
                       transition={{ duration: 2, repeat: isActive ? Infinity : 0 }}
+                      whileHover={{ scale: 1.05, y: -2 }}
                     >
-                      <div className={`inline-block p-3 rounded-full mb-3 ${
-                        isActive 
-                          ? `bg-gradient-to-r ${step.color}` 
-                          : isCompleted 
-                            ? 'bg-green-500'
-                            : 'bg-white/20'
-                      }`}>
-                        <Icon className="h-6 w-6 text-white" />
+                      {/* Status Indicator */}
+                      <div className="absolute -top-2 -right-2">
+                        {isCompleted && (
+                          <motion.div 
+                            className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center shadow-lg"
+                            animate={{ rotate: [0, 360] }}
+                            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                          >
+                            <CheckCircle className="h-5 w-5 text-white" />
+                          </motion.div>
+                        )}
+                        {isActive && (
+                          <motion.div 
+                            className="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg"
+                            animate={{ 
+                              scale: [1, 1.2, 1],
+                              boxShadow: [
+                                '0 0 0 0 rgba(16, 185, 129, 0.7)',
+                                '0 0 0 10px rgba(16, 185, 129, 0)',
+                                '0 0 0 0 rgba(16, 185, 129, 0)'
+                              ]
+                            }}
+                            transition={{ duration: 2, repeat: Infinity }}
+                          >
+                            <Sparkles className="h-4 w-4 text-white" />
+                          </motion.div>
+                        )}
                       </div>
-                      <h4 className={`font-bold text-sm ${
-                        isActive || isCompleted ? 'text-white' : 'text-gray-400'
+
+                      <motion.div 
+                        className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4 ${
+                          isActive 
+                            ? `bg-gradient-to-br ${step.color}` 
+                            : isCompleted 
+                              ? 'bg-gradient-to-br from-green-400 to-emerald-500'
+                              : 'bg-emerald-200/50 dark:bg-emerald-700/50'
+                        }`}
+                        whileHover={{ rotate: 360 }}
+                        transition={{ duration: 0.6 }}
+                      >
+                        <Icon className="h-8 w-8 text-white" />
+                      </motion.div>
+                      
+                      <h4 className={`font-bold text-lg mb-2 ${
+                        isActive || isCompleted 
+                          ? 'text-emerald-900 dark:text-emerald-100' 
+                          : 'text-emerald-600 dark:text-emerald-400'
                       }`}>
-                        {step.title}
+                        {step.title.split(' ').slice(0, 2).join(' ')}
                       </h4>
+                      
+                      <p className={`text-sm ${
+                        isActive || isCompleted 
+                          ? 'text-emerald-700 dark:text-emerald-300' 
+                          : 'text-emerald-500 dark:text-emerald-500'
+                      }`}>
+                        {step.subtitle}
+                      </p>
                     </motion.div>
                   );
                 })}
@@ -1233,8 +1484,9 @@ const CalculatorPage = () => {
             </motion.div>
           </motion.div>
         </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

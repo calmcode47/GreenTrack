@@ -804,6 +804,71 @@ body {
   }
 }
 
+/* Enhanced Responsive Design */
+@media (max-width: 640px) {
+  /* Mobile optimizations */
+  .text-9xl { font-size: 4rem; }
+  .text-8xl { font-size: 3.5rem; }
+  .text-7xl { font-size: 3rem; }
+  .text-6xl { font-size: 2.5rem; }
+  .text-5xl { font-size: 2rem; }
+  .text-4xl { font-size: 1.75rem; }
+  .text-3xl { font-size: 1.5rem; }
+  
+  /* Reduce padding on mobile */
+  .p-8 { padding: 1rem; }
+  .p-6 { padding: 0.75rem; }
+  .px-20 { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .py-10 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  
+  /* Adjust margins */
+  .mb-16 { margin-bottom: 2rem; }
+  .mb-12 { margin-bottom: 1.5rem; }
+  .mb-8 { margin-bottom: 1rem; }
+  
+  /* Grid adjustments */
+  .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-cols-3 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  .grid-cols-2 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  
+  /* Button adjustments */
+  .rounded-full { border-radius: 1rem; }
+  
+  /* Animation performance on mobile */
+  * {
+    animation-duration: 0.3s !important;
+    transition-duration: 0.3s !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Tablet optimizations */
+  .text-9xl { font-size: 5rem; }
+  .text-8xl { font-size: 4rem; }
+  .text-7xl { font-size: 3.5rem; }
+  
+  /* Adjust spacing */
+  .gap-8 { gap: 1rem; }
+  .gap-6 { gap: 0.75rem; }
+  
+  /* Grid responsive */
+  .xl\\:grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xl\\:grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1024px) {
+  /* Desktop small optimizations */
+  .max-w-8xl { max-width: 100%; }
+  .max-w-7xl { max-width: 90%; }
+  
+  /* Reduce complex animations on smaller screens */
+  .animate-blob,
+  .animate-matrix-rain,
+  .animate-morphing {
+    animation: none;
+  }
+}
+
 /* Windows touch device optimizations */
 @media (pointer: coarse) {
   /* Larger touch targets for Windows tablets/touch devices */
@@ -831,6 +896,115 @@ body {
     transform: none;
     box-shadow: none;
   }
+}
+
+/* High DPI display optimizations */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  /* Sharper text rendering */
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  
+  /* Better border rendering */
+  * {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+}
+
+/* Performance optimizations */
+@media (prefers-reduced-motion: reduce) {
+  /* Disable complex animations for users who prefer reduced motion */
+  .animate-blob,
+  .animate-matrix-rain,
+  .animate-sparkle,
+  .animate-wave,
+  .animate-morphing,
+  .animate-magnetic {
+    animation: none !important;
+  }
+  
+  /* Keep essential animations but make them faster */
+  .animate-pulse,
+  .animate-bounce,
+  .animate-spin {
+    animation-duration: 0.5s !important;
+  }
+}
+
+/* Dark mode responsive adjustments */
+@media (prefers-color-scheme: dark) {
+  /* Better contrast in dark mode */
+  .text-gray-100 { color: #f3f4f6; }
+  .text-gray-200 { color: #e5e7eb; }
+  .text-gray-300 { color: #d1d5db; }
+  
+  /* Adjust backdrop blur for better visibility */
+  .backdrop-blur-xl {
+    backdrop-filter: blur(24px) saturate(180%);
+  }
+}
+
+/* Container queries for modern browsers */
+@container (max-width: 640px) {
+  .container-responsive {
+    padding: 1rem;
+  }
+  
+  .container-responsive .text-4xl {
+    font-size: 1.5rem;
+  }
+}
+
+/* Flexible grid system */
+.responsive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .responsive-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+/* Responsive typography scale */
+.responsive-text {
+  font-size: clamp(1rem, 4vw, 2rem);
+}
+
+.responsive-heading {
+  font-size: clamp(1.5rem, 6vw, 4rem);
+}
+
+.responsive-display {
+  font-size: clamp(2rem, 8vw, 6rem);
+}
+
+/* Responsive spacing */
+.responsive-padding {
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.responsive-margin {
+  margin: clamp(0.5rem, 2vw, 2rem);
+}
+
+/* Responsive card sizing */
+.responsive-card {
+  width: 100%;
+  max-width: clamp(300px, 90vw, 400px);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+/* Responsive button sizing */
+.responsive-button {
+  padding: clamp(0.5rem, 2vw, 1rem) clamp(1rem, 4vw, 2rem);
+  font-size: clamp(0.875rem, 2vw, 1.125rem);
 }
 
 /* Achievement Page Specific Styles */

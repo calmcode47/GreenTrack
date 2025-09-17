@@ -365,153 +365,168 @@ const DashboardPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-100 dark:from-gray-900 dark:via-green-900/20 dark:to-gray-800 py-12 px-4">
+    <main className="min-h-screen relative overflow-hidden">
+      {/* Professional Corporate Background */}
+      <div className="fixed inset-0 bg-gradient-to-br from-slate-50 via-white to-gray-100 dark:from-slate-900 dark:via-gray-900 dark:to-slate-800">
+        {/* Subtle Corporate Grid */}
+        <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.08]">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `
+              linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px)
+            `,
+            backgroundSize: '60px 60px'
+          }} />
+        </div>
+
+        {/* Floating Data Visualization Elements */}
+        {[...Array(6)].map((_, i) => (
+          <motion.div
+            key={`chart-${i}`}
+            className="absolute opacity-5 dark:opacity-10"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              width: `${80 + Math.random() * 60}px`,
+              height: `${80 + Math.random() * 60}px`,
+            }}
+            animate={{
+              y: [0, -40, 0],
+              rotate: [0, 180, 360],
+              scale: [1, 1.2, 1],
+            }}
+            transition={{
+              duration: 20 + Math.random() * 10,
+              repeat: Infinity,
+              delay: i * 3,
+              ease: "easeInOut"
+            }}
+          >
+            <div className={`w-full h-full ${
+              i % 4 === 0 ? 'bg-blue-500 rounded-lg' :
+              i % 4 === 1 ? 'bg-indigo-500 rounded-full' :
+              i % 4 === 2 ? 'bg-purple-500 rotate-45 rounded-lg' :
+              'bg-cyan-500 rounded-full'
+            }`} />
+          </motion.div>
+        ))}
+
+        {/* Professional Gradient Orbs */}
+        {[...Array(3)].map((_, i) => (
+          <motion.div
+            key={`orb-${i}`}
+            className="absolute rounded-full blur-3xl opacity-10 dark:opacity-20"
+            style={{
+              width: `${300 + Math.random() * 200}px`,
+              height: `${300 + Math.random() * 200}px`,
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              background: [
+                'radial-gradient(circle, rgba(59, 130, 246, 0.4), transparent)',
+                'radial-gradient(circle, rgba(99, 102, 241, 0.4), transparent)',
+                'radial-gradient(circle, rgba(139, 92, 246, 0.4), transparent)'
+              ][i % 3]
+            }}
+            animate={{
+              x: [0, 150, -100, 0],
+              y: [0, -120, 80, 0],
+              scale: [1, 1.3, 0.9, 1],
+            }}
+            transition={{
+              duration: 25 + i * 8,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: i * 5
+            }}
+          />
+        ))}
+
+        {/* Subtle Data Points */}
+        {[...Array(15)].map((_, i) => (
+          <motion.div
+            key={`point-${i}`}
+            className="absolute w-2 h-2 bg-blue-400/30 dark:bg-blue-400/50 rounded-full"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              scale: [0.5, 2, 0.5],
+              opacity: [0.3, 0.8, 0.3],
+              y: [0, -30, 0],
+            }}
+            transition={{
+              duration: 4 + Math.random() * 3,
+              repeat: Infinity,
+              delay: i * 0.3,
+              ease: "easeInOut"
+            }}
+          />
+        ))}
+      </div>
+
       <motion.div 
-        className="max-w-7xl mx-auto"
+        className="max-w-7xl mx-auto relative z-10 py-12 px-4"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
       >
-        {/* Enhanced Floating Background Elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {/* Large floating orbs */}
-          {[...Array(8)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute rounded-full blur-2xl"
-              style={{
-                width: `${60 + Math.random() * 40}px`,
-                height: `${60 + Math.random() * 40}px`,
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                background: [
-                  'radial-gradient(circle, rgba(16, 185, 129, 0.1), transparent)',
-                  'radial-gradient(circle, rgba(20, 184, 166, 0.1), transparent)',
-                  'radial-gradient(circle, rgba(34, 197, 94, 0.1), transparent)',
-                  'radial-gradient(circle, rgba(59, 130, 246, 0.1), transparent)',
-                  'radial-gradient(circle, rgba(147, 51, 234, 0.08), transparent)',
-                ][i % 5]
-              }}
-              animate={{
-                x: [0, 150, -100, 0],
-                y: [0, -120, 80, 0],
-                scale: [1, 1.3, 0.7, 1],
-                opacity: [0.3, 0.7, 0.2, 0.3]
-              }}
-              transition={{
-                duration: 20 + i * 3,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: i * 2
-              }}
-            />
-          ))}
-          
-          {/* Small particles */}
-          {[...Array(20)].map((_, i) => (
-            <motion.div
-              key={`particle-${i}`}
-              className="absolute w-2 h-2 rounded-full"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                background: [
-                  'rgba(16, 185, 129, 0.4)',
-                  'rgba(20, 184, 166, 0.4)',
-                  'rgba(34, 197, 94, 0.4)',
-                  'rgba(6, 182, 212, 0.4)',
-                ][i % 4]
-              }}
-              animate={{
-                y: [0, -100],
-                x: [0, Math.sin(i) * 50],
-                opacity: [0, 1, 0],
-                scale: [0, 1, 0]
-              }}
-              transition={{
-                duration: 4 + Math.random() * 4,
-                repeat: Infinity,
-                delay: i * 0.2,
-                ease: "easeOut"
-              }}
-            />
-          ))}
-          
-          {/* Animated lines */}
-          <svg className="absolute inset-0 w-full h-full opacity-20">
-            {[...Array(6)].map((_, i) => (
-              <motion.line
-                key={`line-${i}`}
-                x1={`${Math.random() * 100}%`}
-                y1={`${Math.random() * 100}%`}
-                x2={`${Math.random() * 100}%`}
-                y2={`${Math.random() * 100}%`}
-                stroke="url(#dashboardLineGradient)"
-                strokeWidth="1"
-                strokeDasharray="5,5"
-                animate={{
-                  strokeDashoffset: [0, -20],
-                  opacity: [0, 0.5, 0]
-                }}
-                transition={{
-                  duration: 8,
-                  repeat: Infinity,
-                  delay: i * 1.5
-                }}
-              />
-            ))}
-            <defs>
-              <linearGradient id="dashboardLineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="rgba(16, 185, 129, 0.6)" />
-                <stop offset="100%" stopColor="rgba(20, 184, 166, 0.6)" />
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
 
-        {/* Header Section */}
+        {/* Professional Header Section */}
         <motion.div 
           className="text-center mb-8 relative"
           variants={itemVariants}
         >
           <motion.div
-            className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 shadow-2xl mb-8"
+            className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 shadow-xl mb-8"
             animate={{ 
-              rotate: [0, 360],
-              scale: [1, 1.1, 1]
+              scale: [1, 1.05, 1],
+              boxShadow: [
+                "0 10px 30px rgba(59, 130, 246, 0.3)",
+                "0 15px 40px rgba(99, 102, 241, 0.4)",
+                "0 10px 30px rgba(59, 130, 246, 0.3)"
+              ]
             }}
             transition={{ 
-              rotate: { duration: 20, repeat: Infinity, ease: "linear" },
-              scale: { duration: 3, repeat: Infinity, ease: "easeInOut" }
+              scale: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+              boxShadow: { duration: 3, repeat: Infinity }
             }}
           >
-            <Globe className="h-12 w-12 text-white" />
+            <BarChart3 className="h-10 w-10 text-white" />
           </motion.div>
           
           <motion.h1 
-            className="text-7xl font-black bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent mb-6"
-            animate={{ 
-              backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-            }}
-            transition={{ duration: 5, repeat: Infinity }}
+            className="text-6xl lg:text-7xl font-bold text-gray-900 dark:text-white mb-6 leading-tight"
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
           >
-            Eco Dashboard
+            Analytics
+            <motion.span 
+              className="block text-3xl lg:text-4xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent"
+              animate={{ 
+                backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
+              }}
+              transition={{ duration: 4, repeat: Infinity }}
+            >
+              Dashboard
+            </motion.span>
           </motion.h1>
           
           <motion.p 
-            className="text-2xl text-gray-600 dark:text-gray-300 font-medium mb-8"
+            className="text-xl text-gray-600 dark:text-gray-300 font-medium mb-8"
             variants={itemVariants}
           >
-            Welcome{user?.full_name ? `, ${user.full_name}` : ''}! Track your sustainability journey
+            Welcome{user?.full_name ? `, ${user.full_name}` : ''}! Track your sustainability progress with data-driven insights
           </motion.p>
           
           {user && (
             <motion.div 
-              className="inline-flex items-center space-x-3 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl px-6 py-4 rounded-2xl border border-white/20 dark:border-gray-700/20 shadow-lg"
+              className="inline-flex items-center space-x-3 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl px-6 py-4 rounded-2xl border border-gray-200/50 dark:border-gray-700/50 shadow-lg"
               variants={itemVariants}
               whileHover={{ scale: 1.05 }}
             >
-              <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
+              <div className="w-3 h-3 bg-blue-500 rounded-full animate-pulse" />
               <span className="text-gray-700 dark:text-gray-300 font-medium">Signed in as {user.email}</span>
             </motion.div>
           )}

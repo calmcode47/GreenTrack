@@ -27,9 +27,13 @@ import {
   Users,
   Heart,
   Globe,
-  Lightbulb
+  Lightbulb,
+  Sparkles,
+  ArrowRight,
+  Play,
+  Pause,
+  RefreshCw
 } from 'lucide-react';
-import PageBackground from '../../components/PageBackground';
 import { useAuth } from '../../contexts/AuthContext';
 
 const AchievementsPage = () => {
@@ -241,19 +245,19 @@ const AchievementsPage = () => {
   ];
 
   const categories = [
-    { id: 'all', label: 'All Categories', icon: Globe, color: 'from-blue-500 to-purple-600' },
-    { id: 'energy', label: 'Energy', icon: Zap, color: 'from-yellow-500 to-orange-600' },
-    { id: 'transport', label: 'Transport', icon: Car, color: 'from-green-500 to-blue-600' },
-    { id: 'waste', label: 'Waste', icon: Recycle, color: 'from-emerald-500 to-green-600' },
-    { id: 'community', label: 'Community', icon: Users, color: 'from-pink-500 to-purple-600' }
+    { id: 'all', label: 'All Categories', icon: Globe, color: 'from-blue-400 to-purple-500' },
+    { id: 'energy', label: 'Energy', icon: Zap, color: 'from-yellow-400 to-orange-500' },
+    { id: 'transport', label: 'Transport', icon: Car, color: 'from-blue-400 to-cyan-500' },
+    { id: 'waste', label: 'Waste', icon: Recycle, color: 'from-purple-400 to-pink-500' },
+    { id: 'community', label: 'Community', icon: Users, color: 'from-red-400 to-orange-500' }
   ];
 
   const getRarityColor = (rarity: string) => {
     switch (rarity) {
-      case 'legendary': return 'from-yellow-400 to-yellow-600';
-      case 'epic': return 'from-purple-400 to-purple-600';
-      case 'rare': return 'from-blue-400 to-blue-600';
-      default: return 'from-gray-400 to-gray-600';
+      case 'legendary': return 'from-yellow-400 to-orange-500';
+      case 'epic': return 'from-purple-400 to-pink-500';
+      case 'rare': return 'from-blue-400 to-cyan-500';
+      default: return 'from-gray-400 to-gray-500';
     }
   };
 
@@ -268,7 +272,6 @@ const AchievementsPage = () => {
 
   const getCurrentPeriodData = () => {
     const data = achievementsData[selectedPeriod as keyof typeof achievementsData];
-    // Only return data if it has the expected structure (excluding userStats)
     if (data && typeof data === 'object' && 'completed' in data && 'pending' in data) {
       return data as { completed: any[]; pending: any[]; };
     }
@@ -298,94 +301,144 @@ const AchievementsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-100 dark:from-gray-900 dark:via-amber-900/20 dark:to-gray-800">
-      {/* Enhanced Floating Background Elements */}
+    <div className="min-h-screen bg-gradient-to-br from-white via-blue-50 to-purple-50 relative overflow-hidden">
+      {/* Professional Animated Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Trophy particles */}
-        {[...Array(15)].map((_, i) => (
+        {/* Floating Achievement Icons */}
+        {[...Array(20)].map((_, i) => (
           <motion.div
-            key={i}
-            className="absolute text-4xl opacity-20"
+            key={`float-${i}`}
+            className="absolute text-3xl opacity-10"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
             }}
             animate={{
-              y: [0, -30, 0],
+              y: [0, -40, 0],
+              x: [0, Math.sin(i) * 20, 0],
               rotate: [0, 360],
-              scale: [0.5, 1, 0.5],
-              opacity: [0.1, 0.3, 0.1]
+              scale: [0.8, 1.2, 0.8],
+              opacity: [0.05, 0.15, 0.05]
             }}
             transition={{
-              duration: 8 + Math.random() * 4,
+              duration: 12 + Math.random() * 8,
               repeat: Infinity,
               delay: i * 0.5,
               ease: "easeInOut"
             }}
           >
-            {['🏆', '🥇', '⭐', '🎖️', '👑'][Math.floor(Math.random() * 5)]}
+            {['🏆', '⭐', '🎖️', '👑', '🥇', '💎', '🔥', '⚡'][Math.floor(Math.random() * 8)]}
           </motion.div>
         ))}
         
-        {/* Glowing orbs */}
-        {[...Array(8)].map((_, i) => (
+        {/* Gradient Orbs */}
+        {[...Array(6)].map((_, i) => (
           <motion.div
             key={`orb-${i}`}
-            className="absolute rounded-full blur-2xl"
+            className="absolute rounded-full blur-3xl opacity-20"
             style={{
-              width: `${60 + Math.random() * 40}px`,
-              height: `${60 + Math.random() * 40}px`,
+              width: `${100 + Math.random() * 100}px`,
+              height: `${100 + Math.random() * 100}px`,
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
               background: [
-                'radial-gradient(circle, rgba(245, 158, 11, 0.15), transparent)',
-                'radial-gradient(circle, rgba(249, 115, 22, 0.15), transparent)',
-                'radial-gradient(circle, rgba(234, 179, 8, 0.15), transparent)',
-                'radial-gradient(circle, rgba(251, 191, 36, 0.15), transparent)',
-              ][i % 4]
+                'radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent)',
+                'radial-gradient(circle, rgba(147, 51, 234, 0.3), transparent)',
+                'radial-gradient(circle, rgba(239, 68, 68, 0.3), transparent)',
+                'radial-gradient(circle, rgba(245, 158, 11, 0.3), transparent)',
+                'radial-gradient(circle, rgba(249, 115, 22, 0.3), transparent)',
+                'radial-gradient(circle, rgba(168, 85, 247, 0.3), transparent)'
+              ][i % 6]
             }}
             animate={{
-              x: [0, 100, -50, 0],
-              y: [0, -80, 60, 0],
-              scale: [1, 1.2, 0.8, 1],
-              opacity: [0.3, 0.6, 0.2, 0.3]
+              x: [0, 80, -40, 0],
+              y: [0, -60, 40, 0],
+              scale: [1, 1.3, 0.9, 1],
             }}
             transition={{
-              duration: 15 + i * 2,
+              duration: 20 + i * 3,
               repeat: Infinity,
               ease: "easeInOut",
-              delay: i * 1.5
+              delay: i * 2
+            }}
+          />
+        ))}
+
+        {/* Professional Network Lines */}
+        {[...Array(8)].map((_, i) => (
+          <motion.div
+            key={`line-${i}`}
+            className="absolute h-px bg-gradient-to-r from-transparent via-blue-300/30 to-transparent"
+            style={{
+              left: `${10 + i * 12}%`,
+              top: `${20 + Math.random() * 60}%`,
+              width: `${150 + Math.random() * 200}px`,
+              transform: `rotate(${Math.random() * 90}deg)`,
+            }}
+            animate={{
+              opacity: [0.1, 0.3, 0.1],
+              scaleX: [0.5, 1.2, 0.5],
+            }}
+            transition={{
+              duration: 6 + i * 0.5,
+              repeat: Infinity,
+              delay: i * 0.8,
+              ease: "easeInOut"
             }}
           />
         ))}
       </div>
       
       <div className="container mx-auto px-4 py-12 relative z-10">
-        {/* Header */}
+        {/* Modern Header */}
         <motion.div
-          className="text-center mb-8"
+          className="text-center mb-16"
           initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.8 }}
         >
           <motion.div
-            className="inline-block p-4 bg-gradient-to-r from-yellow-500 to-orange-600 rounded-full text-white text-4xl mb-4"
-            animate={{ rotate: [0, 5, -5, 0] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+            className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-2xl text-white text-4xl mb-6 shadow-2xl"
+            animate={{ 
+              rotate: [0, 5, -5, 0],
+              boxShadow: [
+                "0 10px 30px rgba(245, 158, 11, 0.3)",
+                "0 15px 40px rgba(249, 115, 22, 0.4)",
+                "0 10px 30px rgba(245, 158, 11, 0.3)"
+              ]
+            }}
+            transition={{ 
+              rotate: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+              boxShadow: { duration: 3, repeat: Infinity }
+            }}
           >
-            🏆
+            <Trophy className="h-10 w-10" />
           </motion.div>
-          <h1 className="text-4xl lg:text-6xl font-bold bg-gradient-to-r from-yellow-600 via-orange-600 to-red-600 bg-clip-text text-transparent mb-4">
-            Your Achievements
-          </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Track your eco-friendly accomplishments and unlock rewards for your sustainable actions
-          </p>
+          
+          <motion.h1 
+            className="text-5xl lg:text-7xl font-bold mb-6 leading-tight"
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
+            <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-red-500 bg-clip-text text-transparent">
+              Your Achievements
+            </span>
+          </motion.h1>
+          
+          <motion.p 
+            className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed"
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+          >
+            Celebrate your sustainability milestones and unlock exclusive rewards for your eco-friendly actions
+          </motion.p>
         </motion.div>
 
-        {/* User Stats Overview */}
+        {/* Enhanced Stats Overview */}
         <motion.div
-          className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
@@ -396,93 +449,136 @@ const AchievementsPage = () => {
               value: animatedStats.totalAchievements, 
               suffix: '', 
               icon: Trophy, 
-              color: 'from-yellow-500 to-orange-600' 
+              color: 'from-yellow-400 to-orange-500',
+              bgColor: 'bg-gradient-to-br from-yellow-50 to-orange-50',
+              borderColor: 'border-yellow-200'
             },
             { 
               label: 'Unlocked Today', 
               value: animatedStats.unlockedToday, 
               suffix: '', 
               icon: Star, 
-              color: 'from-blue-500 to-purple-600' 
+              color: 'from-blue-400 to-purple-500',
+              bgColor: 'bg-gradient-to-br from-blue-50 to-purple-50',
+              borderColor: 'border-blue-200'
             },
             { 
               label: 'Current Streak', 
               value: animatedStats.streakDays, 
               suffix: ' days', 
               icon: Flame, 
-              color: 'from-red-500 to-pink-600' 
+              color: 'from-red-400 to-orange-500',
+              bgColor: 'bg-gradient-to-br from-red-50 to-orange-50',
+              borderColor: 'border-red-200'
             },
             { 
               label: 'Total Points', 
               value: animatedStats.totalPoints, 
               suffix: '', 
               icon: Award, 
-              color: 'from-green-500 to-emerald-600' 
+              color: 'from-purple-400 to-pink-500',
+              bgColor: 'bg-gradient-to-br from-purple-50 to-pink-50',
+              borderColor: 'border-purple-200'
             },
           ].map((stat, index) => {
             const Icon = stat.icon;
             return (
               <motion.div
                 key={stat.label}
-                className="stats-card rounded-2xl p-6 text-center"
+                className={`${stat.bgColor} ${stat.borderColor} border-2 rounded-3xl p-8 text-center shadow-lg hover:shadow-xl transition-all duration-300 group`}
                 variants={itemVariants}
+                whileHover={{ scale: 1.05, y: -5 }}
               >
-                <div className={`inline-block p-3 rounded-xl bg-gradient-to-r ${stat.color} text-white mb-4`}>
-                  <Icon className="h-6 w-6" />
-                </div>
                 <motion.div 
-                  className="text-3xl font-bold text-gray-800 mb-2 stats-number"
+                  className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r ${stat.color} text-white mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}
+                  animate={{ 
+                    boxShadow: [
+                      "0 4px 15px rgba(0, 0, 0, 0.1)",
+                      "0 8px 25px rgba(0, 0, 0, 0.15)",
+                      "0 4px 15px rgba(0, 0, 0, 0.1)"
+                    ]
+                  }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  <Icon className="h-8 w-8" />
+                </motion.div>
+                
+                <motion.div 
+                  className="text-4xl font-bold text-gray-800 mb-2"
                   key={stat.value}
-                  initial={{ scale: 1.2 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", stiffness: 300 }}
+                  initial={{ scale: 1.2, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 300, delay: index * 0.1 }}
                 >
                   {stat.value.toLocaleString()}{stat.suffix}
                 </motion.div>
-                <div className="text-gray-600 font-medium">{stat.label}</div>
+                
+                <div className="text-gray-600 font-semibold text-lg">{stat.label}</div>
               </motion.div>
             );
           })}
         </motion.div>
 
-        {/* Level Progress */}
+        {/* Enhanced Level Progress */}
         <motion.div 
-          className="form-card rounded-2xl p-6 mb-8"
+          className="bg-white/80 backdrop-blur-sm border-2 border-purple-200 rounded-3xl p-8 mb-12 shadow-xl"
           variants={itemVariants}
           initial="hidden"
           animate="visible"
+          whileHover={{ scale: 1.02 }}
         >
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-xl font-bold text-gray-800">
-                {achievementsData.userStats.level}
-              </h3>
-              <p className="text-gray-600">
-                Progress to {achievementsData.userStats.nextLevel}
-              </p>
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center space-x-4">
+              <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg">
+                <Crown className="h-8 w-8 text-white" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold text-gray-800">
+                  {achievementsData.userStats.level}
+                </h3>
+                <p className="text-gray-600 text-lg">
+                  Progress to {achievementsData.userStats.nextLevel}
+                </p>
+              </div>
             </div>
             <div className="text-right">
-              <div className="text-2xl font-bold text-purple-600">
+              <motion.div 
+                className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent"
+                animate={{ scale: [1, 1.05, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
                 {achievementsData.userStats.progressToNext}%
-              </div>
-              <div className="text-sm text-gray-500">Complete</div>
+              </motion.div>
+              <div className="text-gray-500 font-medium">Complete</div>
             </div>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-3 mb-2">
+          
+          <div className="relative w-full bg-gray-200 rounded-full h-4 mb-4 overflow-hidden">
             <motion.div
-              className="bg-gradient-to-r from-purple-500 to-pink-500 h-3 rounded-full"
+              className="bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 h-4 rounded-full relative overflow-hidden"
               initial={{ width: 0 }}
               animate={{ width: `${achievementsData.userStats.progressToNext}%` }}
-              transition={{ duration: 1.5, delay: 0.5 }}
-            />
+              transition={{ duration: 2, delay: 0.5, ease: "easeOut" }}
+            >
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent"
+                animate={{ x: ['-100%', '100%'] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              />
+            </motion.div>
+          </div>
+          
+          <div className="flex justify-between text-sm text-gray-500">
+            <span>Current Level</span>
+            <span>Next Level</span>
           </div>
         </motion.div>
 
-        {/* Period & Category Filters */}
-        <div className="flex flex-col md:flex-row gap-4 mb-8">
+        {/* Modern Filter Controls */}
+        <div className="flex flex-col lg:flex-row gap-6 mb-12">
           {/* Period Selection */}
           <motion.div 
-            className="flex bg-white/90 backdrop-blur-sm rounded-2xl p-2 shadow-lg"
+            className="flex bg-white/90 backdrop-blur-sm border-2 border-blue-200 rounded-2xl p-2 shadow-lg"
             variants={itemVariants}
             initial="hidden"
             animate="visible"
@@ -493,15 +589,15 @@ const AchievementsPage = () => {
                 <motion.button
                   key={period.id}
                   onClick={() => setSelectedPeriod(period.id as any)}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-medium transition-all duration-300 ${
+                  className={`flex items-center space-x-3 px-6 py-3 rounded-xl font-semibold transition-all duration-300 ${
                     selectedPeriod === period.id
-                      ? 'bg-gradient-to-r from-yellow-500 to-orange-600 text-white shadow-lg'
-                      : 'text-gray-600 hover:bg-gray-100'
+                      ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg'
+                      : 'text-gray-600 hover:bg-blue-50'
                   }`}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-5 w-5" />
                   <span>{period.label}</span>
                 </motion.button>
               );
@@ -510,7 +606,7 @@ const AchievementsPage = () => {
 
           {/* Category Selection */}
           <motion.div 
-            className="flex flex-wrap gap-2"
+            className="flex flex-wrap gap-3"
             variants={itemVariants}
             initial="hidden"
             animate="visible"
@@ -521,10 +617,10 @@ const AchievementsPage = () => {
                 <motion.button
                   key={category.id}
                   onClick={() => setSelectedCategory(category.id as any)}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-medium transition-all duration-300 ${
+                  className={`flex items-center space-x-2 px-5 py-3 rounded-xl font-semibold transition-all duration-300 border-2 ${
                     selectedCategory === category.id
-                      ? `bg-gradient-to-r ${category.color} text-white shadow-lg`
-                      : 'bg-white/80 text-gray-600 hover:bg-white/90'
+                      ? `bg-gradient-to-r ${category.color} text-white shadow-lg border-transparent`
+                      : 'bg-white/80 text-gray-600 hover:bg-white border-gray-200 hover:border-gray-300'
                   }`}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -537,70 +633,101 @@ const AchievementsPage = () => {
           </motion.div>
         </div>
 
-        {/* Achievements Grid */}
+        {/* Enhanced Achievements Grid */}
         <AnimatePresence mode="wait">
           <motion.div
             key={selectedPeriod + selectedCategory}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
+            exit={{ opacity: 0, y: -30 }}
+            transition={{ duration: 0.4 }}
           >
             {/* Completed Achievements */}
             {filteredAchievements(getCurrentPeriodData().completed).length > 0 && (
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-gray-800 mb-4 flex items-center">
-                  <CheckCircle className="h-6 w-6 text-green-500 mr-2" />
+              <div className="mb-12">
+                <motion.h2 
+                  className="text-3xl font-bold text-gray-800 mb-8 flex items-center"
+                  initial={{ x: -20, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ duration: 0.6 }}
+                >
+                  <div className="w-12 h-12 bg-gradient-to-r from-green-400 to-emerald-500 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                    <CheckCircle className="h-6 w-6 text-white" />
+                  </div>
                   Completed Achievements
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                </motion.h2>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                   {filteredAchievements(getCurrentPeriodData().completed).map((achievement, index) => {
                     const RarityIcon = getRarityIcon(achievement.rarity);
                     return (
                       <motion.div
                         key={achievement.id}
-                        className="achievement-card rounded-2xl p-6 border border-green-200"
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: index * 0.1 }}
+                        className="bg-white/90 backdrop-blur-sm border-2 border-green-200 rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 group relative overflow-hidden"
+                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{ delay: index * 0.1, duration: 0.5 }}
+                        whileHover={{ scale: 1.05, y: -5 }}
                       >
-                        <div className="flex items-center justify-between mb-4">
-                          <div className={`text-4xl achievement-icon ${achievement.rarity ? 'animate-pulse' : ''}`}>
-                            {achievement.icon}
+                        {/* Success Glow Effect */}
+                        <div className="absolute inset-0 bg-gradient-to-r from-green-400/10 to-emerald-400/10 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        
+                        <div className="relative z-10">
+                          <div className="flex items-center justify-between mb-6">
+                            <motion.div 
+                              className="text-5xl"
+                              animate={{ 
+                                rotate: [0, 10, -10, 0],
+                                scale: [1, 1.1, 1]
+                              }}
+                              transition={{ duration: 3, repeat: Infinity }}
+                            >
+                              {achievement.icon}
+                            </motion.div>
+                            
+                            {achievement.rarity && (
+                              <motion.div 
+                                className={`p-3 rounded-2xl bg-gradient-to-r ${getRarityColor(achievement.rarity)} shadow-lg`}
+                                whileHover={{ rotate: 360 }}
+                                transition={{ duration: 0.6 }}
+                              >
+                                <RarityIcon className="h-5 w-5 text-white" />
+                              </motion.div>
+                            )}
                           </div>
-                          {achievement.rarity && (
-                            <div className={`p-2 rounded-full bg-gradient-to-r ${getRarityColor(achievement.rarity)}`}>
-                              <RarityIcon className="h-4 w-4 text-white" />
+                          
+                          <h3 className="text-xl font-bold text-gray-800 mb-3 group-hover:text-green-600 transition-colors duration-300">
+                            {achievement.title}
+                          </h3>
+                          
+                          <p className="text-gray-600 mb-6 leading-relaxed">
+                            {achievement.description}
+                          </p>
+                          
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center space-x-2 bg-green-100 px-4 py-2 rounded-full">
+                              <Sparkles className="h-4 w-4 text-green-600" />
+                              <span className="text-green-700 font-bold">+{achievement.points} points</span>
+                            </div>
+                            <div className="text-sm text-gray-500 font-medium">
+                              {new Date(achievement.completedAt).toLocaleDateString()}
+                            </div>
+                          </div>
+                          
+                          {achievement.co2Saved && (
+                            <div className="flex items-center space-x-2 text-emerald-600 bg-emerald-50 px-3 py-2 rounded-full text-sm font-medium mb-2">
+                              <Leaf className="h-4 w-4" />
+                              <span>{achievement.co2Saved} kg CO₂ saved</span>
+                            </div>
+                          )}
+                          
+                          {achievement.streak && (
+                            <div className="flex items-center space-x-2 text-orange-600 bg-orange-50 px-3 py-2 rounded-full text-sm font-medium">
+                              <Flame className="h-4 w-4" />
+                              <span>{achievement.streak} day streak</span>
                             </div>
                           )}
                         </div>
-                        
-                        <h3 className="text-lg font-bold text-gray-800 mb-2">
-                          {achievement.title}
-                        </h3>
-                        <p className="text-gray-600 mb-3 text-sm">
-                          {achievement.description}
-                        </p>
-                        
-                        <div className="flex items-center justify-between">
-                          <div className="text-sm text-green-600 font-medium">
-                            +{achievement.points} points
-                          </div>
-                          <div className="text-xs text-gray-500">
-                            {new Date(achievement.completedAt).toLocaleDateString()}
-                          </div>
-                        </div>
-                        
-                        {achievement.co2Saved && (
-                          <div className="mt-2 text-xs text-emerald-600">
-                            🌱 {achievement.co2Saved} kg CO₂ saved
-                          </div>
-                        )}
-                        {achievement.streak && (
-                          <div className="mt-2 text-xs text-orange-600">
-                            🔥 {achievement.streak} day streak
-                          </div>
-                        )}
                       </motion.div>
                     );
                   })}
@@ -611,67 +738,112 @@ const AchievementsPage = () => {
             {/* Pending Achievements */}
             {filteredAchievements(getCurrentPeriodData().pending).length > 0 && (
               <div>
-                <h2 className="text-2xl font-bold text-gray-800 mb-4 flex items-center">
-                  <Timer className="h-6 w-6 text-orange-500 mr-2" />
+                <motion.h2 
+                  className="text-3xl font-bold text-gray-800 mb-8 flex items-center"
+                  initial={{ x: -20, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ duration: 0.6, delay: 0.2 }}
+                >
+                  <div className="w-12 h-12 bg-gradient-to-r from-orange-400 to-red-500 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                    <Timer className="h-6 w-6 text-white" />
+                  </div>
                   In Progress
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                </motion.h2>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                   {filteredAchievements(getCurrentPeriodData().pending).map((achievement, index) => {
                     const RarityIcon = getRarityIcon(achievement.rarity);
+                    const progressPercentage = achievement.progress && achievement.target 
+                      ? (achievement.progress / achievement.target) * 100 
+                      : 0;
+                    
                     return (
                       <motion.div
                         key={achievement.id}
-                        className="hover-card rounded-2xl p-6 border border-gray-200"
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: index * 0.1 }}
+                        className="bg-white/90 backdrop-blur-sm border-2 border-orange-200 rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 group relative overflow-hidden"
+                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{ delay: index * 0.1, duration: 0.5 }}
+                        whileHover={{ scale: 1.05, y: -5 }}
                       >
-                        <div className="flex items-center justify-between mb-4">
-                          <div className="text-4xl opacity-70">
-                            {achievement.icon}
+                        {/* Progress Glow Effect */}
+                        <div className="absolute inset-0 bg-gradient-to-r from-orange-400/10 to-yellow-400/10 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        
+                        <div className="relative z-10">
+                          <div className="flex items-center justify-between mb-6">
+                            <motion.div 
+                              className="text-5xl opacity-80 group-hover:opacity-100 transition-opacity duration-300"
+                              animate={{ 
+                                scale: [1, 1.05, 1]
+                              }}
+                              transition={{ duration: 2, repeat: Infinity }}
+                            >
+                              {achievement.icon}
+                            </motion.div>
+                            
+                            {achievement.rarity && (
+                              <motion.div 
+                                className={`p-3 rounded-2xl bg-gradient-to-r ${getRarityColor(achievement.rarity)} opacity-80 shadow-lg`}
+                                whileHover={{ rotate: 360, opacity: 1 }}
+                                transition={{ duration: 0.6 }}
+                              >
+                                <RarityIcon className="h-5 w-5 text-white" />
+                              </motion.div>
+                            )}
                           </div>
-                          {achievement.rarity && (
-                            <div className={`p-2 rounded-full bg-gradient-to-r ${getRarityColor(achievement.rarity)} opacity-70`}>
-                              <RarityIcon className="h-4 w-4 text-white" />
+                          
+                          <h3 className="text-xl font-bold text-gray-800 mb-3 group-hover:text-orange-600 transition-colors duration-300">
+                            {achievement.title}
+                          </h3>
+                          
+                          <p className="text-gray-600 mb-6 leading-relaxed">
+                            {achievement.description}
+                          </p>
+                          
+                          {achievement.progress !== undefined && achievement.target && (
+                            <div className="mb-6">
+                              <div className="flex justify-between items-center mb-3">
+                                <span className="text-gray-600 font-medium">Progress</span>
+                                <span className="font-bold text-gray-800">
+                                  {achievement.progress}/{achievement.target}
+                                </span>
+                              </div>
+                              
+                              <div className="relative w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                                <motion.div
+                                  className="bg-gradient-to-r from-orange-400 via-yellow-500 to-red-500 h-3 rounded-full relative overflow-hidden"
+                                  initial={{ width: 0 }}
+                                  animate={{ width: `${progressPercentage}%` }}
+                                  transition={{ duration: 1.5, delay: index * 0.1, ease: "easeOut" }}
+                                >
+                                  <motion.div
+                                    className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent"
+                                    animate={{ x: ['-100%', '100%'] }}
+                                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                                  />
+                                </motion.div>
+                              </div>
+                              
+                              <div className="text-center mt-2">
+                                <span className="text-sm font-bold text-orange-600">
+                                  {Math.round(progressPercentage)}% Complete
+                                </span>
+                              </div>
                             </div>
                           )}
-                        </div>
-                        
-                        <h3 className="text-lg font-bold text-gray-800 mb-2">
-                          {achievement.title}
-                        </h3>
-                        <p className="text-gray-600 mb-3 text-sm">
-                          {achievement.description}
-                        </p>
-                        
-                        {achievement.progress !== undefined && achievement.target && (
-                          <div className="mb-3">
-                            <div className="flex justify-between text-sm mb-1">
-                              <span className="text-gray-600">Progress</span>
-                              <span className="font-medium">
-                                {achievement.progress}/{achievement.target}
-                              </span>
+                          
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-2 bg-blue-100 px-4 py-2 rounded-full">
+                              <Target className="h-4 w-4 text-blue-600" />
+                              <span className="text-blue-700 font-bold">+{achievement.points} points</span>
                             </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2">
-                              <motion.div
-                                className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full"
-                                initial={{ width: 0 }}
-                                animate={{ width: `${(achievement.progress / achievement.target) * 100}%` }}
-                                transition={{ duration: 1, delay: index * 0.1 }}
-                              />
-                            </div>
+                            
+                            {achievement.deadline && (
+                              <div className="text-sm text-gray-500 font-medium">
+                                Due: {new Date(achievement.deadline).toLocaleTimeString()}
+                              </div>
+                            )}
                           </div>
-                        )}
-                        
-                        <div className="flex items-center justify-between">
-                          <div className="text-sm text-blue-600 font-medium">
-                            +{achievement.points} points
-                          </div>
-                          {achievement.deadline && (
-                            <div className="text-xs text-gray-500">
-                              Due: {new Date(achievement.deadline).toLocaleTimeString()}
-                            </div>
-                          )}
                         </div>
                       </motion.div>
                     );

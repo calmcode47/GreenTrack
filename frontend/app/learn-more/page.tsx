@@ -203,280 +203,409 @@ export default function LearnMore() {
   };
 
   return (
-    <main ref={containerRef} className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
-      {/* Enhanced Dynamic Background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        {/* Animated gradient background */}
-        <motion.div
-          className="absolute inset-0"
-          animate={{
-            background: [
-              'radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.1) 0%, transparent 50%)',
-              'radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 50%)',
-              'radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 50%)',
-              'radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.1) 0%, transparent 50%)',
-            ]
-          }}
-          transition={{
-            ...smoothTransition,
-            duration: 8
-          }}
-        />
-
-        {/* Floating 3D particles */}
-        {[...Array(20)].map((_, i) => (  // Reduced number of particles
-          <motion.div
-            key={`particle-3d-${i}`}
-            className="absolute w-2 h-2"
-            style={{
-              background: `rgba(${Math.random() * 200 + 55}, ${Math.random() * 200 + 55}, ${Math.random() * 200 + 55}, 0.3)`,
-              backdropFilter: 'blur(8px)',
-              borderRadius: '50%',
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              x: [0, Math.random() * 200 - 100],
-              y: [0, Math.random() * 200 - 100],
-              scale: [1, Math.random() * 1.5 + 1],  // Reduced scale range
-              opacity: [0.2, 0.6, 0.2],  // Reduced opacity range
-            }}
-            transition={{
-              ...smoothTransition,
-              duration: 12 + i * 2,
-              delay: i * 0.5
-            }}
-          />
-        ))}
-
-        {/* Interactive light beams */}
-        {[...Array(3)].map((_, i) => (  // Reduced number of beams
-          <motion.div
-            key={`beam-${i}`}
-            className="absolute w-px h-[500px] bg-gradient-to-b from-transparent via-white to-transparent opacity-20"
-            style={{
-              left: `${30 + i * 20}%`,
-            }}
-            animate={{
-              y: [-1000, 1000],
-              opacity: [0, 0.15, 0],  // Reduced opacity
-            }}
-            transition={{
-              ...smoothTransition,
-              duration: 10 + i * 2,
-              delay: i * 2
-            }}
-          />
-        ))}
-
-        {/* Glowing orbs */}
-        {[...Array(5)].map((_, i) => (  // Reduced number of orbs
-          <motion.div
-            key={`orb-${i}`}
-            className="absolute rounded-full"
-            style={{
-              background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%)',
-              width: `${200 + Math.random() * 200}px`,  // Reduced size range
-              height: `${200 + Math.random() * 200}px`,
-              filter: 'blur(40px)',  // Reduced blur
-            }}
-            animate={{
-              x: [0, Math.random() * 50 - 25],  // Reduced movement range
-              y: [0, Math.random() * 50 - 25],
-              scale: [1, 1.1, 1],  // Reduced scale range
-            }}
-            transition={{
-              ...smoothTransition,
-              duration: 15 + i * 2
-            }}
-          />
-        ))}
-
-        {/* Animated mesh grid */}
-        <div 
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)',
-            backgroundSize: '50px 50px',
-          }}
-        >
-          <motion.div
-            className="w-full h-full"
-            animate={{
-              scale: [1, 1.1, 1],
-              rotate: [0, 5, 0],
-            }}
-            transition={{
-              duration: 20,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-          />
+    <main ref={containerRef} className="min-h-screen relative overflow-hidden">
+      {/* Professional Corporate Background */}
+      <div className="fixed inset-0 bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800">
+        {/* Subtle Grid Pattern */}
+        <div className="absolute inset-0 opacity-[0.02]">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `
+              linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px)
+            `,
+            backgroundSize: '50px 50px'
+          }} />
         </div>
 
-        {/* Subtle wave effect */}
-        <motion.div
-          className="absolute bottom-0 left-0 right-0 h-96 bg-gradient-to-t from-black/20 to-transparent"
-          animate={{
-            y: [0, 20, 0],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
+        {/* Professional Geometric Elements */}
+        {[...Array(8)].map((_, i) => (
+          <motion.div
+            key={`geo-${i}`}
+            className="absolute opacity-5"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              width: `${60 + Math.random() * 40}px`,
+              height: `${60 + Math.random() * 40}px`,
+            }}
+            animate={{
+              rotate: [0, 360],
+              scale: [1, 1.2, 1],
+            }}
+            transition={{
+              duration: 20 + Math.random() * 10,
+              repeat: Infinity,
+              delay: i * 2,
+              ease: "linear"
+            }}
+          >
+            <div className={`w-full h-full ${
+              i % 3 === 0 ? 'bg-blue-500/20 rounded-lg' :
+              i % 3 === 1 ? 'bg-indigo-500/20 rounded-full' :
+              'bg-purple-500/20 rotate-45 rounded-lg'
+            }`} />
+          </motion.div>
+        ))}
+
+        {/* Subtle Light Rays */}
+        {[...Array(6)].map((_, i) => (
+          <motion.div
+            key={`ray-${i}`}
+            className="absolute w-px opacity-10"
+            style={{
+              left: `${10 + i * 15}%`,
+              top: '0%',
+              height: '100%',
+              background: `linear-gradient(to bottom, rgba(59, 130, 246, 0.3), transparent 70%)`
+            }}
+            animate={{
+              opacity: [0.05, 0.15, 0.05],
+              scaleX: [0.5, 1.5, 0.5],
+            }}
+            transition={{
+              duration: 4 + i * 0.5,
+              repeat: Infinity,
+              delay: i * 0.5,
+              ease: "easeInOut"
+            }}
+          />
+        ))}
+
+        {/* Professional Gradient Orbs */}
+        {[...Array(3)].map((_, i) => (
+          <motion.div
+            key={`orb-${i}`}
+            className="absolute rounded-full blur-3xl opacity-5"
+            style={{
+              width: `${200 + Math.random() * 100}px`,
+              height: `${200 + Math.random() * 100}px`,
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              background: [
+                'radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent)',
+                'radial-gradient(circle, rgba(99, 102, 241, 0.3), transparent)',
+                'radial-gradient(circle, rgba(139, 92, 246, 0.3), transparent)'
+              ][i % 3]
+            }}
+            animate={{
+              x: [0, 100, -50, 0],
+              y: [0, -80, 60, 0],
+              scale: [1, 1.2, 0.8, 1],
+            }}
+            transition={{
+              duration: 20 + i * 5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: i * 3
+            }}
+          />
+        ))}
       </div>
 
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center px-4">
+      {/* Professional Hero Section */}
+      <section className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden">
+        {/* Professional Live Background Elements */}
+        <div className="absolute inset-0 pointer-events-none">
+          {/* Floating Data Points */}
+          {[...Array(12)].map((_, i) => (
+            <motion.div
+              key={`data-${i}`}
+              className="absolute w-3 h-3 bg-gradient-to-r from-blue-400/30 to-purple-400/30 rounded-full"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+              }}
+              animate={{
+                y: [0, -50, 0],
+                x: [0, Math.sin(i) * 20, 0],
+                opacity: [0.3, 0.8, 0.3],
+                scale: [0.8, 1.2, 0.8],
+              }}
+              transition={{
+                duration: 6 + Math.random() * 4,
+                repeat: Infinity,
+                delay: i * 0.5,
+                ease: "easeInOut"
+              }}
+            />
+          ))}
+
+          {/* Professional Network Lines */}
+          {[...Array(6)].map((_, i) => (
+            <motion.div
+              key={`line-${i}`}
+              className="absolute h-px bg-gradient-to-r from-transparent via-blue-400/20 to-transparent"
+              style={{
+                left: `${10 + i * 15}%`,
+                top: `${20 + Math.random() * 60}%`,
+                width: `${100 + Math.random() * 200}px`,
+                transform: `rotate(${Math.random() * 45}deg)`,
+              }}
+              animate={{
+                opacity: [0.1, 0.4, 0.1],
+                scaleX: [0.5, 1.2, 0.5],
+              }}
+              transition={{
+                duration: 4 + i * 0.5,
+                repeat: Infinity,
+                delay: i * 0.8,
+                ease: "easeInOut"
+              }}
+            />
+          ))}
+
+          {/* Pulsing Nodes */}
+          {[...Array(8)].map((_, i) => (
+            <motion.div
+              key={`node-${i}`}
+              className="absolute w-4 h-4 border-2 border-purple-400/40 rounded-full"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+              }}
+              animate={{
+                scale: [1, 1.5, 1],
+                borderColor: [
+                  'rgba(147, 51, 234, 0.4)',
+                  'rgba(59, 130, 246, 0.6)',
+                  'rgba(147, 51, 234, 0.4)'
+                ],
+              }}
+              transition={{
+                duration: 3 + Math.random() * 2,
+                repeat: Infinity,
+                delay: i * 0.4,
+                ease: "easeInOut"
+              }}
+            />
+          ))}
+
+          {/* Floating Icons */}
+          {[
+            { icon: '💡', delay: 0 },
+            { icon: '🌱', delay: 1 },
+            { icon: '📊', delay: 2 },
+            { icon: '🎯', delay: 3 },
+            { icon: '⚡', delay: 4 },
+            { icon: '🔬', delay: 5 }
+          ].map((item, i) => (
+            <motion.div
+              key={`float-icon-${i}`}
+              className="absolute text-2xl opacity-20"
+              style={{
+                left: `${15 + i * 12}%`,
+                top: `${20 + Math.random() * 60}%`,
+              }}
+              animate={{
+                y: [0, -20, 0],
+                rotate: [0, 10, -10, 0],
+                opacity: [0.2, 0.4, 0.2],
+              }}
+              transition={{
+                duration: 8 + Math.random() * 4,
+                repeat: Infinity,
+                delay: item.delay,
+                ease: "easeInOut"
+              }}
+            >
+              {item.icon}
+            </motion.div>
+          ))}
+        </div>
+
         <motion.div 
-          className="text-center max-w-6xl mx-auto"
+          className="text-center max-w-8xl mx-auto relative z-10"
           style={{ y: textY }}
           variants={containerVariants}
           initial="hidden"
           animate="visible"
         >
-          {/* Floating badges */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            {['🌱', '����', '⚡', '🎯', '🚀', '💡', '🏆', '❤️'].map((emoji, i) => (
-              <motion.div
-                key={i}
-                className="absolute text-6xl"
-                style={{
-                  left: `${10 + Math.random() * 80}%`,
-                  top: `${10 + Math.random() * 80}%`,
-                }}
-                animate={{
-                  y: [0, -30, 0],
-                  rotate: [0, 360],
-                  scale: [0.8, 1.3, 0.8]
-                }}
-                transition={{
-                  duration: 8 + i * 2,
-                  repeat: Infinity,
-                  delay: i * 0.8,
-                  ease: "easeInOut"
-                }}
-              >
-                {emoji}
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Main title with spectacular animation */}
+          
+          {/* Professional Corporate Logo */}
           <motion.div
-            className="relative z-10 mb-8"
+            className="relative mb-12"
+            variants={itemVariants}
+          >
+            <motion.div
+              className="inline-flex items-center justify-center w-24 h-24 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 shadow-xl mb-6 relative overflow-hidden"
+              animate={{ 
+                boxShadow: [
+                  "0 0 30px rgba(59, 130, 246, 0.3)",
+                  "0 0 50px rgba(99, 102, 241, 0.4)",
+                  "0 0 30px rgba(59, 130, 246, 0.3)"
+                ]
+              }}
+              transition={{ 
+                boxShadow: { duration: 3, repeat: Infinity }
+              }}
+              whileHover={{ scale: 1.05 }}
+            >
+              <Globe className="h-12 w-12 text-white relative z-10" />
+              
+              {/* Subtle professional glow */}
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-2xl"
+                animate={{ 
+                  opacity: [0.3, 0.6, 0.3]
+                }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+            </motion.div>
+          </motion.div>
+          
+          {/* Professional Main Title */}
+          <motion.div
+            className="relative z-10 mb-16"
             variants={itemVariants}
           >
             <motion.h1
-              className="text-3xl md:text-4xl lg:text-5xl font-black mb-8 leading-none"
-              style={{
-                background: 'linear-gradient(135deg, #8B5CF6 0%, #3B82F6 25%, #06B6D4 50%, #10B981 75%, #F59E0B 100%)',
-                backgroundClip: 'text',
-                WebkitBackgroundClip: 'text',
-                color: 'transparent',
-                backgroundSize: '400% 400%'
-              }}
-              animate={{ 
-                backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
-              }}
-              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+              className="text-5xl md:text-7xl lg:text-8xl font-bold mb-8 leading-tight text-white"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
             >
               <motion.span
-                className="block"
-                animate={{
-                  textShadow: [
-                    '0 0 20px rgba(139, 92, 246, 0.5)',
-                    '0 0 40px rgba(59, 130, 246, 0.8)',
-                    '0 0 60px rgba(6, 182, 212, 0.6)',
-                    '0 0 40px rgba(16, 185, 129, 0.8)',
-                    '0 0 20px rgba(139, 92, 246, 0.5)'
-                  ]
-                }}
-                transition={{ duration: 4, repeat: Infinity }}
+                className="block relative bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1, delay: 0.2 }}
               >
                 GreenTrack
               </motion.span>
               <motion.span 
-                className="block text-2xl md:text-3xl lg:text-4xl mt-4 bg-gradient-to-r from-white via-gray-200 to-white bg-clip-text text-transparent"
-                animate={{ opacity: [0.8, 1, 0.8] }}
-                transition={{ duration: 3, repeat: Infinity }}
+                className="block text-3xl md:text-4xl lg:text-5xl mt-4 font-light text-gray-300"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1, delay: 0.4 }}
               >
-                Reimagined
+                Enterprise Sustainability Platform
               </motion.span>
             </motion.h1>
           </motion.div>
           
-          <motion.p 
-            className="text-lg md:text-xl lg:text-2xl text-gray-300 mb-12 max-w-5xl mx-auto leading-relaxed font-light"
+          {/* Professional Description */}
+          <motion.div
+            className="mb-20"
             variants={itemVariants}
           >
-            The future of 
-            <motion.span 
-              className="font-bold bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent mx-3"
-              animate={{ scale: [1, 1.05, 1] }}
-              transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
+            <motion.p 
+              className="text-xl md:text-2xl text-gray-300 mb-12 max-w-4xl mx-auto leading-relaxed"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.6 }}
             >
-              sustainability tracking
-            </motion.span> 
-            is here. Experience carbon footprint monitoring like never before with 
-            <motion.span 
-              className="font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mx-3"
-              animate={{ scale: [1, 1.05, 1] }}
-              transition={{ duration: 2, repeat: Infinity, delay: 1 }}
-            >
-              AI-powered insights
-            </motion.span>
-            and immersive visualizations.
-          </motion.p>
+              Transform your organization's environmental impact with our comprehensive sustainability platform. 
+              Powered by advanced AI and real-time analytics, GreenTrack delivers actionable insights 
+              to drive meaningful change across your entire enterprise.
+            </motion.p>
 
-          {/* CTA Buttons */}
+            {/* Professional Feature Highlights */}
+            <motion.div 
+              className="flex flex-wrap justify-center gap-4 mb-16"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.8 }}
+            >
+              {[
+                { icon: Brain, text: "AI-Powered Analytics" },
+                { icon: Globe, text: "Global Compliance" },
+                { icon: BarChart3, text: "Real-Time Reporting" },
+                { icon: Shield, text: "Enterprise Security" }
+              ].map((feature, index) => (
+                <motion.div
+                  key={feature.text}
+                  className="flex items-center space-x-3 px-6 py-3 bg-white/10 backdrop-blur-sm rounded-full border border-white/20 hover:border-white/40 transition-all duration-300"
+                  whileHover={{ scale: 1.05, y: -2 }}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, delay: 1 + index * 0.1 }}
+                >
+                  <feature.icon className="h-5 w-5 text-blue-400" />
+                  <span className="text-white font-medium">{feature.text}</span>
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.div>
+
+          {/* Professional CTA Buttons */}
           <motion.div 
-            className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16"
-            variants={itemVariants}
+            className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-24"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1.2 }}
           >
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <motion.div 
+              whileHover={{ scale: 1.05 }} 
+              whileTap={{ scale: 0.95 }}
+            >
               <Link 
                 href="/register" 
-                className="group relative px-12 py-6 bg-gradient-to-r from-emerald-600 via-teal-600 to-green-600 text-white font-bold rounded-3xl text-2xl shadow-2xl overflow-hidden inline-block"
+                className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl text-lg shadow-lg hover:shadow-xl transition-all duration-300"
               >
-                <motion.div>
-                  <span className="relative z-10 flex items-center">
-                    <Rocket className="h-8 w-8 mr-3 group-hover:animate-bounce" />
-                    Start Your Journey
-                    <Sparkles className="h-6 w-6 ml-3 group-hover:animate-spin" />
-                  </span>
-                </motion.div>
+                <Rocket className="h-5 w-5 mr-2" />
+                Get Started
+                <ArrowRight className="h-5 w-5 ml-2" />
               </Link>
             </motion.div>
             
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <motion.div 
+              whileHover={{ scale: 1.05 }} 
+              whileTap={{ scale: 0.95 }}
+            >
               <Link href="/dashboard">
-                <button className="group relative px-12 py-6 bg-white/10 backdrop-blur-xl text-white font-bold rounded-3xl text-2xl shadow-2xl border-2 border-white/20 hover:border-white/40 transition-all duration-500">
-                  <span className="flex items-center">
-                    <Play className="h-8 w-8 mr-3 group-hover:translate-x-1 transition-transform duration-300" />
-                    Explore Demo
-                    <ChevronRight className="h-6 w-6 ml-3 group-hover:translate-x-2 transition-transform duration-300" />
-                  </span>
+                <button className="inline-flex items-center px-8 py-4 bg-white/10 backdrop-blur-sm text-white font-semibold rounded-xl text-lg border border-white/20 hover:border-white/40 transition-all duration-300">
+                  <Play className="h-5 w-5 mr-2" />
+                  View Demo
                 </button>
               </Link>
             </motion.div>
           </motion.div>
 
-          {/* Scroll indicator */}
+          {/* Professional Stats Preview */}
           <motion.div
-            className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+            className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-20"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1.4 }}
+          >
+            {[
+              { value: "2.5M+", label: "CO₂ Reduced", icon: Leaf },
+              { value: "500K+", label: "Active Users", icon: Users },
+              { value: "195", label: "Countries", icon: Globe },
+              { value: "99.7%", label: "Accuracy", icon: Target }
+            ].map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                className="text-center bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all duration-300"
+                whileHover={{ scale: 1.05, y: -5 }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 1.6 + index * 0.1 }}
+              >
+                <stat.icon className="h-8 w-8 text-blue-400 mx-auto mb-3" />
+                <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
+                <div className="text-gray-400 text-sm">{stat.label}</div>
+              </motion.div>
+            ))}
+          </motion.div>
+
+          {/* Professional Scroll Indicator */}
+          <motion.div
+            className="absolute bottom-16 left-1/2 transform -translate-x-1/2"
             animate={{ y: [0, 10, 0] }}
             transition={{ duration: 2, repeat: Infinity }}
           >
             <div className="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center">
               <motion.div
                 className="w-1 h-3 bg-white/60 rounded-full mt-2"
-                animate={{ y: [0, 12, 0] }}
+                animate={{ 
+                  y: [0, 12, 0],
+                  opacity: [1, 0.3, 1]
+                }}
                 transition={{ duration: 2, repeat: Infinity }}
               />
             </div>
+            <p className="text-white/60 text-sm mt-3 text-center">Scroll to explore</p>
           </motion.div>
         </motion.div>
       </section>
