@@ -22,7 +22,7 @@ from sqlalchemy.pool import NullPool
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql+asyncpg://postgres:postgres@localhost:5432/postgres",
+    "sqlite+aiosqlite:///./greentrack.db",
 )
 
 # Connection pool tuning
@@ -62,31 +62,37 @@ class Base(DeclarativeBase):
 
 def _engine_options() -> dict:
     """
-    Defaults favor reliability in production:
-    - pool_pre_ping: detect and drop dead connections
-    - pool_recycle: avoid reusing connections beyond DB idle timeouts
-    - server_settings: set statement_timeout and application_name at the DB level
-    - command_timeout: driver-side timeout (asyncpg)
+    Database engine options that work with both SQLite and PostgreSQL
     """
     pool_kwargs = {
         "pool_pre_ping": True,
-        "pool_recycle": DB_POOL_RECYCLE_S,
         "echo": DB_ECHO,
-        "connect_args": {
-            # asyncpg specifics
-            "command_timeout": DB_COMMAND_TIMEOUT_S,
-            "server_settings": {
-                "application_name": DB_APP_NAME,
-                "statement_timeout": str(DB_STATEMENT_TIMEOUT_MS),
-            },
-        },
     }
-    if DB_USE_NULLPOOL:
-        # Recommended when using PgBouncer in transaction mode
-        pool_kwargs["poolclass"] = NullPool
+    
+    # SQLite-specific configuration
+    if "sqlite" in DATABASE_URL:
+        pool_kwargs["connect_args"] = {
+            "check_same_thread": False,  # Allow SQLite to be used across threads
+        }
     else:
-        pool_kwargs["pool_size"] = DB_POOL_SIZE
-        pool_kwargs["max_overflow"] = DB_MAX_OVERFLOW
+        # PostgreSQL-specific configuration
+        pool_kwargs.update({
+            "pool_recycle": DB_POOL_RECYCLE_S,
+            "connect_args": {
+                "command_timeout": DB_COMMAND_TIMEOUT_S,
+                "server_settings": {
+                    "application_name": DB_APP_NAME,
+                    "statement_timeout": str(DB_STATEMENT_TIMEOUT_MS),
+                },
+            },
+        })
+        
+        if DB_USE_NULLPOOL:
+            pool_kwargs["poolclass"] = NullPool
+        else:
+            pool_kwargs["pool_size"] = DB_POOL_SIZE
+            pool_kwargs["max_overflow"] = DB_MAX_OVERFLOW
+    
     return pool_kwargs
 
 

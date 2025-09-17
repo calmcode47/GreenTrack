@@ -8,6 +8,8 @@ import asyncio
 import json
 from contextlib import asynccontextmanager
 from typing import AsyncIterator, Optional, Dict, Any, List, Union
+from datetime import datetime, timedelta
+import uuid
 
 from fastapi import (
     FastAPI, 
@@ -20,7 +22,8 @@ from fastapi import (
     Body, 
     Form,
     WebSocket,
-    WebSocketDisconnect
+    WebSocketDisconnect,
+    Path
 )
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, JSONResponse
@@ -29,7 +32,6 @@ from pydantic import BaseModel, Field, ValidationError, EmailStr
 from pydantic_settings import BaseSettings
 from sqlalchemy import text, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from datetime import timedelta
 
 # Import authentication module
 from auth import (
@@ -45,8 +47,10 @@ from auth import (
 )
 
 # Local modules
-from db import get_session, init_db, close_db, ping_db
+from db import get_session, init_db, close_db, ping_db, Base, engine
 from ai_client import AIClient, AIClientConfig, Provider
+from database_service import DatabaseService, init_sample_data
+from models import User as DBUser, CarbonFootprint, Achievement, Challenge, CommunityPost
 
 # ----------------------------
 # Settings
@@ -81,7 +85,13 @@ settings = Settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Startup
-    await init_db()
+    await init_db(create=True)  # Create tables if they don't exist
+    
+    # Initialize sample data
+    from db import session_scope
+    async with session_scope() as session:
+        from database_service import init_sample_data as db_init_sample_data
+        await db_init_sample_data(session)
     
     # Initialize AI client
     app.state.ai_client = AIClient(
@@ -98,7 +108,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await close_db()
 
 app = FastAPI(
-    title="GreenBudget Backend",
+    title="GreenTrack Backend",
     description="Privacy-first carbon footprint calculator with explainable recommendations.",
     version="0.4.0",
     lifespan=lifespan,
@@ -156,13 +166,146 @@ app.add_middleware(
 # limiter = FastAPILimiter(key_func=lambda: "global")
 
 # ----------------------------
-# Models
+# Models - Frontend Compatible
 # ----------------------------
 
+# Base API Response wrapper
+class ApiResponse(BaseModel):
+    data: Any
+    status: int = 200
+    message: str = "Success"
+    success: bool = True
+
+class PaginatedResponse(BaseModel):
+    data: List[Any]
+    total: int
+    page: int
+    limit: int
+    hasNext: bool
+    hasPrev: bool
+
+# User Models
+class UserSettings(BaseModel):
+    notifications: bool = True
+    darkMode: bool = False
+    language: str = "en"
+    units: str = "metric"  # metric or imperial
+    privacy: str = "public"  # public, private, friends
+
+class Achievement(BaseModel):
+    id: str
+    title: str
+    description: str
+    icon: str
+    category: str
+    points: int
+    rarity: str = "common"  # common, rare, epic, legendary
+    unlockedAt: Optional[str] = None
+    progress: Optional[Dict[str, Any]] = None
+
+class UserProfile(BaseModel):
+    id: str
+    name: str
+    email: str
+    avatar: Optional[str] = None
+    settings: UserSettings
+    achievements: List[Achievement] = []
+    totalPoints: int = 0
+    level: str = "Beginner"
+    joinedAt: str
+    lastActive: str
+
 class UserCreate(BaseModel):
+    name: str
     email: str
     password: str
-    full_name: Optional[str] = None
+
+class UserLogin(BaseModel):
+    email: str
+    password: str
+
+# Carbon Footprint Models
+class CarbonFootprintData(BaseModel):
+    id: str
+    userId: str
+    date: str
+    categories: Dict[str, float]
+    total: float
+    recommendations: List[str] = []
+    comparisonData: Optional[Dict[str, float]] = None
+
+class FootprintSubmission(BaseModel):
+    categories: Dict[str, float]
+    date: Optional[str] = None
+
+# Gamification Models
+class Challenge(BaseModel):
+    id: str
+    title: str
+    description: str
+    category: str
+    difficulty: str = "easy"  # easy, medium, hard
+    points: int
+    duration: int  # in days
+    participants: int = 0
+    startDate: str
+    endDate: str
+    requirements: List[str] = []
+    rewards: List[str] = []
+    status: str = "active"  # active, completed, expired
+
+class LeaderboardEntry(BaseModel):
+    rank: int
+    userId: str
+    userName: str
+    userAvatar: str = ""
+    points: int
+    level: str
+    achievements: int
+    location: str = ""
+    streak: int = 0
+
+# Community Models
+class CommunityPost(BaseModel):
+    id: str
+    userId: str
+    userName: str
+    userAvatar: str = ""
+    content: str
+    images: List[str] = []
+    type: str = "tip"  # tip, achievement, question, celebration
+    likes: int = 0
+    comments: int = 0
+    shares: int = 0
+    createdAt: str
+    tags: List[str] = []
+    location: Optional[str] = None
+
+class PostCreate(BaseModel):
+    content: str
+    type: str = "tip"
+    images: List[str] = []
+    tags: List[str] = []
+    location: Optional[str] = None
+
+class CommentCreate(BaseModel):
+    content: str
+
+# Legacy Models (keeping for backward compatibility)
+class ConsumptionData(BaseModel):
+    electricity: float
+    gas: float
+    oil: float
+    car_mileage: float
+    short_flights: int
+    long_flights: int
+    recycle_paper: bool
+    recycle_metal: bool
+
+class CalculateResponse(BaseModel):
+    footprint: float
+    savings: float
+    recommendations: List[str]
 
 class AIRequest(BaseModel):
     prompt: str = Field(..., min_length=1)
@@ -180,21 +323,6 @@ class ChartDataset(BaseModel):
 class ChartData(BaseModel):
     labels: List[str]
     datasets: List[ChartDataset]
-
-class ConsumptionData(BaseModel):
-    electricity: float
-    gas: float
-    oil: float
-    car_mileage: float
-    short_flights: int
-    long_flights: int
-    recycle_paper: bool
-    recycle_metal: bool
-
-class CalculateResponse(BaseModel):
-    footprint: float
-    savings: float
-    recommendations: List[str]
 
 # ----------------------------
 # Routes
@@ -467,6 +595,799 @@ async def get_user_history(
     ]
     
     return HistoryResponse(history=history_entries)
+
+# ----------------------------
+# Frontend Compatible API Endpoints
+# ----------------------------
+
+# In-memory storage for demo (replace with database in production)
+users_db: Dict[str, UserProfile] = {}
+footprints_db: Dict[str, List[CarbonFootprintData]] = {}
+achievements_db: List[Achievement] = []
+challenges_db: List[Challenge] = []
+posts_db: List[CommunityPost] = []
+leaderboard_db: List[LeaderboardEntry] = []
+
+# Initialize sample data
+def init_sample_data():
+    """Initialize sample data for demo purposes"""
+    global achievements_db, challenges_db, posts_db, leaderboard_db
+    
+    # Sample achievements
+    achievements_db = [
+        Achievement(
+            id="ach_1",
+            title="First Steps",
+            description="Complete your first carbon footprint calculation",
+            icon="🌱",
+            category="Getting Started",
+            points=10,
+            rarity="common"
+        ),
+        Achievement(
+            id="ach_2", 
+            title="Eco Warrior",
+            description="Reduce your carbon footprint by 20%",
+            icon="⚔️",
+            category="Reduction",
+            points=50,
+            rarity="rare"
+        ),
+        Achievement(
+            id="ach_3",
+            title="Green Streak",
+            description="Log your footprint for 7 consecutive days",
+            icon="🔥",
+            category="Consistency",
+            points=25,
+            rarity="common"
+        )
+    ]
+    
+    # Sample challenges
+    challenges_db = [
+        Challenge(
+            id="ch_1",
+            title="Car-Free Week",
+            description="Avoid using personal vehicles for one week",
+            category="Transportation",
+            difficulty="medium",
+            points=100,
+            duration=7,
+            participants=1250,
+            startDate=datetime.now().isoformat(),
+            endDate=(datetime.now() + timedelta(days=7)).isoformat(),
+            requirements=["No personal car usage", "Use public transport or bike"],
+            rewards=["Eco Warrior badge", "100 points"],
+            status="active"
+        ),
+        Challenge(
+            id="ch_2",
+            title="Plant-Based Month",
+            description="Eat only plant-based meals for 30 days",
+            category="Food",
+            difficulty="hard",
+            points=300,
+            duration=30,
+            participants=850,
+            startDate=datetime.now().isoformat(),
+            endDate=(datetime.now() + timedelta(days=30)).isoformat(),
+            requirements=["No meat or dairy", "Track all meals"],
+            rewards=["Plant Hero badge", "300 points", "Special recognition"],
+            status="active"
+        )
+    ]
+    
+    # Sample community posts
+    posts_db = [
+        CommunityPost(
+            id="post_1",
+            userId="user_1",
+            userName="Sarah Green",
+            userAvatar="👩‍🌾",
+            content="Just completed my first week of cycling to work! Saved 15kg of CO2 and feeling great! 🚴‍♀️",
+            type="achievement",
+            likes=24,
+            comments=8,
+            shares=3,
+            createdAt=datetime.now().isoformat(),
+            tags=["cycling", "transportation", "achievement"],
+            location="San Francisco, CA"
+        ),
+        CommunityPost(
+            id="post_2",
+            userId="user_2",
+            userName="Mike Eco",
+            userAvatar="👨‍💻",
+            content="Pro tip: Switching to LED bulbs reduced my electricity usage by 30%! Small changes, big impact! 💡",
+            type="tip",
+            likes=45,
+            comments=12,
+            shares=18,
+            createdAt=(datetime.now() - timedelta(hours=2)).isoformat(),
+            tags=["energy", "tips", "LED"],
+            location="New York, NY"
+        )
+    ]
+    
+    # Sample leaderboard
+    leaderboard_db = [
+        LeaderboardEntry(
+            rank=1,
+            userId="user_1",
+            userName="EcoChampion",
+            userAvatar="🏆",
+            points=2450,
+            level="Expert",
+            achievements=15,
+            location="California",
+            streak=45
+        ),
+        LeaderboardEntry(
+            rank=2,
+            userId="user_2", 
+            userName="GreenGuru",
+            userAvatar="🌿",
+            points=2100,
+            level="Advanced",
+            achievements=12,
+            location="New York",
+            streak=32
+        ),
+        LeaderboardEntry(
+            rank=3,
+            userId="user_3",
+            userName="ClimateHero",
+            userAvatar="🌍",
+            points=1850,
+            level="Advanced",
+            achievements=10,
+            location="Texas",
+            streak=28
+        )
+    ]
+
+# Initialize sample data on startup
+init_sample_data()
+
+# Health check endpoint (frontend compatible)
+@app.get("/api/health")
+async def api_health():
+    """Health check endpoint for frontend"""
+    return {"status": "ok", "timestamp": datetime.now().isoformat()}
+
+# ---------- Authentication API ----------
+
+@app.post("/api/auth/login")
+async def api_login(login_data: UserLogin, session: AsyncSession = Depends(get_session)):
+    """Frontend compatible login endpoint"""
+    db_service = DatabaseService(session)
+    
+    # Authenticate user with database
+    user = await db_service.authenticate_user(login_data.email, login_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password"
+        )
+    
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.email}, expires_delta=access_token_expires
+    )
+    
+    # Get user achievements
+    user_achievements = await db_service.get_user_achievements(user.id)
+    achievements = []
+    for ua in user_achievements:
+        if ua.is_completed:
+            achievements.append(Achievement(
+                id=ua.achievement.id,
+                title=ua.achievement.title,
+                description=ua.achievement.description,
+                icon=ua.achievement.icon,
+                category=ua.achievement.category,
+                points=ua.achievement.points,
+                rarity=ua.achievement.rarity,
+                unlockedAt=ua.unlocked_at.isoformat() if ua.unlocked_at else None
+            ))
+    
+    # Create user profile
+    user_profile = UserProfile(
+        id=user.id,
+        name=user.full_name or user.username,
+        email=user.email,
+        avatar=user.avatar_url,
+        settings=UserSettings(
+            notifications=user.notifications_enabled,
+            darkMode=user.dark_mode,
+            language=user.language,
+            units=user.units,
+            privacy=user.privacy
+        ),
+        achievements=achievements,
+        totalPoints=user.total_points,
+        level=user.level,
+        joinedAt=user.created_at.isoformat(),
+        lastActive=user.last_active.isoformat() if user.last_active else datetime.now().isoformat()
+    )
+    
+    return {
+        "data": {
+            "user": user_profile,
+            "token": access_token
+        },
+        "status": 200,
+        "message": "Login successful",
+        "success": True
+    }
+
+@app.post("/api/auth/register")
+async def api_register(user_data: UserCreate, session: AsyncSession = Depends(get_session)):
+    """Frontend compatible registration endpoint"""
+    db_service = DatabaseService(session)
+    
+    try:
+        # Create user in database
+        user = await db_service.create_user(
+            email=user_data.email,
+            password=user_data.password,
+            full_name=user_data.name
+        )
+        
+        access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        access_token = create_access_token(
+            data={"sub": user.email}, expires_delta=access_token_expires
+        )
+        
+        # Create user profile
+        user_profile = UserProfile(
+            id=user.id,
+            name=user.full_name or user.username,
+            email=user.email,
+            avatar=user.avatar_url,
+            settings=UserSettings(
+                notifications=user.notifications_enabled,
+                darkMode=user.dark_mode,
+                language=user.language,
+                units=user.units,
+                privacy=user.privacy
+            ),
+            achievements=[],
+            totalPoints=user.total_points,
+            level=user.level,
+            joinedAt=user.created_at.isoformat(),
+            lastActive=user.last_active.isoformat() if user.last_active else datetime.now().isoformat()
+        )
+        
+        return {
+            "data": {
+                "user": user_profile,
+                "token": access_token
+            },
+            "status": 200,
+            "message": "Registration successful",
+            "success": True
+        }
+        
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
+
+@app.post("/api/auth/logout")
+async def api_logout(current_user: User = Depends(get_current_active_user)):
+    """Frontend compatible logout endpoint"""
+    return {
+        "data": {},
+        "status": 200,
+        "message": "Logout successful",
+        "success": True
+    }
+
+@app.post("/api/auth/refresh")
+async def api_refresh_token(current_user: User = Depends(get_current_active_user)):
+    """Frontend compatible token refresh endpoint"""
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": current_user.username}, expires_delta=access_token_expires
+    )
+    
+    return {
+        "data": {"token": access_token},
+        "status": 200,
+        "message": "Token refreshed",
+        "success": True
+    }
+
+@app.get("/api/auth/profile")
+async def api_get_profile(current_user: User = Depends(get_current_active_user)):
+    """Frontend compatible profile endpoint"""
+    user_profile = users_db.get(current_user.username)
+    if not user_profile:
+        # Create profile if it doesn't exist
+        user_profile = UserProfile(
+            id=str(uuid.uuid4()),
+            name=current_user.full_name or current_user.username,
+            email=current_user.email or current_user.username,
+            settings=UserSettings(),
+            achievements=[],
+            totalPoints=0,
+            level="Beginner",
+            joinedAt=datetime.now().isoformat(),
+            lastActive=datetime.now().isoformat()
+        )
+        users_db[current_user.username] = user_profile
+    
+    return {
+        "data": user_profile,
+        "status": 200,
+        "message": "Profile retrieved",
+        "success": True
+    }
+
+# ---------- Carbon Footprint API ----------
+
+@app.post("/api/footprint")
+async def api_submit_footprint(
+    footprint_data: FootprintSubmission,
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible footprint submission endpoint"""
+    footprint_id = str(uuid.uuid4())
+    date = footprint_data.date or datetime.now().isoformat()
+    
+    # Calculate total from categories
+    total = sum(footprint_data.categories.values())
+    
+    # Generate recommendations based on categories
+    recommendations = []
+    if footprint_data.categories.get("transportation", 0) > 100:
+        recommendations.append("Consider using public transportation or carpooling")
+    if footprint_data.categories.get("energy", 0) > 50:
+        recommendations.append("Switch to energy-efficient appliances and LED lighting")
+    if footprint_data.categories.get("food", 0) > 30:
+        recommendations.append("Try incorporating more plant-based meals")
+    
+    footprint = CarbonFootprintData(
+        id=footprint_id,
+        userId=current_user.username,
+        date=date,
+        categories=footprint_data.categories,
+        total=total,
+        recommendations=recommendations,
+        comparisonData={
+            "previousPeriod": total * 0.9,  # Mock previous period
+            "average": 75.5,  # Mock average
+            "percentile": 65.0  # Mock percentile
+        }
+    )
+    
+    # Store in user's footprint history
+    if current_user.username not in footprints_db:
+        footprints_db[current_user.username] = []
+    footprints_db[current_user.username].append(footprint)
+    
+    return {
+        "data": footprint,
+        "status": 200,
+        "message": "Footprint submitted successfully",
+        "success": True
+    }
+
+@app.get("/api/footprint")
+async def api_get_footprint_history(
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible footprint history endpoint"""
+    user_footprints = footprints_db.get(current_user.username, [])
+    
+    # Pagination
+    start_idx = (page - 1) * limit
+    end_idx = start_idx + limit
+    paginated_footprints = user_footprints[start_idx:end_idx]
+    
+    total = len(user_footprints)
+    has_next = end_idx < total
+    has_prev = page > 1
+    
+    paginated_response = PaginatedResponse(
+        data=paginated_footprints,
+        total=total,
+        page=page,
+        limit=limit,
+        hasNext=has_next,
+        hasPrev=has_prev
+    )
+    
+    return {
+        "data": paginated_response,
+        "status": 200,
+        "message": "Footprint history retrieved",
+        "success": True
+    }
+
+@app.get("/api/footprint/analytics")
+async def api_get_footprint_analytics(
+    period: str = Query("month", regex="^(week|month|year)$"),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible footprint analytics endpoint"""
+    user_footprints = footprints_db.get(current_user.username, [])
+    
+    # Mock analytics data
+    analytics = {
+        "trends": [
+            {"date": "2024-01-01", "value": 85.2},
+            {"date": "2024-01-02", "value": 78.5},
+            {"date": "2024-01-03", "value": 92.1},
+            {"date": "2024-01-04", "value": 67.8},
+            {"date": "2024-01-05", "value": 73.4}
+        ],
+        "breakdown": [
+            {"category": "Transportation", "percentage": 45, "value": 34.2},
+            {"category": "Energy", "percentage": 30, "value": 22.8},
+            {"category": "Food", "percentage": 15, "value": 11.4},
+            {"category": "Waste", "percentage": 10, "value": 7.6}
+        ],
+        "insights": [
+            "Your transportation emissions are 20% higher than average",
+            "Great job reducing energy consumption this month!",
+            "Consider trying plant-based meals 2 days per week"
+        ],
+        "goals": [
+            {"target": 50, "current": 76, "progress": 65},
+            {"target": 30, "current": 23, "progress": 85}
+        ]
+    }
+    
+    return {
+        "data": analytics,
+        "status": 200,
+        "message": "Analytics retrieved",
+        "success": True
+    }
+
+@app.get("/api/footprint/recommendations")
+async def api_get_recommendations(current_user: User = Depends(get_current_active_user)):
+    """Frontend compatible recommendations endpoint"""
+    recommendations = {
+        "personalized": [
+            "Switch to LED bulbs to reduce energy consumption by 30%",
+            "Use public transportation twice a week to cut transport emissions",
+            "Try meatless Mondays to reduce food-related carbon footprint"
+        ],
+        "trending": [
+            "Install a smart thermostat for automatic energy optimization",
+            "Choose local and seasonal produce when grocery shopping",
+            "Consider carpooling or bike-sharing for short trips"
+        ],
+        "category": {
+            "transportation": [
+                "Walk or bike for trips under 2 miles",
+                "Combine errands into single trips",
+                "Use video conferencing instead of business travel"
+            ],
+            "energy": [
+                "Unplug electronics when not in use",
+                "Use cold water for washing clothes",
+                "Seal air leaks around windows and doors"
+            ],
+            "food": [
+                "Plan meals to reduce food waste",
+                "Choose plant-based proteins twice a week",
+                "Buy from local farmers markets"
+            ]
+        }
+    }
+    
+    return {
+        "data": recommendations,
+        "status": 200,
+        "message": "Recommendations retrieved",
+        "success": True
+    }
+
+# ---------- Gamification API ----------
+
+@app.get("/api/gamification/achievements")
+async def api_get_achievements(current_user: User = Depends(get_current_active_user)):
+    """Frontend compatible achievements endpoint"""
+    return {
+        "data": achievements_db,
+        "status": 200,
+        "message": "Achievements retrieved",
+        "success": True
+    }
+
+@app.get("/api/gamification/challenges")
+async def api_get_challenges(
+    status: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible challenges endpoint"""
+    filtered_challenges = challenges_db
+    if status:
+        filtered_challenges = [c for c in challenges_db if c.status == status]
+    
+    return {
+        "data": filtered_challenges,
+        "status": 200,
+        "message": "Challenges retrieved",
+        "success": True
+    }
+
+@app.post("/api/gamification/challenges/{challenge_id}/join")
+async def api_join_challenge(
+    challenge_id: str = Path(...),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible challenge join endpoint"""
+    challenge = next((c for c in challenges_db if c.id == challenge_id), None)
+    if not challenge:
+        raise HTTPException(status_code=404, detail="Challenge not found")
+    
+    # Mock joining logic
+    challenge.participants += 1
+    
+    return {
+        "data": {
+            "success": True,
+            "challenge": challenge
+        },
+        "status": 200,
+        "message": "Successfully joined challenge",
+        "success": True
+    }
+
+@app.get("/api/gamification/leaderboard")
+async def api_get_leaderboard(
+    type: str = Query("global", regex="^(global|friends|local)$"),
+    limit: int = Query(50, ge=1, le=100),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible leaderboard endpoint"""
+    # Return top entries based on limit
+    limited_leaderboard = leaderboard_db[:limit]
+    
+    return {
+        "data": limited_leaderboard,
+        "status": 200,
+        "message": "Leaderboard retrieved",
+        "success": True
+    }
+
+@app.get("/api/gamification/stats")
+async def api_get_user_stats(current_user: User = Depends(get_current_active_user)):
+    """Frontend compatible user stats endpoint"""
+    stats = {
+        "points": 1250,
+        "level": "Advanced",
+        "rank": 15,
+        "achievements": achievements_db[:3],  # First 3 achievements
+        "activeChallenges": challenges_db[:2],  # First 2 challenges
+        "streak": 12
+    }
+    
+    return {
+        "data": stats,
+        "status": 200,
+        "message": "User stats retrieved",
+        "success": True
+    }
+
+# ---------- Community API ----------
+
+@app.get("/api/community/posts")
+async def api_get_posts(
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=50),
+    type: Optional[str] = Query(None),
+    tag: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible community posts endpoint"""
+    filtered_posts = posts_db
+    
+    if type:
+        filtered_posts = [p for p in filtered_posts if p.type == type]
+    if tag:
+        filtered_posts = [p for p in filtered_posts if tag in p.tags]
+    
+    # Pagination
+    start_idx = (page - 1) * limit
+    end_idx = start_idx + limit
+    paginated_posts = filtered_posts[start_idx:end_idx]
+    
+    total = len(filtered_posts)
+    has_next = end_idx < total
+    has_prev = page > 1
+    
+    paginated_response = PaginatedResponse(
+        data=paginated_posts,
+        total=total,
+        page=page,
+        limit=limit,
+        hasNext=has_next,
+        hasPrev=has_prev
+    )
+    
+    return {
+        "data": paginated_response,
+        "status": 200,
+        "message": "Posts retrieved",
+        "success": True
+    }
+
+@app.post("/api/community/posts")
+async def api_create_post(
+    post_data: PostCreate,
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible create post endpoint"""
+    post = CommunityPost(
+        id=str(uuid.uuid4()),
+        userId=current_user.username,
+        userName=current_user.full_name or current_user.username,
+        userAvatar="👤",
+        content=post_data.content,
+        images=post_data.images,
+        type=post_data.type,
+        likes=0,
+        comments=0,
+        shares=0,
+        createdAt=datetime.now().isoformat(),
+        tags=post_data.tags,
+        location=post_data.location
+    )
+    
+    posts_db.append(post)
+    
+    return {
+        "data": post,
+        "status": 200,
+        "message": "Post created successfully",
+        "success": True
+    }
+
+@app.post("/api/community/posts/{post_id}/like")
+async def api_like_post(
+    post_id: str = Path(...),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible like post endpoint"""
+    post = next((p for p in posts_db if p.id == post_id), None)
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    
+    # Mock like logic
+    post.likes += 1
+    
+    return {
+        "data": {
+            "liked": True,
+            "likes": post.likes
+        },
+        "status": 200,
+        "message": "Post liked",
+        "success": True
+    }
+
+@app.post("/api/community/posts/{post_id}/comments")
+async def api_comment_on_post(
+    post_id: str = Path(...),
+    comment_data: CommentCreate = Body(...),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible comment on post endpoint"""
+    post = next((p for p in posts_db if p.id == post_id), None)
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    
+    # Mock comment logic
+    post.comments += 1
+    comment = {
+        "id": str(uuid.uuid4()),
+        "userId": current_user.username,
+        "userName": current_user.full_name or current_user.username,
+        "content": comment_data.content,
+        "createdAt": datetime.now().isoformat()
+    }
+    
+    return {
+        "data": {"comment": comment},
+        "status": 200,
+        "message": "Comment added",
+        "success": True
+    }
+
+@app.post("/api/community/posts/{post_id}/share")
+async def api_share_post(
+    post_id: str = Path(...),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible share post endpoint"""
+    post = next((p for p in posts_db if p.id == post_id), None)
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    
+    # Mock share logic
+    post.shares += 1
+    
+    return {
+        "data": {
+            "shared": True,
+            "shares": post.shares
+        },
+        "status": 200,
+        "message": "Post shared",
+        "success": True
+    }
+
+@app.post("/api/community/posts/{post_id}/report")
+async def api_report_post(
+    post_id: str = Path(...),
+    report_data: Dict[str, str] = Body(...),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible report post endpoint"""
+    post = next((p for p in posts_db if p.id == post_id), None)
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    
+    # Mock report logic
+    return {
+        "data": {"reported": True},
+        "status": 200,
+        "message": "Post reported successfully",
+        "success": True
+    }
+
+# ---------- Analytics API ----------
+
+@app.post("/api/analytics/events")
+async def api_track_event(
+    event_data: Dict[str, Any] = Body(...),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Frontend compatible event tracking endpoint"""
+    # Mock event tracking
+    return {
+        "data": {"tracked": True},
+        "status": 200,
+        "message": "Event tracked successfully",
+        "success": True
+    }
+
+@app.get("/api/analytics/dashboard")
+async def api_get_dashboard_data(current_user: User = Depends(get_current_active_user)):
+    """Frontend compatible dashboard analytics endpoint"""
+    dashboard_data = {
+        "totalUsers": 25000,
+        "totalFootprints": 125000,
+        "co2Saved": 1200000,  # kg
+        "treesPlanted": 54545,
+        "activeChallenges": 15,
+        "userGrowth": [
+            {"date": "2024-01-01", "users": 20000},
+            {"date": "2024-01-02", "users": 21500},
+            {"date": "2024-01-03", "users": 23000},
+            {"date": "2024-01-04", "users": 24200},
+            {"date": "2024-01-05", "users": 25000}
+        ],
+        "popularChallenges": challenges_db[:3],
+        "recentAchievements": achievements_db[:3]
+    }
+    
+    return {
+        "data": dashboard_data,
+        "status": 200,
+        "message": "Dashboard data retrieved",
+        "success": True
+    }
 
 # ----------------------------
 # Entrypoint (dev)

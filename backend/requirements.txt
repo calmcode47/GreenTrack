@@ -5,6 +5,7 @@ uvicorn[standard]==0.35.0
 # Database + async stack
 SQLAlchemy==2.0.43
 asyncpg==0.30.0
+aiosqlite==0.20.0
 
 # Data models and settings (Pydantic v2)
 pydantic==2.11.7
