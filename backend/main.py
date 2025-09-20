@@ -34,8 +34,8 @@ from pydantic_settings import BaseSettings
 from sqlalchemy import text, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-# Import authentication module
-from auth import (
+# Import authentication module - using fixed version with proper HTTP semantics
+from auth_fixed import (
     Token, 
     User, 
     UserInDB, 

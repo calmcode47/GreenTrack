@@ -1,6 +1,7 @@
 """
 OpenTelemetry Distributed Tracing Configuration
-Provides comprehensive observability for auth paths and DB interactions
+Production-ready OTLP-based tracing with graceful degradation
+Uses modern OpenTelemetry APIs and avoids deprecated Jaeger exporter
 """
 
 import os
@@ -8,112 +9,263 @@ import logging
 from typing import Optional
 from contextlib import asynccontextmanager
 
-# OpenTelemetry imports
-from opentelemetry import trace, baggage, context
-from opentelemetry.exporter.jaeger.thrift import JaegerExporter
-from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
-from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
-from opentelemetry.instrumentation.requests import RequestsInstrumentor
-from opentelemetry.instrumentation.logging import LoggingInstrumentor
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
-from opentelemetry.sdk.resources import Resource, SERVICE_NAME, SERVICE_VERSION
-from opentelemetry.propagators.b3 import B3MultiFormat
-from opentelemetry.propagators import set_global_textmap
-from opentelemetry.trace.status import Status, StatusCode
-
+# Initialize logging before any tracing operations
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# OpenTelemetry core imports with graceful degradation
+try:
+    from opentelemetry import trace, baggage, context
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
+    from opentelemetry.sdk.resources import Resource, SERVICE_NAME, SERVICE_VERSION
+    from opentelemetry.trace.status import Status, StatusCode
+    OTEL_AVAILABLE = True
+except ImportError as e:
+    logger.warning(f"OpenTelemetry core not available: {e}")
+    OTEL_AVAILABLE = False
+
+# OTLP exporter - modern approach for all backends including Jaeger
+try:
+    from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+    OTLP_AVAILABLE = True
+except ImportError:
+    logger.warning("OTLP exporter not available")
+    OTLP_AVAILABLE = False
+
+# Propagation - correct API imports
+try:
+    from opentelemetry.propagate import set_global_textmap
+    from opentelemetry.propagators.composite import CompositePropagator
+    from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
+    from opentelemetry.baggage.propagation import W3CBaggagePropagator
+    PROPAGATION_AVAILABLE = True
+except ImportError:
+    logger.warning("Propagation APIs not available")
+    PROPAGATION_AVAILABLE = False
+
+# Optional B3 propagator for service mesh compatibility
+try:
+    from opentelemetry.propagators.b3 import B3MultiFormat, B3SingleFormat
+    B3_AVAILABLE = True
+except ImportError:
+    B3_AVAILABLE = False
+
+# Instrumentation modules with graceful degradation
+try:
+    from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+    FASTAPI_INSTRUMENTATION_AVAILABLE = True
+except ImportError:
+    FASTAPI_INSTRUMENTATION_AVAILABLE = False
+
+try:
+    from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+    SQLALCHEMY_INSTRUMENTATION_AVAILABLE = True
+except ImportError:
+    SQLALCHEMY_INSTRUMENTATION_AVAILABLE = False
+
+try:
+    from opentelemetry.instrumentation.requests import RequestsInstrumentor
+    REQUESTS_INSTRUMENTATION_AVAILABLE = True
+except ImportError:
+    REQUESTS_INSTRUMENTATION_AVAILABLE = False
+
+try:
+    from opentelemetry.instrumentation.logging import LoggingInstrumentor
+    LOGGING_INSTRUMENTATION_AVAILABLE = True
+except ImportError:
+    LOGGING_INSTRUMENTATION_AVAILABLE = False
+
 class TracingConfig:
-    """Production-grade tracing configuration"""
+    """Production-grade OTLP-based tracing configuration"""
     
     def __init__(self):
         self.service_name = os.getenv("SERVICE_NAME", "greentrack-backend")
         self.service_version = os.getenv("SERVICE_VERSION", "1.0.0")
         self.environment = os.getenv("ENVIRONMENT", "development")
-        self.jaeger_endpoint = os.getenv("JAEGER_ENDPOINT", "http://localhost:14268/api/traces")
+        
+        # OTLP endpoint - works with Jaeger, Zipkin, and other OTLP-compatible backends
         self.otlp_endpoint = os.getenv("OTLP_ENDPOINT", "http://localhost:4317")
+        self.otlp_insecure = os.getenv("OTLP_INSECURE", "true").lower() == "true"
         self.enable_console_export = os.getenv("TRACE_CONSOLE", "false").lower() == "true"
         
+        # Propagation configuration - W3C by default per OpenTelemetry guidance
+        self.propagators = os.getenv("OTEL_PROPAGATORS", "tracecontext,baggage").split(",")
+        self.enable_b3_compat = os.getenv("ENABLE_B3_PROPAGATION", "false").lower() == "true"
+        
     def setup_tracing(self):
-        """Initialize distributed tracing"""
+        """Initialize OTLP-based distributed tracing with graceful degradation"""
         
-        # Create resource with service information
-        resource = Resource.create({
-            SERVICE_NAME: self.service_name,
-            SERVICE_VERSION: self.service_version,
-            "environment": self.environment,
-            "component": "auth-service"
-        })
+        if not OTEL_AVAILABLE:
+            logger.warning("OpenTelemetry core not available - tracing disabled")
+            return
         
-        # Set up tracer provider
-        trace.set_tracer_provider(TracerProvider(resource=resource))
-        tracer_provider = trace.get_tracer_provider()
-        
-        # Configure exporters
-        exporters = []
-        
-        # Jaeger exporter for local development
-        if self.environment == "development":
-            try:
-                jaeger_exporter = JaegerExporter(
-                    agent_host_name="localhost",
-                    agent_port=6831,
-                )
-                exporters.append(jaeger_exporter)
-            except Exception as e:
-                logger.warning(f"Failed to setup Jaeger exporter: {e}")
-        
-        # OTLP exporter for production
         try:
-            otlp_exporter = OTLPSpanExporter(endpoint=self.otlp_endpoint)
-            exporters.append(otlp_exporter)
+            # Create resource with service information
+            resource = Resource.create({
+                SERVICE_NAME: self.service_name,
+                SERVICE_VERSION: self.service_version,
+                "environment": self.environment,
+                "component": "greentrack-auth"
+            })
+            
+            # Set up tracer provider
+            provider = TracerProvider(resource=resource)
+            trace.set_tracer_provider(provider)
+            
+            # Configure OTLP exporter - modern approach for all backends
+            exporters = []
+            
+            if OTLP_AVAILABLE:
+                try:
+                    # OTLP/gRPC exporter - works with Jaeger, Zipkin, and other backends
+                    otlp_exporter = OTLPSpanExporter(
+                        endpoint=self.otlp_endpoint,
+                        insecure=self.otlp_insecure
+                    )
+                    exporters.append(otlp_exporter)
+                    logger.info(f"OTLP exporter configured for {self.otlp_endpoint}")
+                except Exception as e:
+                    logger.warning(f"Failed to setup OTLP exporter: {e}")
+            
+            # Console exporter for debugging
+            if self.enable_console_export:
+                exporters.append(ConsoleSpanExporter())
+                logger.info("Console exporter configured")
+            
+            # Add span processors
+            for exporter in exporters:
+                span_processor = BatchSpanProcessor(exporter)
+                provider.add_span_processor(span_processor)
+            
+            if not exporters:
+                logger.warning("No trace exporters available - traces will be dropped")
+                return
+            
+            # Set up propagators for distributed tracing per OpenTelemetry standards
+            if PROPAGATION_AVAILABLE:
+                self._setup_propagators()
+            
+            logger.info(f"OpenTelemetry tracing configured with OTLP exporter for {self.service_name} v{self.service_version}")
+            
+        except ImportError as e:
+            logger.warning(f"Tracing disabled (dependency missing): {e}")
         except Exception as e:
-            logger.warning(f"Failed to setup OTLP exporter: {e}")
+            logger.error(f"Failed to initialize tracing: {e}")
+    
+    def _setup_propagators(self):
+        """Configure trace propagators with W3C defaults and optional B3 compatibility"""
+        propagators = []
         
-        # Console exporter for debugging
-        if self.enable_console_export:
-            exporters.append(ConsoleSpanExporter())
+        # W3C Trace Context and Baggage (default, recommended)
+        if "tracecontext" in self.propagators:
+            propagators.append(TraceContextTextMapPropagator())
+        if "baggage" in self.propagators:
+            propagators.append(W3CBaggagePropagator())
+            
+        # B3 propagation for Zipkin/service mesh compatibility
+        if B3_AVAILABLE and (self.enable_b3_compat or "b3" in self.propagators):
+            propagators.append(B3MultiFormat())
+            logger.info("B3 propagation enabled for service mesh compatibility")
+        if B3_AVAILABLE and "b3single" in self.propagators:
+            propagators.append(B3SingleFormat())
         
-        # Add span processors
-        for exporter in exporters:
-            span_processor = BatchSpanProcessor(exporter)
-            tracer_provider.add_span_processor(span_processor)
-        
-        # Set up propagators for distributed tracing
-        set_global_textmap(B3MultiFormat())
-        
-        logger.info(f"Tracing initialized for {self.service_name} v{self.service_version}")
+        # Use composite propagator to support multiple formats
+        if propagators:
+            set_global_textmap(CompositePropagator(propagators))
+            logger.info(f"Propagators configured: {[type(p).__name__ for p in propagators]}")
+        else:
+            # Fallback to W3C standards (equivalent to OTEL_PROPAGATORS="tracecontext,baggage")
+            set_global_textmap(CompositePropagator([
+                TraceContextTextMapPropagator(),
+                W3CBaggagePropagator()
+            ]))
+            logger.info("Default W3C propagators configured (tracecontext,baggage)")
     
     def instrument_fastapi(self, app):
-        """Instrument FastAPI application"""
+        """Instrument FastAPI application with comprehensive tracing"""
+        if not FASTAPI_INSTRUMENTATION_AVAILABLE:
+            logger.warning("FastAPI instrumentation not available")
+            return
+            
         FastAPIInstrumentor.instrument_app(
             app,
             tracer_provider=trace.get_tracer_provider(),
-            excluded_urls="/health,/metrics,/docs,/redoc"
+            excluded_urls="/healthz,/readyz,/ping,/metrics,/docs,/redoc",
+            # Capture request/response headers for debugging
+            request_hook=self._fastapi_request_hook,
+            response_hook=self._fastapi_response_hook
         )
+        logger.info("FastAPI instrumentation configured")
+    
+    def _fastapi_request_hook(self, span, scope):
+        """Hook to capture additional request context"""
+        if span and span.is_recording():
+            # Add correlation ID from headers
+            headers = dict(scope.get("headers", []))
+            correlation_id = headers.get(b"x-correlation-id", b"").decode()
+            if correlation_id:
+                span.set_attribute("correlation.id", correlation_id)
+            
+            # Add user agent for debugging
+            user_agent = headers.get(b"user-agent", b"").decode()
+            if user_agent:
+                span.set_attribute("http.user_agent", user_agent)
+    
+    def _fastapi_response_hook(self, span, scope, response_dict):
+        """Hook to capture response context"""
+        if span and span.is_recording():
+            status_code = response_dict.get("status_code", 0)
+            span.set_attribute("http.response.status_code", status_code)
+            
+            # Mark authentication failures appropriately
+            if status_code == 401:
+                span.set_attribute("auth.failure", "unauthenticated")
+            elif status_code == 403:
+                span.set_attribute("auth.failure", "unauthorized")
         
     def instrument_sqlalchemy(self, engine):
-        """Instrument SQLAlchemy for database tracing"""
+        """Instrument SQLAlchemy for database tracing with SQLCommenter"""
+        if not SQLALCHEMY_INSTRUMENTATION_AVAILABLE:
+            logger.warning("SQLAlchemy instrumentation not available")
+            return
+            
         SQLAlchemyInstrumentor().instrument(
             engine=engine,
             tracer_provider=trace.get_tracer_provider(),
-            enable_commenter=True
+            # Enable SQLCommenter to add trace context to SQL queries
+            enable_commenter=True,
+            # Add traceparent for end-to-end correlation
+            commenter_options={
+                "opentelemetry_values": True,
+                "db_driver": True,
+                "db_framework": True
+            }
         )
+        logger.info("SQLAlchemy instrumentation configured")
     
     def instrument_requests(self):
         """Instrument requests library"""
+        if not REQUESTS_INSTRUMENTATION_AVAILABLE:
+            logger.warning("Requests instrumentation not available")
+            return
+            
         RequestsInstrumentor().instrument(
             tracer_provider=trace.get_tracer_provider()
         )
+        logger.info("Requests instrumentation configured")
     
     def instrument_logging(self):
         """Instrument logging with trace correlation"""
+        if not LOGGING_INSTRUMENTATION_AVAILABLE:
+            logger.warning("Logging instrumentation not available")
+            return
+            
         LoggingInstrumentor().instrument(
             tracer_provider=trace.get_tracer_provider(),
             set_logging_format=True
         )
+        logger.info("Logging instrumentation configured")
 
 # Tracing decorators and utilities
 def trace_auth_operation(operation_name: str):
@@ -258,16 +410,33 @@ class TracingMiddleware:
 tracing_config = TracingConfig()
 
 def setup_tracing(app, engine=None):
-    """Setup complete tracing for the application"""
-    tracing_config.setup_tracing()
-    tracing_config.instrument_fastapi(app)
-    tracing_config.instrument_requests()
-    tracing_config.instrument_logging()
+    """Setup complete OTLP-based tracing for the application with graceful degradation"""
+    if not OTEL_AVAILABLE:
+        logger.warning("OpenTelemetry not available - skipping tracing setup")
+        return
     
-    if engine:
-        tracing_config.instrument_sqlalchemy(engine)
-    
-    # Add tracing middleware
-    app.add_middleware(TracingMiddleware)
-    
-    logger.info("Distributed tracing setup complete")
+    try:
+        # Initialize core tracing
+        tracing_config.setup_tracing()
+        
+        # Instrument application components
+        tracing_config.instrument_fastapi(app)
+        tracing_config.instrument_requests()
+        tracing_config.instrument_logging()
+        
+        if engine:
+            tracing_config.instrument_sqlalchemy(engine)
+        
+        # Add tracing middleware only if available
+        try:
+            app.add_middleware(TracingMiddleware)
+            logger.info("Tracing middleware added")
+        except Exception as e:
+            logger.warning(f"Failed to add tracing middleware: {e}")
+        
+        logger.info("Distributed tracing setup complete with OTLP exporter")
+        
+    except ImportError as e:
+        logger.warning(f"Tracing disabled (dependency missing): {e}")
+    except Exception as e:
+        logger.error(f"Failed to setup tracing: {e}")

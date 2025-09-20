@@ -11,11 +11,17 @@ aiosqlite==0.20.0
 pydantic==2.11.7
 pydantic-settings==2.10.1
 
-# Observability (OpenTelemetry)
+# Observability (OpenTelemetry) - Production-ready OTLP stack
 opentelemetry-api==1.36.0
 opentelemetry-sdk==1.36.0
 opentelemetry-exporter-otlp==1.36.0
+opentelemetry-instrumentation-fastapi==0.57b0
+opentelemetry-instrumentation-sqlalchemy==0.57b0
+opentelemetry-instrumentation-requests==0.57b0
+opentelemetry-instrumentation-logging==0.57b0
 opentelemetry-instrumentation-httpx==0.57b0
+# Optional B3 propagator for service mesh compatibility
+opentelemetry-propagator-b3==1.36.0
 
 # Optional: include httpx if you plan to instrument it directly
 httpx>=0.27,<1.1

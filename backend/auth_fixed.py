@@ -76,35 +76,54 @@ async def get_current_user(
     session: AsyncSession = Depends(get_session)
 ):
     """
-    FIXED: Accept session as dependency to ensure proper lifecycle management
+    FIXED: Proper HTTP semantics - always return 401 for auth failures, never 500
+    Session lifecycle managed properly to prevent database errors
     """
+    # RFC 7235 compliant 401 response with proper WWW-Authenticate header
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
-        headers={"WWW-Authenticate": "Bearer"},
+        detail="Invalid or expired authentication token",
+        headers={"WWW-Authenticate": "Bearer realm=\"GreenTrack API\""},
     )
+    
     try:
+        # JWT validation - any JWT error is an authentication failure (401)
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         email: str = payload.get("sub")
         if email is None:
             raise credentials_exception
         token_data = TokenData(username=email)
-    except JWTError:
-        raise credentials_exception
+    except JWTError as jwt_error:
+        # CRITICAL: JWT errors are authentication failures, not server errors
+        # Never let these bubble up as 500s
+        raise credentials_exception from jwt_error
     
-    # Use the session dependency instead of creating a new one
-    user = await get_user_by_email(email=token_data.username, session=session)
-    if user is None:
-        raise credentials_exception
-    return user
+    try:
+        # Database lookup with proper session management
+        user = await get_user_by_email(email=token_data.username, session=session)
+        if user is None:
+            # User not found is an authentication failure
+            raise credentials_exception
+        return user
+    except Exception as db_error:
+        # Database errors during auth lookup should still return 401
+        # The user's token might be valid but we can't verify due to DB issues
+        # Log the actual error but return auth failure to client
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.error(f"Database error during authentication: {str(db_error)}")
+        raise credentials_exception from db_error
 
 async def get_current_active_user(current_user: User = Depends(get_current_user)):
     """
-    FIXED: Proper error handling - 400 -> 403 for disabled users
+    FIXED: Proper HTTP semantics - 403 for authenticated but disabled users
+    This is correct per RFC 7235: user is authenticated but not authorized
     """
     if current_user.disabled:
+        # 403 Forbidden: authenticated user lacks sufficient permissions
+        # No WWW-Authenticate header needed since user is already authenticated
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, 
-            detail="User account is disabled"
+            detail="User account is disabled - contact administrator"
         )
     return current_user
