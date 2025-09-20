@@ -43,23 +43,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Multiple API URLs for Windows compatibility
   const getApiBaseUrl = () => {
-    if (process.env.NEXT_PUBLIC_API_URL) {
-      return process.env.NEXT_PUBLIC_API_URL;
-    }
-    // Fallback URLs for Windows compatibility
-    const possibleUrls = [
-      'http://localhost:8000',
-      'http://127.0.0.1:8000',
-      'http://0.0.0.0:8000'
-    ];
-    return possibleUrls[0]; // Default to localhost
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    // Remove any trailing slashes
+    return baseUrl.replace(/\/+$/, '');
   };
   
   const API_BASE_URL = getApiBaseUrl();
 
   const fetchUserData = async (jwtToken: string) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/users/me/`, {
+      const response = await fetch(`${API_BASE_URL}/auth/me`, {
         headers: {
           'Authorization': `Bearer ${jwtToken}`,
         },
@@ -92,28 +85,36 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setError(null);
     
     try {
-      const formData = new URLSearchParams();
-      formData.append('username', email);
-      formData.append('password', password);
-      formData.append('grant_type', 'password');
-
-      const response = await fetch(`${API_BASE_URL}/token`, {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
+          'Content-Type': 'application/json',
         },
-        body: formData.toString(),
+        body: JSON.stringify({
+          email: email,
+          password: password
+        }),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || 'Login failed');
-      }
-
       const data = await response.json();
-      localStorage.setItem('access_token', data.access_token);
-      setToken(data.access_token);
-      await fetchUserData(data.access_token);
+      
+      if (!response.ok) {
+        const errorMessage = typeof data.detail === 'string' 
+          ? data.detail 
+          : Array.isArray(data.detail) 
+            ? data.detail[0]?.msg || 'Login failed'
+            : 'Login failed';
+        throw new Error(errorMessage);
+      }
+      // Our backend returns data.data.token structure
+      const token = data.data?.token || data.token;
+      if (!token) {
+        throw new Error('No token received from server');
+      }
+      
+      localStorage.setItem('access_token', token);
+      setToken(token);
+      await fetchUserData(token);
       router.push('/dashboard');
     } catch (err) {
       console.error('Login error details:', err);
@@ -153,26 +154,47 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         userData.organization_name = organizationName;
       }
       
-      const response = await fetch(`${API_BASE_URL}/signup`, {
+      const response = await fetch(`${API_BASE_URL}/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(userData),
+        body: JSON.stringify({
+          email: email,
+          password: password,
+          full_name: fullName
+        }),
       });
 
+      const responseData = await response.json();
+      
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || 'Registration failed');
+        const errorMessage = typeof responseData.detail === 'string' 
+          ? responseData.detail 
+          : Array.isArray(responseData.detail) 
+            ? responseData.detail[0]?.msg || 'Registration failed'
+            : responseData.message || 'Registration failed';
+        throw new Error(errorMessage);
       }
 
-      // After successful registration, automatically log the user in
-      console.log('Registration successful, attempting auto-login...');
-      await login(email, password);
-      console.log('Auto-login successful, user should be redirected to dashboard');
+      if (!responseData.data?.token) {
+        throw new Error('Registration successful but no token received');
+      }
+
+      // After successful registration, store the token
+      // Store the token and set the user state
+      const token = responseData.data.token;
+      localStorage.setItem('access_token', token);
+      setToken(token);
+      
+      // Fetch user data with the new token
+      await fetchUserData(token);
+      
+      // Redirect to dashboard
+      router.push('/dashboard');
     } catch (err) {
       console.error('Registration error details:', err);
-      let errorMessage = 'Registration failed';
+      let errorMessage = err instanceof Error ? err.message : 'Registration failed';
       
       if (err instanceof TypeError && err.message.includes('fetch')) {
         errorMessage = `Cannot connect to server. Please ensure the backend is running on ${API_BASE_URL}. Check your firewall settings if on Windows.`;
@@ -181,7 +203,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
       
       setError(errorMessage);
-      throw new Error(errorMessage);
+      // Don't throw a new error, just set the state and return
+      return;
     } finally {
       setLoading(false);
     }
