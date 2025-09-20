@@ -216,7 +216,7 @@ class UserProfile(BaseModel):
     lastActive: str
 
 class UserCreate(BaseModel):
-    name: str
+    full_name: str
     email: str
     password: str
 
@@ -832,7 +832,7 @@ async def api_register(user_data: UserCreate, session: AsyncSession = Depends(ge
         user = await db_service.create_user(
             email=user_data.email,
             password=user_data.password,
-            full_name=user_data.name
+            full_name=user_data.full_name
         )
         
         access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
