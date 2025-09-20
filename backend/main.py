@@ -41,10 +41,9 @@ from auth import (
     get_current_active_user, 
     create_access_token, 
     authenticate_user, 
-    get_password_hash,
-    fake_users_db,
     ACCESS_TOKEN_EXPIRE_MINUTES
 )
+from hashing import get_password_hash
 
 # Local modules
 from db import get_session, init_db, close_db, ping_db, Base, engine
@@ -378,7 +377,7 @@ class TokenResponse(BaseModel):
 
 @app.post("/token", response_model=TokenResponse)
 async def login_for_access_token(form_data: OAuth2Form = Depends()):
-    user = authenticate_user(fake_users_db, form_data.username, form_data.password)
+    user = await authenticate_user(form_data.username, form_data.password)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -387,7 +386,7 @@ async def login_for_access_token(form_data: OAuth2Form = Depends()):
         )
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
-        data={"sub": user.username}, expires_delta=access_token_expires
+        data={"sub": user.email}, expires_delta=access_token_expires
     )
     return {"access_token": access_token, "token_type": "bearer"}
 
@@ -420,36 +419,62 @@ class HistoryResponse(BaseModel):
     history: List[HistoryEntry]
 
 @app.post("/signup", response_model=User)
-async def signup(user_data: UserSignup):
-    username = user_data.email
-    password = user_data.password
-    full_name = user_data.full_name
+async def signup(user_data: UserSignup, session: AsyncSession = Depends(get_session)):
+    db_service = DatabaseService(session)
     
-    if username in fake_users_db:
+    # Check if user exists
+    existing_user = await db_service.get_user_by_email(user_data.email)
+    if existing_user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email already registered"
         )
     
-    hashed_password = get_password_hash(password)
-    fake_users_db[username] = {
-        "username": username,
-        "email": username,
-        "hashed_password": hashed_password,
-        "full_name": full_name,
-        "disabled": False,
-    }
+    # Create user in database
+    user = await db_service.create_user(
+        email=user_data.email,
+        password=user_data.password,
+        full_name=user_data.full_name
+    )
     
     return User(
-        username=username,
-        email=username,
-        full_name=full_name,
-        disabled=False
+        username=user.email,
+        email=user.email,
+        full_name=user.full_name,
+        disabled=not user.is_active
     )
 
 @app.get("/users/me/", response_model=User)
 async def read_users_me(current_user: User = Depends(get_current_active_user)):
     return current_user
+
+@app.get("/api/auth/me")
+async def read_users_me_v2(current_user: User = Depends(get_current_active_user)):
+    return {
+        "data": {
+            "user": {
+                "id": current_user.id,
+                "name": current_user.full_name,
+                "email": current_user.email,
+                "avatar": current_user.avatar_url,
+                "settings": {
+                    "notifications": current_user.notifications_enabled,
+                    "darkMode": current_user.dark_mode,
+                    "language": current_user.language,
+                    "units": current_user.units,
+                    "privacy": current_user.privacy
+                },
+                "achievements": [], # TODO: Add actual achievements
+                "totalPoints": current_user.total_points,
+                "level": current_user.level,
+                "joinedAt": current_user.created_at.isoformat(),
+                "lastActive": current_user.last_active.isoformat() if current_user.last_active else None
+            }
+        },
+        "status": 200,
+        "message": "Profile retrieved successfully",
+        "success": True
+    }
 
 # ---------- Main API endpoints ----------
 

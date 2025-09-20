@@ -14,7 +14,7 @@ from models import (
     Challenge, ChallengeParticipation, CommunityPost, 
     PostComment, PostLike, AnalyticsEvent, SystemMetric
 )
-from auth import get_password_hash, verify_password
+from hashing import get_password_hash, verify_password
 
 
 class DatabaseService:

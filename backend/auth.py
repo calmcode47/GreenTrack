@@ -4,26 +4,19 @@ from typing import Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 from pydantic import BaseModel
+from hashing import verify_password, get_password_hash
 
 # Security
 SECRET_KEY = "your-secret-key-here"  # In production, use environment variables
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
-# Password hashing
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
-# Mock user database (replace with actual database in production)
-fake_users_db = {
-    "user@example.com": {
-        "username": "user@example.com",
-        "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW",  # password: "password"
-        "disabled": False,
-    }
-}
+# Import database service
+from database_service import DatabaseService
+from db import get_session
 
 class Token(BaseModel):
     access_token: str
@@ -41,19 +34,22 @@ class User(BaseModel):
 class UserInDB(User):
     hashed_password: str
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+async def get_user(email: str):
+    async for session in get_session():
+        db_service = DatabaseService(session)
+        user = await db_service.get_user_by_email(email)
+        if user:
+            return UserInDB(
+                username=user.email,
+                email=user.email,
+                full_name=user.full_name,
+                disabled=not user.is_active,
+                hashed_password=user.hashed_password
+            )
+    return None
 
-def get_password_hash(password: str) -> str:
-    return pwd_context.hash(password)
-
-def get_user(db, username: str):
-    if username in db:
-        user_dict = db[username]
-        return UserInDB(**user_dict)
-
-def authenticate_user(fake_db, username: str, password: str):
-    user = get_user(fake_db, username)
+async def authenticate_user(email: str, password: str):
+    user = await get_user(email)
     if not user:
         return False
     if not verify_password(password, user.hashed_password):
@@ -78,13 +74,13 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
     )
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username: str = payload.get("sub")
-        if username is None:
+        email: str = payload.get("sub")
+        if email is None:
             raise credentials_exception
-        token_data = TokenData(username=username)
+        token_data = TokenData(username=email)
     except JWTError:
         raise credentials_exception
-    user = get_user(fake_users_db, username=token_data.username)
+    user = await get_user(email=token_data.username)
     if user is None:
         raise credentials_exception
     return user
