@@ -4,7 +4,7 @@ from typing import Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from hashing import verify_password, get_password_hash
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,6 +27,7 @@ class TokenData(BaseModel):
     username: Optional[str] = None
 
 class User(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     username: str
     email: Optional[str] = None
     full_name: Optional[str] = None

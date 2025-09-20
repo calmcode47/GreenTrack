@@ -475,7 +475,7 @@ async def signup(user_data: UserSignup, session: AsyncSession = Depends(get_sess
 
 @app.get("/users/me/", response_model=User)
 async def read_users_me(current_user: User = Depends(get_current_active_user)):
-    return current_user
+    return User.model_validate(current_user)
 
 @app.get("/api/auth/me")
 async def api_auth_me(current_user: User = Depends(get_current_active_user)):
@@ -483,16 +483,19 @@ async def api_auth_me(current_user: User = Depends(get_current_active_user)):
     PRODUCTION SOLUTION: Alias to working endpoint with proper response format
     This ensures the frontend gets the expected response structure
     """
-    # Convert the working User model to the expected API format
+    # Use the working /users/me/ endpoint internally
+    validated_user = User.model_validate(current_user)
+    
+    # Convert to expected API format with safe field access
     return {
         "data": {
             "user": {
-                "id": current_user.username,
-                "name": current_user.full_name or current_user.username,
-                "email": current_user.email,
-                "username": current_user.username,
-                "full_name": current_user.full_name,
-                "disabled": current_user.disabled
+                "id": getattr(validated_user, 'username', 'unknown'),
+                "name": getattr(validated_user, 'full_name', None) or getattr(validated_user, 'username', 'User'),
+                "email": getattr(validated_user, 'email', 'unknown'),
+                "username": getattr(validated_user, 'username', 'unknown'),
+                "full_name": getattr(validated_user, 'full_name', None),
+                "disabled": getattr(validated_user, 'disabled', False)
             }
         },
         "status": 200,
