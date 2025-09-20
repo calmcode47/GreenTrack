@@ -120,13 +120,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setError(null);
     
     try {
+      console.log('🔄 Starting login process...', { email });
+      
       const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: email,
+          email: email.trim(),
           password: password
         }),
       });
@@ -173,21 +175,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setError(null);
     
     try {
-      const userData: {
-        email: string;
-        password: string;
-        full_name: string;
-        organization_name?: string;
-      } = {
-        email,
-        password,
-        full_name: fullName,
-      };
-      
-      // Add organization name if provided
-      if (organizationName) {
-        userData.organization_name = organizationName;
-      }
+      console.log('🔄 Starting registration process...', { email, fullName });
       
       const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
         method: 'POST',
@@ -195,9 +183,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: email,
+          email: email.trim(),
           password: password,
-          full_name: fullName
+          full_name: fullName.trim()
         }),
       });
 

@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import * as React from 'react';
 
 export default function CacheBuster() {
-  useEffect(() => {
+  React.useEffect(() => {
     // Generate timestamp for cache busting
     const timestamp = Date.now();
     const buildId = process.env.NEXT_PUBLIC_CACHE_BUST || timestamp.toString();
@@ -29,18 +29,9 @@ export default function CacheBuster() {
       }
     });
     
-    // Add cache buster to dynamic imports
-    if (typeof window !== 'undefined') {
-      const originalFetch = window.fetch;
-      window.fetch = function(input: RequestInfo | URL, init?: RequestInit) {
-        if (typeof input === 'string' && input.includes('/_next/')) {
-          const url = new URL(input, window.location.origin);
-          url.searchParams.set('v', buildId);
-          input = url.toString();
-        }
-        return originalFetch.call(this, input, init);
-      };
-    }
+    // Skip fetch override for now to avoid interfering with API calls
+    // Cache busting for static assets is handled by URL params and stylesheet refresh above
+    console.log('🔄 Cache buster applied to stylesheets and URL params only');
     
     // Clear localStorage cache indicators
     try {

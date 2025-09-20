@@ -13,8 +13,6 @@ import * as React from 'react';
 import { AuthProvider } from "../contexts/AuthContext";
 import { ToastProvider } from "../contexts/ToastContext";
 
-const { useEffect, useState } = React;
-
 const inter = Inter({ subsets: ["latin"] });
 
 // Metadata can't be used with 'use client' - moved to a separate file
@@ -25,9 +23,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [isMounted, setIsMounted] = useState(false);
+  const [isMounted, setIsMounted] = React.useState(false);
 
-  useEffect(() => {
+  React.useEffect(() => {
     setIsMounted(true);
   }, []);
 
@@ -160,7 +158,7 @@ export default function RootLayout({
         }} />
       </head>
       <body className={inter.className}>
-        <CacheBuster />
+        {/* <CacheBuster /> - Temporarily disabled to fix auth issues */}
         <PerformanceMonitor>
           <ToastProvider>
             <AuthProvider>
