@@ -1,4 +1,6 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+'use client';
+
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 
 interface User {
@@ -52,7 +54,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchUserData = async (jwtToken: string) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
         headers: {
           'Authorization': `Bearer ${jwtToken}`,
         },
@@ -60,7 +62,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       if (response.ok) {
         const userData = await response.json();
-        setUser(userData);
+        // Backend returns user data in data.user structure
+        setUser(userData.data?.user || userData);
       } else {
         // If token is invalid, clear it
         localStorage.removeItem('access_token');
@@ -85,7 +88,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setError(null);
     
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -106,8 +109,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             : 'Login failed';
         throw new Error(errorMessage);
       }
-      // Our backend returns data.data.token structure
-      const token = data.data?.token || data.token;
+      // Backend returns data.access_token structure
+      const token = data.data?.access_token || data.access_token;
       if (!token) {
         throw new Error('No token received from server');
       }
@@ -154,7 +157,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         userData.organization_name = organizationName;
       }
       
-      const response = await fetch(`${API_BASE_URL}/auth/register`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -177,13 +180,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         throw new Error(errorMessage);
       }
 
-      if (!responseData.data?.token) {
+      if (!responseData.data?.access_token) {
         throw new Error('Registration successful but no token received');
       }
 
       // After successful registration, store the token
       // Store the token and set the user state
-      const token = responseData.data.token;
+      const token = responseData.data.access_token;
       localStorage.setItem('access_token', token);
       setToken(token);
       
