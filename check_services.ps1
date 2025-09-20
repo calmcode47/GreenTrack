@@ -11,7 +11,7 @@ try {
     
     # Check API docs
     try {
-        $docsResponse = Invoke-WebRequest -Uri "http://localhost:8000/docs" -Method Get -TimeoutSec 5
+        $null = Invoke-WebRequest -Uri "http://localhost:8000/docs" -Method Get -TimeoutSec 5
         Write-Host "✅ API Documentation accessible at http://localhost:8000/docs" -ForegroundColor Green
     } catch {
         Write-Host "⚠️  API docs may not be ready yet" -ForegroundColor Yellow
