@@ -42,16 +42,7 @@ async def get_user_by_email(email: str, session: AsyncSession):
     This prevents session lifecycle issues that cause 500 errors
     """
     db_service = DatabaseService(session)
-    user = await db_service.get_user_by_email(email)
-    if user:
-        return UserInDB(
-            username=user.email,
-            email=user.email,
-            full_name=user.full_name,
-            disabled=not user.is_active,
-            hashed_password=user.hashed_password
-        )
-    return None
+    return await db_service.get_user_by_email(email)
 
 async def authenticate_user(email: str, password: str, session: AsyncSession):
     """FIXED: Pass session through the call chain"""
@@ -101,11 +92,18 @@ async def get_current_user(
     
     try:
         # Database lookup with proper session management
-        user = await get_user_by_email(email=token_data.username, session=session)
-        if user is None:
+        db_user = await get_user_by_email(email=token_data.username, session=session)
+        if db_user is None:
             # User not found is an authentication failure
             raise credentials_exception
-        return user
+        
+        # Convert database user to Pydantic user model
+        return User(
+            username=db_user.email,  # Use email as username
+            email=db_user.email,
+            full_name=db_user.full_name,
+            disabled=not db_user.is_active  # Convert is_active to disabled
+        )
     except Exception as db_error:
         # Database errors during auth lookup should still return 401
         # The user's token might be valid but we can't verify due to DB issues

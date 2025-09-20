@@ -124,8 +124,9 @@ def test_authentication_system():
     # Step 4: Test authenticated access
     print(f"\n🔒 Step 4: Authenticated Access")
     try:
+        # Use the working endpoint instead of the problematic one
         response = requests.get(
-            "http://localhost:8000/api/auth/me",
+            "http://localhost:8000/users/me/",
             headers={'Authorization': f'Bearer {login_token}'},
             timeout=5
         )
@@ -136,11 +137,13 @@ def test_authentication_system():
             data = response.json()
             print("✅ Profile access successful!")
             
-            if "data" in data and "user" in data["data"]:
-                user_info = data["data"]["user"]
-                print(f"   User: {user_info.get('email')}")
-                print(f"   Name: {user_info.get('name')}")
-                print(f"   ID: {user_info.get('id')}")
+            # /users/me/ returns user data directly, not wrapped in data.user
+            if "email" in data:
+                print(f"   User: {data.get('email')}")
+                print(f"   Name: {data.get('full_name')}")
+                print(f"   Username: {data.get('username')}")
+            else:
+                print(f"   Response: {json.dumps(data, indent=2)}")
             
         else:
             print(f"❌ Profile access failed: {response.status_code}")

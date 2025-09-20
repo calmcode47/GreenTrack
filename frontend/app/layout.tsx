@@ -160,6 +160,7 @@ export default function RootLayout({
       <body className={inter.className}>
         {/* <CacheBuster /> - Temporarily disabled to fix auth issues */}
         <PerformanceMonitor>
+          {/* PerformanceMonitor children wrapper */}
           <ToastProvider>
             <AuthProvider>
               <EnhancedNavbar />

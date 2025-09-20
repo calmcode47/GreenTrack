@@ -5,6 +5,13 @@ Write-Host "=" * 50 -ForegroundColor Gray
 # Check Backend (FastAPI)
 Write-Host "📡 Checking Backend (FastAPI) on http://localhost:8000..." -ForegroundColor Yellow
 try {
+    # Check API documentation accessibility
+    try {
+        $docsResponse = Invoke-RestMethod -Uri "http://localhost:8000/docs" -Method Get -TimeoutSec 5
+        Write-Host "✅ API Documentation: Accessible" -ForegroundColor Green
+    } catch {
+        Write-Host "⚠️  API Documentation: Not accessible" -ForegroundColor Yellow
+    }
     $backendResponse = Invoke-RestMethod -Uri "http://localhost:8000/ping" -Method Get -TimeoutSec 5
     Write-Host "✅ Backend is running!" -ForegroundColor Green
     Write-Host "   Response: $($backendResponse | ConvertTo-Json -Compress)" -ForegroundColor Gray
