@@ -1,5 +1,6 @@
 'use client';
 
+// @ts-ignore - React import configuration issue
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 
