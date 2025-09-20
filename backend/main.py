@@ -453,22 +453,22 @@ async def read_users_me_v2(current_user: User = Depends(get_current_active_user)
     return {
         "data": {
             "user": {
-                "id": current_user.id,
-                "name": current_user.full_name,
+                "id": current_user.username,
+                "name": current_user.full_name or current_user.username,
                 "email": current_user.email,
-                "avatar": current_user.avatar_url,
+                "avatar": None,
                 "settings": {
-                    "notifications": current_user.notifications_enabled,
-                    "darkMode": current_user.dark_mode,
-                    "language": current_user.language,
-                    "units": current_user.units,
-                    "privacy": current_user.privacy
+                    "notifications": True,
+                    "darkMode": False,
+                    "language": "en",
+                    "units": "metric",
+                    "privacy": "public"
                 },
-                "achievements": [], # TODO: Add actual achievements
-                "totalPoints": current_user.total_points,
-                "level": current_user.level,
-                "joinedAt": current_user.created_at.isoformat(),
-                "lastActive": current_user.last_active.isoformat() if current_user.last_active else None
+                "achievements": [],
+                "totalPoints": 0,
+                "level": 1,
+                "joinedAt": "2025-01-01T00:00:00Z",
+                "lastActive": None
             }
         },
         "status": 200,

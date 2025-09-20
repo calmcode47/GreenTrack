@@ -35,7 +35,8 @@ class UserInDB(User):
     hashed_password: str
 
 async def get_user(email: str):
-    async for session in get_session():
+    from db import session_scope
+    async with session_scope() as session:
         db_service = DatabaseService(session)
         user = await db_service.get_user_by_email(email)
         if user:

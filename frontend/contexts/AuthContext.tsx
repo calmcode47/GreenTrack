@@ -109,8 +109,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             : 'Login failed';
         throw new Error(errorMessage);
       }
-      // Backend returns data.access_token structure
-      const token = data.data?.access_token || data.access_token;
+      // Backend returns data.token structure
+      const token = data.data?.token || data.token;
       if (!token) {
         throw new Error('No token received from server');
       }
@@ -180,13 +180,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         throw new Error(errorMessage);
       }
 
-      if (!responseData.data?.access_token) {
+      if (!responseData.data?.token) {
         throw new Error('Registration successful but no token received');
       }
 
       // After successful registration, store the token
       // Store the token and set the user state
-      const token = responseData.data.access_token;
+      const token = responseData.data.token;
       localStorage.setItem('access_token', token);
       setToken(token);
       
