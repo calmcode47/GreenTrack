@@ -1,3 +1,5 @@
+const path = require('path');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
@@ -10,9 +12,12 @@ const nextConfig = {
   // Disable type checking during production build
   distDir: '.next',
   
-  // Experimental features with proper tracing configuration
+  // Output file tracing configuration (moved out of experimental)
+  outputFileTracingRoot: path.join(__dirname, '../../'),
+  
+  // Remove experimental section as outputFileTracingRoot is now top-level
   experimental: {
-    outputFileTracingRoot: __dirname, // This is the correct place for the tracing root
+    // Keep other experimental features here if needed
   },
 };
 
