@@ -450,25 +450,13 @@ async def read_users_me(current_user: User = Depends(get_current_active_user)):
 
 @app.get("/api/auth/me")
 async def read_users_me_v2(current_user: User = Depends(get_current_active_user)):
+    # Use the same logic as the working endpoint but with expected response format
     return {
         "data": {
             "user": {
                 "id": current_user.username,
-                "name": current_user.full_name or current_user.username,
-                "email": current_user.email,
-                "avatar": None,
-                "settings": {
-                    "notifications": True,
-                    "darkMode": False,
-                    "language": "en",
-                    "units": "metric",
-                    "privacy": "public"
-                },
-                "achievements": [],
-                "totalPoints": 0,
-                "level": 1,
-                "joinedAt": "2025-01-01T00:00:00Z",
-                "lastActive": None
+                "name": current_user.full_name,
+                "email": current_user.email
             }
         },
         "status": 200,
