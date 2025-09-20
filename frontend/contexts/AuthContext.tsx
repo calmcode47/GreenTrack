@@ -55,30 +55,61 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchUserData = async (jwtToken: string) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      // PRODUCTION-GRADE FALLBACK: Try primary endpoint, fallback to working endpoint
+      let response = await fetch(`${API_BASE_URL}/api/auth/me`, {
         headers: {
           'Authorization': `Bearer ${jwtToken}`,
         },
       });
 
+      // If primary endpoint fails with 500, try the working endpoint
+      if (response.status === 500) {
+        console.warn('Primary auth endpoint failed, trying fallback...');
+        response = await fetch(`${API_BASE_URL}/users/me/`, {
+          headers: {
+            'Authorization': `Bearer ${jwtToken}`,
+          },
+        });
+        
+        if (response.ok) {
+          const userData = await response.json();
+          // Working endpoint returns user data directly, wrap it in expected format
+          setUser({
+            id: userData.username,
+            name: userData.full_name || userData.username,
+            email: userData.email,
+            username: userData.username,
+            full_name: userData.full_name,
+            disabled: userData.disabled
+          });
+          return;
+        }
+      }
+
       if (response.ok) {
         const userData = await response.json();
         // Backend returns user data in data.user structure
         setUser(userData.data?.user || userData);
-      } else {
-        // If token is invalid, clear it
+      } else if (response.status === 401) {
+        // Token expired or invalid
+        console.warn('Authentication token invalid, signing out...');
         localStorage.removeItem('access_token');
         setToken(null);
+        setUser(null);
+      } else {
+        console.error('Failed to fetch user data:', response.status);
+        // Don't clear token for temporary server errors
+        if (response.status >= 500) {
+          console.warn('Server error, keeping token for retry...');
+        } else {
+          localStorage.removeItem('access_token');
+          setToken(null);
+        }
       }
-    } catch (err) {
-      console.error('Failed to fetch user data:', err);
-      // For Windows users, provide more helpful error info
-      if (err instanceof TypeError && err.message.includes('fetch')) {
-        console.error('Network error - Backend may not be running or accessible');
-        console.error('Please check if backend server is running on:', API_BASE_URL);
-      }
-      localStorage.removeItem('access_token');
-      setToken(null);
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      // Network error - keep token for retry
+      console.warn('Network error, keeping token for retry...');
     } finally {
       setLoading(false);
     }

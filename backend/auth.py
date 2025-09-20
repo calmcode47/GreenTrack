@@ -17,6 +17,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 # Import database service
 from database_service import DatabaseService
 from db import get_session
+from tracing_config import trace_auth_operation, trace_database_operation
 
 class Token(BaseModel):
     access_token: str
@@ -34,23 +35,29 @@ class User(BaseModel):
 class UserInDB(User):
     hashed_password: str
 
-async def get_user(email: str):
-    from db import session_scope
-    async with session_scope() as session:
-        db_service = DatabaseService(session)
-        user = await db_service.get_user_by_email(email)
-        if user:
-            return UserInDB(
-                username=user.email,
-                email=user.email,
-                full_name=user.full_name,
-                disabled=not user.is_active,
-                hashed_password=user.hashed_password
-            )
+@trace_database_operation("users", "get_by_email")
+async def get_user_by_email(email: str, session):
+    """
+    FIXED: Use provided session instead of creating new one
+    This prevents session lifecycle issues that cause 500 errors
+    """
+    db_service = DatabaseService(session)
+    user = await db_service.get_user_by_email(email)
+    if user:
+        return UserInDB(
+            username=user.email,
+            email=user.email,
+            full_name=user.full_name,
+            disabled=not user.is_active,
+            hashed_password=user.hashed_password
+        )
     return None
 
-async def authenticate_user(email: str, password: str):
-    user = await get_user(email)
+async def authenticate_user(email: str, password: str, session):
+    """
+    FIXED: Accept session parameter for consistency
+    """
+    user = await get_user_by_email(email, session)
     if not user:
         return False
     if not verify_password(password, user.hashed_password):
@@ -67,7 +74,14 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
-async def get_current_user(token: str = Depends(oauth2_scheme)):
+@trace_auth_operation("validate_token")
+async def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    session = Depends(get_session)
+):
+    """
+    FIXED: Accept session as dependency for proper lifecycle management
+    """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -81,12 +95,20 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
         token_data = TokenData(username=email)
     except JWTError:
         raise credentials_exception
-    user = await get_user(email=token_data.username)
+    
+    # Use session dependency instead of creating new session
+    user = await get_user_by_email(email=token_data.username, session=session)
     if user is None:
         raise credentials_exception
     return user
 
 async def get_current_active_user(current_user: User = Depends(get_current_user)):
+    """
+    FIXED: Use 403 instead of 400 for disabled users (proper HTTP semantics)
+    """
     if current_user.disabled:
-        raise HTTPException(status_code=400, detail="Inactive user")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, 
+            detail="User account is disabled"
+        )
     return current_user

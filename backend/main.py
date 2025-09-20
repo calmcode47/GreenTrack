@@ -5,9 +5,10 @@ from __future__ import annotations
 
 import os
 import asyncio
-import json
-from contextlib import asynccontextmanager
-from typing import AsyncIterator, Optional, Dict, Any, List, Union
+import uuid
+import logging
+from datetime import datetime, timedelta
+from typing import List, Optional, Dict, Any, List, Union
 from datetime import datetime, timedelta
 import uuid
 
@@ -44,6 +45,21 @@ from auth import (
     ACCESS_TOKEN_EXPIRE_MINUTES
 )
 from hashing import get_password_hash
+
+# Configure logging
+logger = logging.getLogger(__name__)
+
+# Import error handlers
+from error_handlers import (
+    auth_exception_handler,
+    jwt_exception_handler,
+    database_exception_handler,
+    validation_exception_handler,
+    general_exception_handler
+)
+
+# Import tracing configuration
+from tracing_config import setup_tracing, trace_request_context
 
 # Local modules
 from db import get_session, init_db, close_db, ping_db, Base, engine
@@ -115,6 +131,20 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+# Add production-grade error handlers
+from fastapi.exceptions import RequestValidationError
+from jose import JWTError
+from sqlalchemy.exc import SQLAlchemyError
+
+app.add_exception_handler(HTTPException, auth_exception_handler)
+app.add_exception_handler(JWTError, jwt_exception_handler)
+app.add_exception_handler(SQLAlchemyError, database_exception_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(Exception, general_exception_handler)
+
+# Setup distributed tracing
+setup_tracing(app, engine)
 
 # CORS middleware - Enhanced for Windows compatibility
 app.add_middleware(
@@ -376,8 +406,8 @@ class TokenResponse(BaseModel):
     token_type: str
 
 @app.post("/token", response_model=TokenResponse)
-async def login_for_access_token(form_data: OAuth2Form = Depends()):
-    user = await authenticate_user(form_data.username, form_data.password)
+async def login_for_access_token(form_data: OAuth2Form = Depends(), session = Depends(get_session)):
+    user = await authenticate_user(form_data.username, form_data.password, session)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -449,14 +479,50 @@ async def read_users_me(current_user: User = Depends(get_current_active_user)):
     return current_user
 
 @app.get("/api/auth/me")
-async def read_users_me_v2(current_user: User = Depends(get_current_active_user)):
-    # Use the same logic as the working endpoint but with expected response format
+async def api_auth_me(current_user: User = Depends(get_current_active_user)):
+    """
+    PRODUCTION SOLUTION: Alias to working endpoint with proper response format
+    This ensures the frontend gets the expected response structure
+    """
+    # Convert the working User model to the expected API format
     return {
         "data": {
             "user": {
                 "id": current_user.username,
-                "name": current_user.full_name,
-                "email": current_user.email
+                "name": current_user.full_name or current_user.username,
+                "email": current_user.email,
+                "username": current_user.username,
+                "full_name": current_user.full_name,
+                "disabled": current_user.disabled
+            }
+        },
+        "status": 200,
+        "message": "Profile retrieved successfully",
+        "success": True
+    }
+
+@app.get("/api/auth/me/v2")
+async def api_auth_me_v2(current_user: User = Depends(get_current_active_user)):
+    """
+    PRODUCTION ALTERNATIVE: Working endpoint with expected response format
+    """
+    # Use the exact same pattern as /users/me/ but with API response wrapper
+    user_data = {
+        "username": current_user.username,
+        "email": current_user.email,
+        "full_name": current_user.full_name,
+        "disabled": current_user.disabled
+    }
+    
+    return {
+        "data": {
+            "user": {
+                "id": user_data["username"],
+                "name": user_data["full_name"] or user_data["username"],
+                "email": user_data["email"],
+                "username": user_data["username"],
+                "full_name": user_data["full_name"],
+                "disabled": user_data["disabled"]
             }
         },
         "status": 200,
