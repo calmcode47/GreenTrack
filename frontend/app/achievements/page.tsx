@@ -314,7 +314,7 @@ const AchievementsPage = () => {
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.8 }}
         >
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-2xl text-white text-4xl mb-6 shadow-2xl">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-emerald-400 via-green-500 to-teal-500 rounded-2xl text-white text-4xl mb-6 shadow-2xl">
             <Trophy className="h-10 w-10" />
           </div>
           
@@ -324,7 +324,7 @@ const AchievementsPage = () => {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-red-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-emerald-600 via-green-500 to-teal-400 bg-clip-text text-transparent">
               Your Achievements
             </span>
           </motion.h1>
@@ -539,50 +539,56 @@ const AchievementsPage = () => {
                   transition={{ duration: 0.6 }}
                 >
                   <div className="w-12 h-12 bg-gradient-to-r from-green-400 to-emerald-500 rounded-xl flex items-center justify-center mr-4 shadow-lg">
-                    <CheckCircle className="h-6 w-6 text-white" />
-                  </div>
-                  Completed Achievements
-                </motion.h2>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                  {filteredAchievements(getCurrentPeriodData().completed).map((achievement, index) => {
-                    const RarityIcon = getRarityIcon(achievement.rarity);
-                    return (
-                      <motion.div
-                        key={achievement.id}
-                        className="bg-white/90 backdrop-blur-sm border-2 border-green-200 rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 group relative overflow-hidden"
-                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        transition={{ delay: index * 0.1, duration: 0.5 }}
-                        whileHover={{ scale: 1.05, y: -5 }}
-                      >
+                  <CheckCircle className="h-6 w-6 text-white" />
+                </div>
+                Completed Achievements
+              </motion.h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+                {filteredAchievements(getCurrentPeriodData().completed).map((achievement, index) => {
+                  const RarityIcon = getRarityIcon(achievement.rarity);
+                  return (
+                    <motion.div
+                      key={achievement.id}
+                      className="bg-white/90 backdrop-blur-sm border-2 border-green-200 rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 group relative overflow-hidden"
+                      initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      transition={{ delay: index * 0.1, duration: 0.5 }}
+                      whileHover={{ scale: 1.05, y: -5 }}
+                    >
                         {/* Success Glow Effect */}
-                        <div className="absolute inset-0 bg-gradient-to-r from-green-400/10 to-emerald-400/10 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        <div className="absolute -inset-1 bg-gradient-to-r from-green-400 to-emerald-500 rounded-3xl opacity-0 group-hover:opacity-30 blur-xl transition-all duration-700" />
                         
                         <div className="relative z-10">
-                          <div className="flex items-center justify-between mb-6">
-                            <div className="text-5xl">
-                              {achievement.icon}
+                          <div className="flex justify-between items-start mb-6">
+                            <div className="flex items-center">
+                              <div className="w-16 h-16 flex items-center justify-center bg-gradient-to-br from-green-100 to-emerald-200 rounded-2xl text-3xl shadow-inner">
+                                {achievement.icon}
+                              </div>
+                              
+                              <div className="ml-4">
+                                <h3 className="text-xl font-bold text-gray-800">{achievement.title}</h3>
+                                <div className="flex items-center mt-1">
+                                  {achievement.rarity && (
+                                    <div className="flex items-center mr-3">
+                                      <RarityIcon className="h-4 w-4 mr-1 text-amber-500" />
+                                      <span className="text-xs font-medium text-amber-700">
+                                        {achievement.rarity?.charAt(0).toUpperCase() + achievement.rarity?.slice(1)}
+                                      </span>
+                                    </div>
+                                  )}
+                                  
+                                  <div className="text-xs text-gray-500">
+                                    {new Date(achievement.completedAt).toLocaleDateString()}
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                             
-                            {achievement.rarity && (
-                              <motion.div 
-                                className={`p-3 rounded-2xl bg-gradient-to-r ${getRarityColor(achievement.rarity)} shadow-lg`}
-                                whileHover={{ rotate: 360 }}
-                                transition={{ duration: 0.6 }}
-                              >
-                                <RarityIcon className="h-5 w-5 text-white" />
-                              </motion.div>
-                            )}
+                            <div className="bg-green-100 rounded-full p-2">
+                              <CheckCircle className="h-5 w-5 text-green-600" />
+                            </div>
                           </div>
-                          
-                          <h3 className="text-xl font-bold text-gray-800 mb-3 group-hover:text-green-600 transition-colors duration-300">
-                            {achievement.title}
-                          </h3>
-                          
-                          <p className="text-gray-600 mb-6 leading-relaxed">
-                            {achievement.description}
-                          </p>
                           
                           <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center space-x-2 bg-green-100 px-4 py-2 rounded-full">
