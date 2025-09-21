@@ -25,24 +25,24 @@ const GamesBackground = () => {
     };
   }, []);
 
-  // Enhanced floating orbs with more variety
-  const orbs = Array.from({ length: 12 }, (_, i) => ({
+  // Optimized floating orbs - reduced count for better performance
+  const orbs = Array.from({ length: 6 }, (_, i) => ({
     id: i,
-    size: Math.random() * 200 + 120,
-    delay: i * 0.8,
-    duration: Math.random() * 25 + 20,
+    size: Math.random() * 150 + 100,
+    delay: i * 1.2,
+    duration: Math.random() * 20 + 15,
     initialX: Math.random() * 100,
     initialY: Math.random() * 100,
   }));
 
-  // Gaming-themed floating icons
-  const gameIcons = ['🎮', '🏆', '⭐', '💎', '🚀', '⚡', '🎯', '🔥', '🌟', '🎪'];
+  // Reduced gaming-themed floating icons
+  const gameIcons = ['🎮', '🏆', '⭐', '💎', '🚀', '⚡'];
   
-  // Energy streams for live background
-  const energyStreams = Array.from({ length: 6 }, (_, i) => ({
+  // Optimized energy streams - reduced count
+  const energyStreams = Array.from({ length: 3 }, (_, i) => ({
     id: i,
-    delay: i * 2,
-    color: ['#22c55e', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#06b6d4'][i],
+    delay: i * 3,
+    color: ['#22c55e', '#3b82f6', '#8b5cf6'][i],
   }));
 
   return (
@@ -91,25 +91,25 @@ const GamesBackground = () => {
             }}
           />
           
-          {/* Energy Particles */}
-          {Array.from({ length: 3 }).map((_, j) => (
+          {/* Optimized Energy Particles - reduced count */}
+          {Array.from({ length: 1 }).map((_, j) => (
             <motion.div
               key={`particle-${stream.id}-${j}`}
               className="absolute w-2 h-2 rounded-full"
               style={{
                 top: `${15 + stream.id * 15}%`,
-                left: `${j * 30 + 10}%`,
+                left: `${j * 50 + 25}%`,
                 background: stream.color,
-                boxShadow: `0 0 15px ${stream.color}`
+                boxShadow: `0 0 10px ${stream.color}`
               }}
               animate={{
                 x: ['-50vw', '150vw'],
-                scale: [0.5, 2, 0.5],
-                opacity: [0, 1, 0],
+                scale: [0.5, 1.5, 0.5],
+                opacity: [0, 0.8, 0],
               }}
               transition={{
-                duration: 10 + stream.id * 2,
-                delay: stream.delay + j * 0.5,
+                duration: 12 + stream.id * 2,
+                delay: stream.delay + j * 1,
                 repeat: Infinity,
                 ease: "linear",
               }}
@@ -144,49 +144,26 @@ const GamesBackground = () => {
         </motion.div>
       ))}
       
-      {/* Pulsing Gaming Grid */}
-      <div className="absolute inset-0 opacity-10">
-        {Array.from({ length: 20 }).map((_, i) => (
+      {/* Simplified Gaming Grid - reduced complexity */}
+      <div className="absolute inset-0 opacity-5">
+        {Array.from({ length: 8 }).map((_, i) => (
           <motion.div
             key={`grid-${i}`}
             className="absolute"
             style={{
-              left: `${(i % 10) * 10}%`,
+              left: `${(i % 4) * 25}%`,
               top: 0,
               width: '1px',
               height: '100%',
               background: 'linear-gradient(to bottom, transparent, #22c55e, transparent)',
             }}
             animate={{
-              opacity: [0.1, 0.5, 0.1],
-              scaleY: [1, 1.2, 1],
+              opacity: [0.1, 0.3, 0.1],
+              scaleY: [1, 1.1, 1],
             }}
             transition={{
-              duration: 4,
-              delay: i * 0.2,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-        {Array.from({ length: 15 }).map((_, i) => (
-          <motion.div
-            key={`grid-h-${i}`}
-            className="absolute"
-            style={{
-              top: `${(i % 15) * 6.67}%`,
-              left: 0,
-              height: '1px',
-              width: '100%',
-              background: 'linear-gradient(to right, transparent, #3b82f6, transparent)',
-            }}
-            animate={{
-              opacity: [0.1, 0.4, 0.1],
-              scaleX: [1, 1.3, 1],
-            }}
-            transition={{
-              duration: 5,
-              delay: i * 0.3,
+              duration: 6,
+              delay: i * 0.5,
               repeat: Infinity,
               ease: "easeInOut",
             }}
@@ -271,58 +248,28 @@ const GamesBackground = () => {
         </motion.div>
       ))}
 
-      {/* Interactive Mouse Effects */}
+      {/* Simplified Interactive Mouse Effects */}
       <motion.div
-        className="absolute w-[600px] h-[600px] rounded-full opacity-10 pointer-events-none"
+        className="absolute w-[400px] h-[400px] rounded-full opacity-5 pointer-events-none"
         style={{
           background: `radial-gradient(circle, 
             #22c55e20 0%, 
-            #3b82f620 25%, 
-            #8b5cf620 50%, 
-            #f59e0b20 75%, 
+            #3b82f620 50%, 
             transparent 100%
           )`,
-          left: mousePosition.x - 300,
-          top: mousePosition.y - 300,
-          filter: 'blur(20px)',
+          left: mousePosition.x - 200,
+          top: mousePosition.y - 200,
+          filter: 'blur(15px)',
         }}
         animate={{
-          scale: [1, 1.2, 1],
-          rotate: [0, 360],
+          scale: [1, 1.1, 1],
         }}
         transition={{
-          duration: 8,
+          duration: 10,
           repeat: Infinity,
-          ease: "linear",
+          ease: "easeInOut",
         }}
       />
-      
-      {/* Central Energy Burst */}
-      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-1 h-32 origin-bottom"
-            style={{
-              background: `linear-gradient(to top, 
-                ${['#22c55e', '#3b82f6', '#8b5cf6', '#f59e0b'][i % 4]}, 
-                transparent
-              )`,
-              transform: `rotate(${i * 45}deg)`,
-            }}
-            animate={{
-              scaleY: [0, 1, 0],
-              opacity: [0, 0.6, 0],
-            }}
-            transition={{
-              duration: 2,
-              delay: i * 0.2 + Math.sin(time) * 0.5,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-      </div>
     </div>
   );
 };

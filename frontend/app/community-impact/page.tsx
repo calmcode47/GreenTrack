@@ -59,6 +59,8 @@ interface CommunityPost {
 const CommunityImpactPage = () => {
   const [activeTab, setActiveTab] = React.useState('overview');
   const [selectedTimeframe, setSelectedTimeframe] = React.useState('week');
+  const [newPost, setNewPost] = React.useState('');
+  const [isPosting, setIsPosting] = React.useState(false);
 
   // Mock community data
   const communityStats = {
@@ -207,6 +209,36 @@ const CommunityImpactPage = () => {
       case 'question': return 'bg-blue-100 text-blue-800';
       default: return 'bg-gray-100 text-gray-800';
     }
+  };
+
+  const handlePostSubmit = async () => {
+    if (!newPost.trim()) return;
+    
+    setIsPosting(true);
+    
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    // Add new post to the beginning of the array
+    const newPostData = {
+      id: communityPosts.length + 1,
+      author: "You",
+      avatar: "🌱",
+      content: newPost,
+      timestamp: "Just now",
+      likes: 0,
+      comments: 0,
+      type: 'tip' as const
+    };
+    
+    // In a real app, this would be handled by state management
+    console.log('New post submitted:', newPostData);
+    
+    setNewPost('');
+    setIsPosting(false);
+    
+    // Show success message
+    alert('Post submitted successfully!');
   };
 
   return (
@@ -825,23 +857,28 @@ const CommunityImpactPage = () => {
                 transition={{ duration: 0.5 }}
                 className="space-y-6"
               >
-                <div className="bg-white/90 backdrop-blur-lg rounded-2xl p-6 shadow-lg border border-white/20 mb-6">
+                <div className="bg-white/95 backdrop-blur-lg rounded-2xl p-6 shadow-lg border border-gray-200 mb-6">
                   <div className="flex items-center space-x-4">
                     <div className="w-10 h-10 bg-gradient-to-r from-violet-400 to-purple-500 rounded-full flex items-center justify-center text-white font-bold">
                       U
                     </div>
                     <motion.input
                       type="text"
+                      value={newPost}
+                      onChange={(e) => setNewPost(e.target.value)}
                       placeholder="Share your eco tip or achievement with the community..."
-                      className="flex-1 p-3 border border-gray-200 rounded-xl focus:border-violet-500 focus:ring-0 transition-all"
+                      className="flex-1 p-3 border border-gray-300 rounded-xl focus:border-violet-500 focus:ring-2 focus:ring-violet-200 transition-all text-gray-800 placeholder-gray-500"
                       whileFocus={{ scale: 1.02 }}
+                      disabled={isPosting}
                     />
                     <motion.button
-                      className="px-6 py-3 bg-violet-500 text-white rounded-xl hover:bg-violet-600 transition-colors"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                      onClick={handlePostSubmit}
+                      disabled={!newPost.trim() || isPosting}
+                      className="px-6 py-3 bg-violet-500 text-white rounded-xl hover:bg-violet-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      whileHover={{ scale: isPosting ? 1 : 1.05 }}
+                      whileTap={{ scale: isPosting ? 1 : 0.95 }}
                     >
-                      Post
+                      {isPosting ? 'Posting...' : 'Post'}
                     </motion.button>
                   </div>
                 </div>
@@ -850,7 +887,7 @@ const CommunityImpactPage = () => {
                   {communityPosts.map((post, index) => (
                     <motion.div
                       key={post.id}
-                      className="bg-white/90 backdrop-blur-lg rounded-2xl p-6 shadow-lg border border-white/20"
+                      className="bg-white/95 backdrop-blur-lg rounded-2xl p-6 shadow-lg border border-gray-200 hover:shadow-xl transition-all"
                       initial={{ opacity: 0, y: 50 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.6, delay: index * 0.1 }}
@@ -859,38 +896,38 @@ const CommunityImpactPage = () => {
                       <div className="flex items-start space-x-4">
                         <div className="text-2xl">{post.avatar}</div>
                         <div className="flex-1">
-                          <div className="flex items-center space-x-2 mb-2">
-                            <h4 className="font-semibold text-gray-800">{post.author}</h4>
-                            <span className={`px-2 py-1 rounded-full text-xs ${getPostTypeColor(post.type)}`}>
+                          <div className="flex items-center space-x-2 mb-3">
+                            <h4 className="font-bold text-gray-900 text-lg">{post.author}</h4>
+                            <span className={`px-3 py-1 rounded-full text-xs font-medium ${getPostTypeColor(post.type)}`}>
                               {post.type.charAt(0).toUpperCase() + post.type.slice(1)}
                             </span>
-                            <span className="text-sm text-gray-500">{post.timestamp}</span>
+                            <span className="text-sm text-gray-600 bg-gray-100 px-2 py-1 rounded-full">{post.timestamp}</span>
                           </div>
-                          <p className="text-gray-700 mb-4">{post.content}</p>
+                          <p className="text-gray-800 mb-4 leading-relaxed text-base">{post.content}</p>
                           <div className="flex items-center space-x-6">
                             <motion.button
-                              className="flex items-center space-x-1 text-gray-500 hover:text-red-500 transition-colors"
+                              className="flex items-center space-x-2 text-gray-600 hover:text-red-500 transition-colors bg-gray-50 hover:bg-red-50 px-3 py-2 rounded-lg"
                               whileHover={{ scale: 1.05 }}
                               whileTap={{ scale: 0.95 }}
                             >
                               <Heart className="h-4 w-4" />
-                              <span className="text-sm">{post.likes}</span>
+                              <span className="text-sm font-medium">{post.likes}</span>
                             </motion.button>
                             <motion.button
-                              className="flex items-center space-x-1 text-gray-500 hover:text-blue-500 transition-colors"
+                              className="flex items-center space-x-2 text-gray-600 hover:text-blue-500 transition-colors bg-gray-50 hover:bg-blue-50 px-3 py-2 rounded-lg"
                               whileHover={{ scale: 1.05 }}
                               whileTap={{ scale: 0.95 }}
                             >
                               <MessageCircle className="h-4 w-4" />
-                              <span className="text-sm">{post.comments}</span>
+                              <span className="text-sm font-medium">{post.comments}</span>
                             </motion.button>
                             <motion.button
-                              className="flex items-center space-x-1 text-gray-500 hover:text-green-500 transition-colors"
+                              className="flex items-center space-x-2 text-gray-600 hover:text-green-500 transition-colors bg-gray-50 hover:bg-green-50 px-3 py-2 rounded-lg"
                               whileHover={{ scale: 1.05 }}
                               whileTap={{ scale: 0.95 }}
                             >
                               <Share2 className="h-4 w-4" />
-                              <span className="text-sm">Share</span>
+                              <span className="text-sm font-medium">Share</span>
                             </motion.button>
                           </div>
                         </div>

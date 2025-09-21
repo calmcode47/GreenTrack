@@ -1,4 +1,5 @@
 @echo off
+<<<<<<< HEAD
 REM start_frontend.bat - Windows Batch Script for GreenTrack Advanced UI
 REM Usage: start_frontend.bat [dev|build|start|lint]
 REM Compatible with Windows 10/11, Command Prompt, and PowerShell
@@ -101,3 +102,36 @@ echo.
 echo ✅ Command completed successfully!
 if "%COMMAND%" neq "dev" pause
 exit /b 0
+=======
+title GreenTrack Frontend Server
+echo.
+echo ========================================
+echo   🚀 GreenTrack Frontend (Next.js)
+echo ========================================
+echo.
+cd /d "d:\GreenTrack-Hackathon-1\frontend"
+echo Current directory: %CD%
+echo.
+
+echo 📦 Checking Node.js dependencies...
+if not exist "node_modules" (
+    echo Installing npm dependencies...
+    npm install
+) else (
+    echo ✅ Dependencies already installed
+)
+
+echo.
+echo 🌐 Starting Next.js development server...
+echo 📋 Server will auto-reload on code changes
+echo 🔗 Trying port 3000, fallback to 3001 if occupied
+echo.
+echo Press Ctrl+C to stop the server
+echo ========================================
+echo.
+
+REM Try port 3000 first, fallback to 3001
+npm run dev -- --port 3000 || npm run dev -- --port 3001
+
+pause
+>>>>>>> 53a8e860eb87deae1afb1ec8dc1e91472e639698

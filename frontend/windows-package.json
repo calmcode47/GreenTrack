@@ -1,0 +1,26 @@
+{
+  "name": "greentrack-windows-service",
+  "version": "1.0.0",
+  "description": "GreenTrack Windows Service Manager",
+  "main": "windows-service.js",
+  "scripts": {
+    "install-service": "node windows-service.js --install",
+    "uninstall-service": "node windows-service.js --uninstall",
+    "setup-windows": "powershell -ExecutionPolicy Bypass -File windows-setup.ps1",
+    "setup-windows-basic": "windows-setup.bat",
+    "windows-optimize": "powershell -Command \"Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MenuShowDelay' -Value '0'\"",
+    "windows-firewall": "netsh advfirewall firewall add rule name=\"GreenTrack Frontend\" dir=in action=allow protocol=TCP localport=3000",
+    "create-shortcuts": "powershell -Command \"$WshShell = New-Object -comObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%USERPROFILE%\\Desktop\\GreenTrack.lnk'); $Shortcut.TargetPath = '%CD%\\start-greentrack.bat'; $Shortcut.Save()\""
+  },
+  "dependencies": {
+    "node-windows": "^1.0.0-beta.8"
+  },
+  "keywords": [
+    "greentrack",
+    "windows",
+    "service",
+    "eco-friendly"
+  ],
+  "author": "GreenTrack Team",
+  "license": "MIT"
+}

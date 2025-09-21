@@ -3,7 +3,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, X } from 'lucide-react';
+import { Search, X, LogOut, User } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
 const EnhancedNavbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -14,6 +15,7 @@ const EnhancedNavbar = () => {
   const searchInputRef = useRef(null);
   const router = useRouter();
   const pathname = usePathname();
+  const { user, logout } = useAuth();
   
   // Determine if we're on the home page
   const isHomePage = pathname === '/';
@@ -102,6 +104,7 @@ const EnhancedNavbar = () => {
     { name: 'Games', href: '/games', icon: '🎮', description: 'Play sustainability games' },
     { name: 'Community', href: '/community-impact', icon: '🌍', description: 'See community impact' },
     { name: 'Learn', href: '/learn-more', icon: '📚', description: 'Learn about sustainability' },
+    { name: 'Profile', href: '/profile', icon: '👤', description: 'Manage your account settings' },
     { name: 'Login', href: '/login', icon: '🔐', description: 'Sign in to your account' },
     { name: 'Register', href: '/register', icon: '📝', description: 'Create a new account' },
   ];
@@ -114,6 +117,7 @@ const EnhancedNavbar = () => {
     { name: 'Games', href: '/games', icon: '🎮' },
     { name: 'Community', href: '/community-impact', icon: '🌍' },
     { name: 'Learn', href: '/learn-more', icon: '📚' },
+    { name: 'Profile', href: '/profile', icon: '👤' },
   ];
 
   // Search functionality
@@ -172,7 +176,7 @@ const EnhancedNavbar = () => {
             whileHover={{ scale: 1.02 }}
             transition={{ type: "spring", stiffness: 400 }}
           >
-            <Link href="/" className="flex items-center space-x-3">
+            <Link href="/" className="flex items-center space-x-3 h-12">
               <motion.div
                 className={`p-2 rounded-xl ${colors.logo}`}
                 whileHover={{ 
@@ -183,14 +187,14 @@ const EnhancedNavbar = () => {
               >
                 <span className="text-2xl">🌱</span>
               </motion.div>
-              <div className="flex flex-col">
+              <div className="flex flex-col justify-center">
                 <span 
-                  className={`text-2xl font-bold ${colors.logoText}`}
+                  className={`text-2xl font-bold leading-tight ${colors.logoText}`}
                 >
                   GreenTrack
                 </span>
                 <span 
-                  className={`text-xs font-medium ${colors.logoText === 'text-white' ? 'text-white/70' : 'text-gray-500'}`}
+                  className={`text-xs font-medium leading-tight ${colors.logoText === 'text-white' ? 'text-white/70' : 'text-gray-500'}`}
                 >
                   Eco Analytics
                 </span>
@@ -315,28 +319,58 @@ const EnhancedNavbar = () => {
 
           {/* Auth Buttons */}
           <div className="hidden md:flex items-center space-x-3">
-            {authItems.map((item, index) => (
-              <motion.div
-                key={item.name}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.6 + index * 0.1, duration: 0.5 }}
-              >
-                <Link href={item.href}>
-                  <motion.button
-                    className={`px-6 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
-                      item.variant === 'primary'
-                        ? colors.primaryButton
-                        : colors.button
-                    }`}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    {item.name}
-                  </motion.button>
-                </Link>
-              </motion.div>
-            ))}
+            {user ? (
+              // User is authenticated - show user info and logout
+              <>
+                <motion.div
+                  className="flex items-center space-x-3 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.6, duration: 0.5 }}
+                >
+                  <User className="h-4 w-4" />
+                  <span className="text-sm font-medium">
+                    {user.full_name || user.email}
+                  </span>
+                </motion.div>
+                <motion.button
+                  onClick={logout}
+                  className={`px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center space-x-2 ${colors.button} hover:bg-red-50 hover:text-red-600`}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.7, duration: 0.5 }}
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>Logout</span>
+                </motion.button>
+              </>
+            ) : (
+              // User is not authenticated - show login/signup buttons
+              authItems.map((item, index) => (
+                <motion.div
+                  key={item.name}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.6 + index * 0.1, duration: 0.5 }}
+                >
+                  <Link href={item.href}>
+                    <motion.button
+                      className={`px-6 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                        item.variant === 'primary'
+                          ? colors.primaryButton
+                          : colors.button
+                      }`}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      {item.name}
+                    </motion.button>
+                  </Link>
+                </motion.div>
+              ))
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -391,24 +425,52 @@ const EnhancedNavbar = () => {
               ))}
               
               <div className="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-3">
-                {authItems.map((item, index) => (
-                  <motion.div
-                    key={item.name}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 + index * 0.05 }}
-                  >
-                    <Link href={item.href}>
-                      <button className={`w-full px-4 py-3 rounded-lg font-semibold transition-all duration-200 ${
-                        item.variant === 'primary'
-                          ? colors.primaryButton
-                          : colors.button
-                      }`}>
-                        {item.name}
-                      </button>
-                    </Link>
-                  </motion.div>
-                ))}
+                {user ? (
+                  // User is authenticated - show user info and logout
+                  <>
+                    <motion.div
+                      className="flex items-center space-x-3 px-4 py-3 bg-white/10 backdrop-blur-sm rounded-lg"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.3 }}
+                    >
+                      <User className="h-5 w-5" />
+                      <span className="font-medium">
+                        {user.full_name || user.email}
+                      </span>
+                    </motion.div>
+                    <motion.button
+                      onClick={logout}
+                      className="w-full px-4 py-3 rounded-lg font-semibold transition-all duration-200 flex items-center justify-center space-x-2 bg-red-50 text-red-600 hover:bg-red-100"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.35 }}
+                    >
+                      <LogOut className="h-5 w-5" />
+                      <span>Logout</span>
+                    </motion.button>
+                  </>
+                ) : (
+                  // User is not authenticated - show login/signup buttons
+                  authItems.map((item, index) => (
+                    <motion.div
+                      key={item.name}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.3 + index * 0.05 }}
+                    >
+                      <Link href={item.href}>
+                        <button className={`w-full px-4 py-3 rounded-lg font-semibold transition-all duration-200 ${
+                          item.variant === 'primary'
+                            ? colors.primaryButton
+                            : colors.button
+                        }`}>
+                          {item.name}
+                        </button>
+                      </Link>
+                    </motion.div>
+                  ))
+                )}
               </div>
             </div>
           </motion.div>

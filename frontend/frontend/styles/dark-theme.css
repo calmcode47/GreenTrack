@@ -1,0 +1,329 @@
+/* Dark Theme Styles for GreenTrack */
+
+/* CSS Custom Properties for Theme Support */
+:root {
+  /* Light theme colors */
+  --bg-primary: 255 255 255;
+  --bg-secondary: 248 250 252;
+  --bg-tertiary: 241 245 249;
+  --text-primary: 15 23 42;
+  --text-secondary: 71 85 105;
+  --text-tertiary: 148 163 184;
+  --border-primary: 226 232 240;
+  --border-secondary: 203 213 225;
+  --accent-primary: 16 185 129;
+  --accent-secondary: 59 130 246;
+}
+
+.dark {
+  /* Dark theme colors */
+  --bg-primary: 15 23 42;
+  --bg-secondary: 30 41 59;
+  --bg-tertiary: 51 65 85;
+  --text-primary: 248 250 252;
+  --text-secondary: 203 213 225;
+  --text-tertiary: 148 163 184;
+  --border-primary: 51 65 85;
+  --border-secondary: 71 85 105;
+  --accent-primary: 34 197 94;
+  --accent-secondary: 96 165 250;
+}
+
+/* Base dark theme styles */
+.dark {
+  color-scheme: dark;
+}
+
+.dark body {
+  @apply bg-slate-900 text-slate-100;
+  background: linear-gradient(135deg, rgb(15, 23, 42) 0%, rgb(30, 41, 59) 50%, rgb(15, 23, 42) 100%);
+}
+
+/* Background variations for dark mode */
+.dark .bg-white {
+  @apply bg-slate-800/80 backdrop-blur-sm border-slate-700/50;
+}
+
+.dark .bg-gray-50 {
+  @apply bg-slate-800/50;
+}
+
+.dark .bg-gray-100 {
+  @apply bg-slate-700/50;
+}
+
+.dark .bg-gray-200 {
+  @apply bg-slate-600/50;
+}
+
+/* Text colors for dark mode */
+.dark .text-gray-900 {
+  @apply text-slate-100;
+}
+
+.dark .text-gray-800 {
+  @apply text-slate-200;
+}
+
+.dark .text-gray-700 {
+  @apply text-slate-300;
+}
+
+.dark .text-gray-600 {
+  @apply text-slate-400;
+}
+
+.dark .text-gray-500 {
+  @apply text-slate-500;
+}
+
+/* Border colors for dark mode */
+.dark .border-gray-200 {
+  @apply border-slate-700/50;
+}
+
+.dark .border-gray-300 {
+  @apply border-slate-600/50;
+}
+
+/* Card specific dark styles */
+.dark .hover-card {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+}
+
+.dark .hover-card:hover {
+  background: linear-gradient(135deg, rgba(51, 65, 85, 0.9) 0%, rgba(71, 85, 105, 0.8) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.dark .hover-card-green:hover {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(16, 185, 129, 0.15) 50%, rgba(6, 182, 212, 0.1) 100%);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  box-shadow: 0 20px 40px rgba(34, 197, 94, 0.2);
+}
+
+.dark .hover-card-blue:hover {
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, rgba(139, 92, 246, 0.15) 50%, rgba(168, 85, 247, 0.1) 100%);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  box-shadow: 0 20px 40px rgba(96, 165, 250, 0.2);
+}
+
+.dark .hover-card-purple:hover {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.1) 0%, rgba(236, 72, 153, 0.15) 50%, rgba(239, 68, 68, 0.1) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  box-shadow: 0 20px 40px rgba(168, 85, 247, 0.2);
+}
+
+.dark .hover-card-orange:hover {
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.1) 0%, rgba(239, 68, 68, 0.15) 50%, rgba(236, 72, 153, 0.1) 100%);
+  border: 1px solid rgba(251, 146, 60, 0.4);
+  box-shadow: 0 20px 40px rgba(251, 146, 60, 0.2);
+}
+
+/* Achievement cards dark theme */
+.dark .achievement-card {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.dark .achievement-card:hover {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.1) 0%, rgba(249, 115, 22, 0.15) 100%);
+  border: 1px solid rgba(234, 179, 8, 0.5);
+  box-shadow: 0 25px 50px rgba(234, 179, 8, 0.3);
+}
+
+/* Stats cards dark theme */
+.dark .stats-card {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+}
+
+.dark .stats-card:hover {
+  background: linear-gradient(135deg, rgba(51, 65, 85, 0.95) 0%, rgba(71, 85, 105, 0.9) 100%);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+/* Dashboard tiles dark theme */
+.dark .dashboard-tile {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+}
+
+.dark .dashboard-tile:hover {
+  background: linear-gradient(135deg, rgba(51, 65, 85, 0.9) 0%, rgba(71, 85, 105, 0.8) 100%);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+/* Community posts dark theme */
+.dark .community-post {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+}
+
+.dark .community-post:hover {
+  background: linear-gradient(135deg, rgba(51, 65, 85, 0.95) 0%, rgba(71, 85, 105, 0.9) 100%);
+  border-left: 4px solid #22c55e;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Challenge cards dark theme */
+.dark .challenge-card {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+}
+
+.dark .challenge-card:hover {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(236, 72, 153, 0.15) 100%);
+  box-shadow: 0 15px 30px rgba(139, 92, 246, 0.3);
+  border: 1px solid rgba(139, 92, 246, 0.4);
+}
+
+/* Form elements dark theme */
+.dark .input-field {
+  @apply bg-slate-800/80 border-slate-600/50 text-slate-100 placeholder-slate-400;
+}
+
+.dark .input-field:hover {
+  border: 2px solid rgba(34, 197, 94, 0.4);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+}
+
+.dark .input-field:focus {
+  border: 2px solid rgba(34, 197, 94, 0.8);
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+}
+
+.dark .form-card {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+}
+
+.dark .form-card:hover {
+  background: linear-gradient(135deg, rgba(51, 65, 85, 0.95) 0%, rgba(71, 85, 105, 0.9) 100%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Navigation dark theme */
+.dark .nav-item {
+  @apply text-slate-300 hover:text-white;
+}
+
+.dark .nav-item:before {
+  background: linear-gradient(90deg, transparent, #22c55e, transparent);
+}
+
+/* Leaderboard dark theme */
+.dark .leaderboard-item {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+}
+
+.dark .leaderboard-item:hover {
+  background: linear-gradient(90deg, rgba(34, 197, 94, 0.1) 0%, rgba(30, 41, 59, 0.95) 20%);
+  border-left: 4px solid #22c55e;
+  box-shadow: 0 8px 20px rgba(34, 197, 94, 0.2);
+}
+
+/* Tooltip dark theme */
+.dark .tooltip-content {
+  @apply bg-slate-800 border border-slate-700;
+}
+
+.dark .tooltip-content:before {
+  @apply border-t-slate-800;
+}
+
+/* Button dark theme variations */
+.dark .btn-hover-glow:hover {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Glow effects for dark mode */
+.dark .glow-on-hover:hover {
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.6), 0 0 40px rgba(34, 197, 94, 0.3);
+}
+
+@keyframes pulse-glow-dark {
+  0%, 100% { box-shadow: 0 0 20px rgba(34, 197, 94, 0.6), 0 0 40px rgba(34, 197, 94, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(34, 197, 94, 0.8), 0 0 60px rgba(34, 197, 94, 0.4); }
+}
+
+.dark .glow-on-hover:hover {
+  animation: pulse-glow-dark 2s infinite;
+}
+
+/* Scrollbar dark theme */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  @apply bg-slate-800;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  @apply bg-slate-600 rounded-full;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-500;
+}
+
+/* Selection dark theme */
+.dark ::selection {
+  @apply bg-green-500/30 text-slate-100;
+}
+
+/* Focus ring dark theme */
+.dark *:focus-visible {
+  @apply ring-green-500/50;
+}
+
+/* Custom backdrop filter for dark mode (avoiding Tailwind class conflict) */
+.dark .custom-backdrop-blur-sm {
+  backdrop-filter: blur(8px) saturate(120%);
+}
+
+.dark .custom-backdrop-blur-md {
+  backdrop-filter: blur(12px) saturate(120%);
+}
+
+/* Page-specific background adjustments */
+.dark .bg-gradient-to-br {
+  background: linear-gradient(135deg, rgb(15, 23, 42) 0%, rgb(30, 41, 59) 30%, rgb(51, 65, 85) 70%, rgb(15, 23, 42) 100%);
+}
+
+/* Animated background adjustments for dark mode */
+.dark .animated-bg-particle {
+  filter: brightness(0.8) contrast(1.2);
+}
+
+/* Dark mode transitions */
+* {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .dark {
+    --text-primary: 255 255 255;
+    --text-secondary: 226 232 240;
+    --border-primary: 148 163 184;
+  }
+}
+
+/* Reduced transparency for better readability in dark mode */
+@media (prefers-reduced-transparency: reduce) {
+  .dark .bg-opacity-80 {
+    background-opacity: 0.95 !important;
+  }
+  
+  .dark .custom-backdrop-blur-sm {
+    backdrop-filter: none !important;
+    background-opacity: 1 !important;
+  }
+}

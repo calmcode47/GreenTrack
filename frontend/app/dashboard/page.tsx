@@ -4,6 +4,8 @@ import React from 'react';
 import { Line, Bar, Doughnut, Radar, Pie } from 'react-chartjs-2';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import DashboardBackground from '@/components/DashboardBackground';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -365,9 +367,11 @@ const DashboardPage = () => {
   };
 
   return (
-    <main className="min-h-screen relative overflow-hidden">
-      {/* Professional Corporate Background */}
-      <div className="fixed inset-0 bg-gradient-to-br from-slate-50 via-white to-gray-100 dark:from-slate-900 dark:via-gray-900 dark:to-slate-800">
+    <ProtectedRoute>
+      <main className="min-h-screen relative overflow-hidden">
+      {/* Dynamic Animated Background */}
+      <DashboardBackground />
+      <div className="fixed inset-0 bg-gradient-to-br from-slate-50/80 via-white/80 to-gray-100/80 dark:from-slate-900/80 dark:via-gray-900/80 dark:to-slate-800/80 backdrop-blur-sm">
         {/* Subtle Corporate Grid */}
         <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.08]">
           <div className="absolute inset-0" style={{
@@ -2137,6 +2141,7 @@ const DashboardPage = () => {
         </motion.div>
       </motion.div>
     </main>
+    </ProtectedRoute>
   );
 };
 

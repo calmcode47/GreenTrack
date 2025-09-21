@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import AchievementsBackground from '@/components/AchievementsBackground';
 import {
   Trophy,
   Star,
@@ -301,93 +302,9 @@ const AchievementsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-blue-50 to-purple-50 relative overflow-hidden">
-      {/* Professional Animated Background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Floating Achievement Icons */}
-        {[...Array(20)].map((_, i) => (
-          <motion.div
-            key={`float-${i}`}
-            className="absolute text-3xl opacity-10"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, -40, 0],
-              x: [0, Math.sin(i) * 20, 0],
-              rotate: [0, 360],
-              scale: [0.8, 1.2, 0.8],
-              opacity: [0.05, 0.15, 0.05]
-            }}
-            transition={{
-              duration: 12 + Math.random() * 8,
-              repeat: Infinity,
-              delay: i * 0.5,
-              ease: "easeInOut"
-            }}
-          >
-            {['🏆', '⭐', '🎖️', '👑', '🥇', '💎', '🔥', '⚡'][Math.floor(Math.random() * 8)]}
-          </motion.div>
-        ))}
-        
-        {/* Gradient Orbs */}
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={`orb-${i}`}
-            className="absolute rounded-full blur-3xl opacity-20"
-            style={{
-              width: `${100 + Math.random() * 100}px`,
-              height: `${100 + Math.random() * 100}px`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              background: [
-                'radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent)',
-                'radial-gradient(circle, rgba(147, 51, 234, 0.3), transparent)',
-                'radial-gradient(circle, rgba(239, 68, 68, 0.3), transparent)',
-                'radial-gradient(circle, rgba(245, 158, 11, 0.3), transparent)',
-                'radial-gradient(circle, rgba(249, 115, 22, 0.3), transparent)',
-                'radial-gradient(circle, rgba(168, 85, 247, 0.3), transparent)'
-              ][i % 6]
-            }}
-            animate={{
-              x: [0, 80, -40, 0],
-              y: [0, -60, 40, 0],
-              scale: [1, 1.3, 0.9, 1],
-            }}
-            transition={{
-              duration: 20 + i * 3,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: i * 2
-            }}
-          />
-        ))}
-
-        {/* Professional Network Lines */}
-        {[...Array(8)].map((_, i) => (
-          <motion.div
-            key={`line-${i}`}
-            className="absolute h-px bg-gradient-to-r from-transparent via-blue-300/30 to-transparent"
-            style={{
-              left: `${10 + i * 12}%`,
-              top: `${20 + Math.random() * 60}%`,
-              width: `${150 + Math.random() * 200}px`,
-              transform: `rotate(${Math.random() * 90}deg)`,
-            }}
-            animate={{
-              opacity: [0.1, 0.3, 0.1],
-              scaleX: [0.5, 1.2, 0.5],
-            }}
-            transition={{
-              duration: 6 + i * 0.5,
-              repeat: Infinity,
-              delay: i * 0.8,
-              ease: "easeInOut"
-            }}
-          />
-        ))}
-      </div>
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Dynamic Animated Background */}
+      <AchievementsBackground />
       
       <div className="container mx-auto px-4 py-12 relative z-10">
         {/* Modern Header */}
@@ -397,23 +314,9 @@ const AchievementsPage = () => {
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.8 }}
         >
-          <motion.div
-            className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-2xl text-white text-4xl mb-6 shadow-2xl"
-            animate={{ 
-              rotate: [0, 5, -5, 0],
-              boxShadow: [
-                "0 10px 30px rgba(245, 158, 11, 0.3)",
-                "0 15px 40px rgba(249, 115, 22, 0.4)",
-                "0 10px 30px rgba(245, 158, 11, 0.3)"
-              ]
-            }}
-            transition={{ 
-              rotate: { duration: 4, repeat: Infinity, ease: "easeInOut" },
-              boxShadow: { duration: 3, repeat: Infinity }
-            }}
-          >
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-2xl text-white text-4xl mb-6 shadow-2xl">
             <Trophy className="h-10 w-10" />
-          </motion.div>
+          </div>
           
           <motion.h1 
             className="text-5xl lg:text-7xl font-bold mb-6 leading-tight"
@@ -491,14 +394,6 @@ const AchievementsPage = () => {
               >
                 <motion.div 
                   className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r ${stat.color} text-white mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}
-                  animate={{ 
-                    boxShadow: [
-                      "0 4px 15px rgba(0, 0, 0, 0.1)",
-                      "0 8px 25px rgba(0, 0, 0, 0.15)",
-                      "0 4px 15px rgba(0, 0, 0, 0.1)"
-                    ]
-                  }}
-                  transition={{ duration: 2, repeat: Infinity }}
                 >
                   <Icon className="h-8 w-8" />
                 </motion.div>
@@ -544,8 +439,6 @@ const AchievementsPage = () => {
             <div className="text-right">
               <motion.div 
                 className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent"
-                animate={{ scale: [1, 1.05, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
               >
                 {achievementsData.userStats.progressToNext}%
               </motion.div>
@@ -554,18 +447,12 @@ const AchievementsPage = () => {
           </div>
           
           <div className="relative w-full bg-gray-200 rounded-full h-4 mb-4 overflow-hidden">
-            <motion.div
-              className="bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 h-4 rounded-full relative overflow-hidden"
-              initial={{ width: 0 }}
-              animate={{ width: `${achievementsData.userStats.progressToNext}%` }}
-              transition={{ duration: 2, delay: 0.5, ease: "easeOut" }}
-            >
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent"
-                animate={{ x: ['-100%', '100%'] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              />
-            </motion.div>
+              <div
+                className="bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 h-4 rounded-full relative overflow-hidden"
+                style={{ width: `${achievementsData.userStats.progressToNext}%` }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent" />
+              </div>
           </div>
           
           <div className="flex justify-between text-sm text-gray-500">
@@ -674,16 +561,9 @@ const AchievementsPage = () => {
                         
                         <div className="relative z-10">
                           <div className="flex items-center justify-between mb-6">
-                            <motion.div 
-                              className="text-5xl"
-                              animate={{ 
-                                rotate: [0, 10, -10, 0],
-                                scale: [1, 1.1, 1]
-                              }}
-                              transition={{ duration: 3, repeat: Infinity }}
-                            >
+                            <div className="text-5xl">
                               {achievement.icon}
-                            </motion.div>
+                            </div>
                             
                             {achievement.rarity && (
                               <motion.div 
@@ -773,10 +653,6 @@ const AchievementsPage = () => {
                           <div className="flex items-center justify-between mb-6">
                             <motion.div 
                               className="text-5xl opacity-80 group-hover:opacity-100 transition-opacity duration-300"
-                              animate={{ 
-                                scale: [1, 1.05, 1]
-                              }}
-                              transition={{ duration: 2, repeat: Infinity }}
                             >
                               {achievement.icon}
                             </motion.div>
@@ -816,11 +692,7 @@ const AchievementsPage = () => {
                                   animate={{ width: `${progressPercentage}%` }}
                                   transition={{ duration: 1.5, delay: index * 0.1, ease: "easeOut" }}
                                 >
-                                  <motion.div
-                                    className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent"
-                                    animate={{ x: ['-100%', '100%'] }}
-                                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                                  />
+                                  <div className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent" />
                                 </motion.div>
                               </div>
                               

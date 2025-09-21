@@ -35,6 +35,7 @@ import {
   Fish
 } from 'lucide-react';
 import React from 'react';
+import LearnMoreBackground from '@/components/LearnMoreBackground';
 const { useRef } = React;
 
 export default function LearnMore() {
@@ -204,106 +205,11 @@ export default function LearnMore() {
 
   return (
     <main ref={containerRef} className="min-h-screen relative overflow-hidden">
-      {/* Professional Corporate Background */}
-      <div className="fixed inset-0 bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800">
-        {/* Subtle Grid Pattern */}
-        <div className="absolute inset-0 opacity-[0.02]">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `
-              linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px)
-            `,
-            backgroundSize: '50px 50px'
-          }} />
-        </div>
-
-        {/* Professional Geometric Elements */}
-        {[...Array(8)].map((_, i) => (
-          <motion.div
-            key={`geo-${i}`}
-            className="absolute opacity-5"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              width: `${60 + Math.random() * 40}px`,
-              height: `${60 + Math.random() * 40}px`,
-            }}
-            animate={{
-              rotate: [0, 360],
-              scale: [1, 1.2, 1],
-            }}
-            transition={{
-              duration: 20 + Math.random() * 10,
-              repeat: Infinity,
-              delay: i * 2,
-              ease: "linear"
-            }}
-          >
-            <div className={`w-full h-full ${
-              i % 3 === 0 ? 'bg-blue-500/20 rounded-lg' :
-              i % 3 === 1 ? 'bg-indigo-500/20 rounded-full' :
-              'bg-purple-500/20 rotate-45 rounded-lg'
-            }`} />
-          </motion.div>
-        ))}
-
-        {/* Subtle Light Rays */}
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={`ray-${i}`}
-            className="absolute w-px opacity-10"
-            style={{
-              left: `${10 + i * 15}%`,
-              top: '0%',
-              height: '100%',
-              background: `linear-gradient(to bottom, rgba(59, 130, 246, 0.3), transparent 70%)`
-            }}
-            animate={{
-              opacity: [0.05, 0.15, 0.05],
-              scaleX: [0.5, 1.5, 0.5],
-            }}
-            transition={{
-              duration: 4 + i * 0.5,
-              repeat: Infinity,
-              delay: i * 0.5,
-              ease: "easeInOut"
-            }}
-          />
-        ))}
-
-        {/* Professional Gradient Orbs */}
-        {[...Array(3)].map((_, i) => (
-          <motion.div
-            key={`orb-${i}`}
-            className="absolute rounded-full blur-3xl opacity-5"
-            style={{
-              width: `${200 + Math.random() * 100}px`,
-              height: `${200 + Math.random() * 100}px`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              background: [
-                'radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent)',
-                'radial-gradient(circle, rgba(99, 102, 241, 0.3), transparent)',
-                'radial-gradient(circle, rgba(139, 92, 246, 0.3), transparent)'
-              ][i % 3]
-            }}
-            animate={{
-              x: [0, 100, -50, 0],
-              y: [0, -80, 60, 0],
-              scale: [1, 1.2, 0.8, 1],
-            }}
-            transition={{
-              duration: 20 + i * 5,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: i * 3
-            }}
-          />
-        ))}
-      </div>
+      {/* Dynamic Animated Background */}
+      <LearnMoreBackground />
 
       {/* Professional Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden">
+      <section className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden pt-20">
         {/* Professional Live Background Elements */}
         <div className="absolute inset-0 pointer-events-none">
           {/* Floating Data Points */}

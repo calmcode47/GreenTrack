@@ -35,10 +35,32 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     // Check for existing token in localStorage
     const storedToken = localStorage.getItem('access_token');
-    if (storedToken) {
-      setToken(storedToken);
-      // Fetch user data if needed
-      fetchUserData(storedToken);
+    const sessionInfo = localStorage.getItem('session_info');
+    
+    if (storedToken && sessionInfo) {
+      try {
+        const session = JSON.parse(sessionInfo);
+        // Check if session is still valid (not expired)
+        const sessionAge = Date.now() - session.loginTime;
+        const maxSessionAge = 24 * 60 * 60 * 1000; // 24 hours
+        
+        if (sessionAge > maxSessionAge) {
+          // Session expired, clear it
+          localStorage.removeItem('access_token');
+          localStorage.removeItem('session_info');
+          setLoading(false);
+          return;
+        }
+        
+        setToken(storedToken);
+        // Fetch user data if needed
+        fetchUserData(storedToken);
+      } catch (error) {
+        // Invalid session info, clear it
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('session_info');
+        setLoading(false);
+      }
     } else {
       setLoading(false);
     }
@@ -122,6 +144,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       console.log('🔄 Starting login process...', { email });
       
+      // Check if user is already logged in elsewhere
+      const existingToken = localStorage.getItem('access_token');
+      if (existingToken) {
+        // Force logout from previous session
+        console.log('🔄 Previous session detected, logging out...');
+        localStorage.removeItem('access_token');
+        setToken(null);
+        setUser(null);
+      }
+      
       const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: {
@@ -149,7 +181,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         throw new Error('No token received from server');
       }
       
+      // Store session info for single-session enforcement
+      const sessionInfo = {
+        token,
+        loginTime: Date.now(),
+        email: email.trim()
+      };
+      
       localStorage.setItem('access_token', token);
+      localStorage.setItem('session_info', JSON.stringify(sessionInfo));
       setToken(token);
       await fetchUserData(token);
       router.push('/dashboard');
@@ -235,6 +275,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = () => {
     localStorage.removeItem('access_token');
+    localStorage.removeItem('session_info');
     setUser(null);
     setToken(null);
     router.push('/login');

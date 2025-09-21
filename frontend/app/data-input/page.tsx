@@ -4,6 +4,8 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageBackground from '@/components/PageBackground';
+import { generateCarbonFootprintPDF } from '@/utils/pdfGenerator';
+import ProtectedRoute from '@/components/ProtectedRoute';
 import { 
   Car, 
   Bus, 
@@ -62,6 +64,7 @@ const CalculatorPage = () => {
   const [recommendations, setRecommendations] = React.useState<any[]>([]);
   const [error, setError] = React.useState('');
   const [progress, setProgress] = React.useState(0);
+  const [isGeneratingPDF, setIsGeneratingPDF] = React.useState(false);
   
   // Enhanced form data with more features
   const [formData, setFormData] = React.useState({
@@ -266,10 +269,26 @@ const CalculatorPage = () => {
     setError('');
   };
 
+  const handleDownloadPDF = async () => {
+    if (!result) return;
+    
+    setIsGeneratingPDF(true);
+    try {
+      const userName = formData.userId || 'Anonymous User';
+      await generateCarbonFootprintPDF(result, userName);
+    } catch (error) {
+      console.error('PDF generation error:', error);
+      setError('Failed to generate PDF. Please try again.');
+    } finally {
+      setIsGeneratingPDF(false);
+    }
+  };
+
   // Results page
   if (result) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-teal-800 to-cyan-900 relative overflow-hidden">
+      <ProtectedRoute>
+        <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-teal-800 to-cyan-900 relative overflow-hidden">
         {/* Animated Background */}
         <div className="absolute inset-0">
           {[...Array(50)].map((_, i) => (
@@ -375,12 +394,27 @@ const CalculatorPage = () => {
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <motion.button 
-                    className="flex items-center justify-center space-x-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white py-4 px-8 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl transition-all"
-                    whileHover={{ scale: 1.05, y: -2 }}
-                    whileTap={{ scale: 0.95 }}
+                    onClick={handleDownloadPDF}
+                    disabled={isGeneratingPDF}
+                    className="flex items-center justify-center space-x-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white py-4 px-8 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    whileHover={{ scale: isGeneratingPDF ? 1 : 1.05, y: isGeneratingPDF ? 0 : -2 }}
+                    whileTap={{ scale: isGeneratingPDF ? 1 : 0.95 }}
                   >
-                    <Download className="h-6 w-6" />
-                    <span>Download Report</span>
+                    {isGeneratingPDF ? (
+                      <>
+                        <motion.div
+                          className="w-6 h-6 border-2 border-white border-t-transparent rounded-full"
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                        />
+                        <span>Generating PDF...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-6 w-6" />
+                        <span>Download Report</span>
+                      </>
+                    )}
                   </motion.button>
                   
                   <motion.button 
@@ -499,13 +533,15 @@ const CalculatorPage = () => {
           )}
         </div>
       </div>
+      </ProtectedRoute>
     );
   }
 
   return (
-    <>
-      {/* Modern Scientific Background - Teal/Cyan Theme */}
-      <div className="fixed inset-0 bg-gradient-to-br from-teal-950 via-cyan-900 to-slate-900">
+    <ProtectedRoute>
+      <>
+        {/* Modern Scientific Background - Teal/Cyan Theme */}
+        <div className="fixed inset-0 bg-gradient-to-br from-teal-950 via-cyan-900 to-slate-900">
         {/* Scientific Grid Pattern */}
         <div className="absolute inset-0 opacity-[0.08]">
           <div className="absolute inset-0" style={{
@@ -1486,7 +1522,8 @@ const CalculatorPage = () => {
         </div>
         </div>
       </div>
-    </>
+      </>
+    </ProtectedRoute>
   );
 };
 

@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import EnhancedNavbar from '@/components/Navbar';
-import GamesBackground from '@/components/GamesBackground';
 
 const GamesPage = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -200,9 +199,6 @@ const GamesPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-900 relative">
-      {/* Background */}
-      <GamesBackground />
-      
       {/* Navigation */}
       <EnhancedNavbar />
       
