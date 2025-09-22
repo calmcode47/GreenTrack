@@ -188,14 +188,19 @@ class TracingConfig:
             logger.warning("FastAPI instrumentation not available")
             return
             
-        FastAPIInstrumentor.instrument_app(
-            app,
-            tracer_provider=trace.get_tracer_provider(),
-            excluded_urls="/healthz,/readyz,/ping,/metrics,/docs,/redoc",
-            # Capture request/response headers for debugging
-            request_hook=self._fastapi_request_hook,
-            response_hook=self._fastapi_response_hook
-        )
+        try:
+            FastAPIInstrumentor.instrument_app(
+                app,
+                tracer_provider=trace.get_tracer_provider(),
+                excluded_urls="/healthz,/readyz,/ping,/metrics,/docs,/redoc"
+            )
+        except Exception as e:
+            logger.warning(f"FastAPI instrumentation failed: {e}")
+            # Fallback to basic instrumentation
+            try:
+                FastAPIInstrumentor.instrument_app(app)
+            except Exception as e2:
+                logger.warning(f"Basic FastAPI instrumentation also failed: {e2}")
         logger.info("FastAPI instrumentation configured")
     
     def _fastapi_request_hook(self, span, scope):

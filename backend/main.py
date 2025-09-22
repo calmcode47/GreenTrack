@@ -142,8 +142,8 @@ app.add_exception_handler(SQLAlchemyError, database_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 app.add_exception_handler(Exception, general_exception_handler)
 
-# Setup distributed tracing
-setup_tracing(app, engine)
+# Setup distributed tracing (temporarily disabled)
+# setup_tracing(app, engine)
 
 # CORS middleware - Enhanced for Windows compatibility
 app.add_middleware(
