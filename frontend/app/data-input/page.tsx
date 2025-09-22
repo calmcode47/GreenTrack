@@ -65,6 +65,9 @@ const CalculatorPage = () => {
   const [error, setError] = React.useState('');
   const [progress, setProgress] = React.useState(0);
   const [isGeneratingPDF, setIsGeneratingPDF] = React.useState(false);
+  // Avoid hydration mismatch for elements using Math.random()
+  const [isMounted, setIsMounted] = React.useState(false);
+  React.useEffect(() => setIsMounted(true), []);
   
   // Enhanced form data with more features
   const [formData, setFormData] = React.useState({
@@ -222,7 +225,33 @@ const CalculatorPage = () => {
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       
       const data = await response.json();
-      setResult(data);
+      // Normalize response to consistent breakdown shape
+      const num = (v: any) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : 0;
+      };
+      const breakdown = data?.breakdown || {
+        car: num(data?.car ?? data?.car_kg ?? data?.transport_car ?? data?.transport?.car),
+        bus: num(data?.bus ?? data?.bus_kg ?? data?.transport_bus ?? data?.transport?.bus),
+        train: num(data?.train ?? data?.train_kg ?? data?.transport_train ?? data?.transport?.train),
+        flight: num(data?.flight ?? data?.flight_kg ?? data?.transport_flight ?? data?.transport?.flight),
+        electricity: num(data?.electricity ?? data?.electricity_kg ?? data?.energy_electricity ?? data?.energy?.electricity),
+        meat: num(data?.meat ?? data?.meat_kg ?? data?.food_meat ?? data?.food?.meat),
+      };
+      const total = num(
+        data?.breakdown?.total ??
+        data?.total ??
+        data?.total_kg ??
+        breakdown.car + breakdown.bus + breakdown.train + breakdown.flight + breakdown.electricity + breakdown.meat
+      );
+      const normalized = {
+        ...data,
+        breakdown: {
+          ...breakdown,
+          total,
+        },
+      };
+      setResult(normalized);
       
       // Get AI recommendations
       try {
@@ -275,7 +304,8 @@ const CalculatorPage = () => {
     setIsGeneratingPDF(true);
     try {
       const userName = formData.userId || 'Anonymous User';
-      await generateCarbonFootprintPDF(result, userName);
+      // Include recommendations in the PDF data for a complete report
+      await generateCarbonFootprintPDF({ ...result, recommendations }, userName);
     } catch (error) {
       console.error('PDF generation error:', error);
       setError('Failed to generate PDF. Please try again.');
@@ -289,30 +319,32 @@ const CalculatorPage = () => {
     return (
       <ProtectedRoute>
         <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-teal-800 to-cyan-900 relative overflow-hidden">
-        {/* Animated Background */}
-        <div className="absolute inset-0">
-          {[...Array(50)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute w-2 h-2 bg-emerald-400/30 rounded-full"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-              }}
-              animate={{
-                y: [0, -100, 0],
-                opacity: [0.3, 1, 0.3],
-                scale: [0.5, 1.5, 0.5]
-              }}
-              transition={{
-                duration: 8 + Math.random() * 4,
-                repeat: Infinity,
-                delay: i * 0.1,
-                ease: "easeInOut"
-              }}
-            />
-          ))}
-        </div>
+        {/* Animated Background (client-only to avoid SSR hydration diff) */}
+        {isMounted && (
+          <div className="absolute inset-0">
+            {[...Array(50)].map((_, i) => (
+              <motion.div
+                key={i}
+                className="absolute w-2 h-2 bg-emerald-400/30 rounded-full"
+                style={{
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                }}
+                animate={{
+                  y: [0, -100, 0],
+                  opacity: [0.3, 1, 0.3],
+                  scale: [0.5, 1.5, 0.5]
+                }}
+                transition={{
+                  duration: 8 + Math.random() * 4,
+                  repeat: Infinity,
+                  delay: i * 0.1,
+                  ease: "easeInOut"
+                }}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="container mx-auto px-4 py-12 relative z-10">
           {/* Results Header */}
@@ -553,124 +585,140 @@ const CalculatorPage = () => {
           }} />
         </div>
 
-        {/* Floating Scientific Elements */}
-        {[...Array(12)].map((_, i) => (
-          <motion.div
-            key={`science-${i}`}
-            className="absolute opacity-15"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              width: `${40 + Math.random() * 30}px`,
-              height: `${40 + Math.random() * 30}px`,
-            }}
-            animate={{
-              y: [0, -40, 0],
-              rotate: [0, 180, 360],
-              scale: [0.8, 1.2, 0.8],
-            }}
-            transition={{
-              duration: 12 + Math.random() * 8,
-              repeat: Infinity,
-              delay: i * 1.5,
-              ease: "easeInOut"
-            }}
-          >
-            <div className={`w-full h-full ${
-              i % 4 === 0 ? 'bg-teal-400 rounded-full' :
-              i % 4 === 1 ? 'bg-cyan-400 rotate-45 rounded-lg' :
-              i % 4 === 2 ? 'bg-emerald-400 rounded-full border-2 border-teal-300' :
-              'bg-sky-400 rounded-lg'
-            }`} />
-          </motion.div>
-        ))}
+        {/* Floating Scientific Elements (client-only) */}
+        {isMounted && (
+          <>
+            {[...Array(12)].map((_, i) => (
+              <motion.div
+                key={`science-${i}`}
+                className="absolute opacity-15"
+                style={{
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                  width: `${40 + Math.random() * 30}px`,
+                  height: `${40 + Math.random() * 30}px`,
+                }}
+                animate={{
+                  y: [0, -40, 0],
+                  rotate: [0, 180, 360],
+                  scale: [0.8, 1.2, 0.8],
+                }}
+                transition={{
+                  duration: 12 + Math.random() * 8,
+                  repeat: Infinity,
+                  delay: i * 1.5,
+                  ease: "easeInOut"
+                }}
+              >
+                <div className={`w-full h-full ${
+                  i % 4 === 0 ? 'bg-teal-400 rounded-full' :
+                  i % 4 === 1 ? 'bg-cyan-400 rotate-45 rounded-lg' :
+                  i % 4 === 2 ? 'bg-emerald-400 rounded-full border-2 border-teal-300' :
+                  'bg-sky-400 rounded-lg'
+                }`} />
+              </motion.div>
+            ))}
+          </>
+        )}
 
-        {/* Scientific Data Visualization Elements */}
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={`data-${i}`}
-            className="absolute opacity-10"
-            style={{
-              left: `${10 + i * 15}%`,
-              top: `${20 + Math.random() * 60}%`,
-              width: '2px',
-              height: `${50 + Math.random() * 100}px`,
-            }}
-            animate={{
-              scaleY: [0.5, 1.5, 0.5],
-              opacity: [0.1, 0.3, 0.1],
-            }}
-            transition={{
-              duration: 3 + i * 0.5,
-              repeat: Infinity,
-              delay: i * 0.3,
-              ease: "easeInOut"
-            }}
-          >
-            <div className="w-full h-full bg-gradient-to-t from-teal-400 to-cyan-300 rounded-full" />
-          </motion.div>
-        ))}
+        {/* Scientific Data Visualization Elements (client-only) */}
+        {isMounted && (
+          <>
+            {[...Array(6)].map((_, i) => (
+              <motion.div
+                key={`data-${i}`}
+                className="absolute opacity-10"
+                style={{
+                  left: `${10 + i * 15}%`,
+                  top: `${20 + Math.random() * 60}%`,
+                  width: '2px',
+                  height: `${50 + Math.random() * 100}px`,
+                }}
+                animate={{
+                  scaleY: [0.5, 1.5, 0.5],
+                  opacity: [0.1, 0.3, 0.1],
+                }}
+                transition={{
+                  duration: 3 + i * 0.5,
+                  repeat: Infinity,
+                  delay: i * 0.3,
+                  ease: "easeInOut"
+                }}
+              >
+                <div className="w-full h-full bg-gradient-to-t from-teal-400 to-cyan-300 rounded-full" />
+              </motion.div>
+            ))}
+          </>
+        )}
 
-        {/* Floating Molecules/Atoms */}
-        {[...Array(8)].map((_, i) => (
-          <motion.div
-            key={`molecule-${i}`}
-            className="absolute"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              x: [0, 50, -30, 0],
-              y: [0, -30, 40, 0],
-              rotate: [0, 360],
-            }}
-            transition={{
-              duration: 15 + Math.random() * 10,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: i * 2
-            }}
-          >
-            <div className="relative">
-              <div className="w-4 h-4 bg-teal-400 rounded-full opacity-20" />
-              <div className="absolute -top-1 -right-1 w-2 h-2 bg-cyan-300 rounded-full opacity-30" />
-              <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-emerald-400 rounded-full opacity-25" />
-            </div>
-          </motion.div>
-        ))}
+        {/* Floating Molecules/Atoms (client-only) */}
+        {isMounted && (
+          <>
+            {[...Array(8)].map((_, i) => (
+              <motion.div
+                key={`molecule-${i}`}
+                className="absolute"
+                style={{
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                }}
+                animate={{
+                  x: [0, 50, -30, 0],
+                  y: [0, -30, 40, 0],
+                  rotate: [0, 360],
+                }}
+                transition={{
+                  duration: 15 + Math.random() * 10,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: i * 2
+                }}
+              >
+                <div className="relative">
+                  <div className="w-4 h-4 bg-teal-400 rounded-full opacity-20" />
+                  <div className="absolute -top-1 -right-1 w-2 h-2 bg-cyan-300 rounded-full opacity-30" />
+                  <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-emerald-400 rounded-full opacity-25" />
+                </div>
+              </motion.div>
+            ))}
+          </>
+        )}
 
-        {/* Scientific Gradient Orbs */}
-        {[...Array(5)].map((_, i) => (
-          <motion.div
-            key={`sci-orb-${i}`}
-            className="absolute rounded-full blur-3xl opacity-15"
-            style={{
-              width: `${150 + Math.random() * 100}px`,
-              height: `${150 + Math.random() * 100}px`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              background: [
-                'radial-gradient(circle, rgba(20, 184, 166, 0.4), transparent)',
-                'radial-gradient(circle, rgba(6, 182, 212, 0.4), transparent)',
-                'radial-gradient(circle, rgba(16, 185, 129, 0.4), transparent)',
-                'radial-gradient(circle, rgba(14, 165, 233, 0.4), transparent)',
-                'radial-gradient(circle, rgba(34, 197, 94, 0.4), transparent)'
-              ][i % 5]
-            }}
-            animate={{
-              x: [0, 80, -40, 0],
-              y: [0, -60, 50, 0],
-              scale: [1, 1.3, 0.9, 1],
-            }}
-            transition={{
-              duration: 18 + i * 4,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: i * 2.5
-            }}
-          />
-        ))}
+        {/* Scientific Gradient Orbs (client-only) */}
+        {isMounted && (
+          <>
+            {[...Array(5)].map((_, i) => (
+              <motion.div
+                key={`sci-orb-${i}`}
+                className="absolute rounded-full blur-3xl opacity-15"
+                style={{
+                  width: `${150 + Math.random() * 100}px`,
+                  height: `${150 + Math.random() * 100}px`,
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                  background: [
+                    'radial-gradient(circle, rgba(20, 184, 166, 0.4), transparent)',
+                    'radial-gradient(circle, rgba(6, 182, 212, 0.4), transparent)',
+                    'radial-gradient(circle, rgba(16, 185, 129, 0.4), transparent)',
+                    'radial-gradient(circle, rgba(14, 165, 233, 0.4), transparent)',
+                    'radial-gradient(circle, rgba(34, 197, 94, 0.4), transparent)'
+                  ][i % 5]
+                }}
+                animate={{
+                  x: [0, 80, -40, 0],
+                  y: [0, -60, 50, 0],
+                  scale: [1, 1.3, 0.9, 1],
+                }}
+                transition={{
+                  duration: 18 + i * 4,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: i * 2.5
+                }}
+              />
+            ))}
+          </>
+        )}
 
         {/* Depth Overlays */}
         <div className="absolute inset-0 bg-gradient-to-t from-teal-950/60 via-transparent to-cyan-900/40" />

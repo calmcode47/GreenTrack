@@ -29,17 +29,6 @@ export default function RootLayout({
     setIsMounted(true);
   }, []);
 
-  // Only render children when component is mounted on the client
-  if (!isMounted) {
-    return (
-      <html lang="en" suppressHydrationWarning>
-        <body className={inter.className}>
-          <div>Loading...</div>
-        </body>
-      </html>
-    );
-  }
-
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -70,10 +59,6 @@ export default function RootLayout({
         <meta name="expires" content="0" />
         <meta name="pragma" content="no-cache" />
         
-        {/* Version control for cache busting */}
-        <meta name="version" content={Date.now().toString()} />
-        <meta name="build-time" content={new Date().toISOString()} />
-        <meta httpEquiv="Last-Modified" content={new Date().toUTCString()} />
         <meta name="robots" content="noarchive" />
         
         {/* Cross-platform initialization script */}
@@ -158,6 +143,12 @@ export default function RootLayout({
         }} />
       </head>
       <body className={inter.className}>
+        {/* Loading overlay to avoid returning a different HTML tree before mount */}
+        {!isMounted && (
+          <div id="app-loading-overlay" className="fixed inset-0 z-[9999] flex items-center justify-center bg-white/80 text-gray-700">
+            <div>Loading...</div>
+          </div>
+        )}
         {/* <CacheBuster /> - Temporarily disabled to fix auth issues */}
         <PerformanceMonitor>
           {/* PerformanceMonitor children wrapper */}
