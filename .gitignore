@@ -63,5 +63,16 @@ Thumbs.db
 # Logs
 logs
 *.log
-backend/
-.venv/
+
+# Scripts output and logs
+scripts/logs/
+scripts/debug/logs/
+scripts/test/results/
+
+# Temporary files from cleanup
+*.tmp
+*.bak
+
+# Virtual environments
+backend/.venv/
+backend/venv/
