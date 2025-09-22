@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
@@ -55,7 +54,6 @@ The script is a wrapper around npm commands and provides consistent behavior acr
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-=======
 # 🌱 GreenTrack - Eco-friendly Lifestyle & Carbon Footprint Tracker
 
 [![Windows Compatible](https://img.shields.io/badge/Windows-Compatible-blue?logo=windows)](./WINDOWS_SETUP_README.md)
@@ -386,4 +384,3 @@ Join thousands of eco-warriors who are already making a difference. Download Gre
 ---
 
 *Made with 💚 for the planet by the GreenTrack team*
->>>>>>> 53a8e860eb87deae1afb1ec8dc1e91472e639698
