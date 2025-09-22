@@ -328,3 +328,43 @@ Join thousands of eco-warriors who are already making a difference. Download Gre
 ---
 
 *Made with 💚 for the planet by the GreenTrack team*
+
+---
+
+## 📱 Responsive & Compatibility Guide
+
+GreenTrack’s UI is built mobile‑first and tuned for macOS and Windows. Highlights:
+
+- **Dynamic viewport sizing**: Uses CSS `dvh` utilities to avoid mobile browser chrome issues. See `frontend/app/globals.css` (classes: `min-h-screen-dvh`, `h-screen-dvh`).
+- **Safe‑area support**: Paddings for notched devices (`safe-area-padding`).
+- **Fluid container**: `.container-fluid` centers content with adaptive side paddings for all screen sizes.
+- **App shell layout**: `.app-shell` and `.app-main` ensure consistent vertical sizing on any device.
+- **Platform detection**: `frontend/app/layout.tsx` injects a startup script to add `platform-windows`, `platform-mac`, `touch-device`, `high-dpi` classes and honors `prefers-reduced-motion` and dark mode.
+- **Tailwind breakpoints**: Pages use responsive grids and typography (`sm`, `md`, `lg`, `xl`).
+- **Reduced motion**: Animations gracefully degrade when `prefers-reduced-motion` is enabled.
+
+### Test Matrix (recommended)
+
+- **Mobile**: iPhone SE/12/14 Pro Max, Pixel 5/7 (portrait and landscape)
+- **Tablet**: iPad Mini/Air/Pro (with and without split view)
+- **Desktop**: 1280px, 1440px, 1920px, 2560px
+- **OS**: Windows 11, macOS Sonoma
+
+### Developer Checklist
+
+1. Run frontend: `npm run dev` in `frontend/`.
+2. Open http://localhost:3000 and toggle device toolbar in your browser devtools.
+3. Verify:
+   - Header/navbar remains fixed; page backgrounds offset by `--nav-height`.
+   - Content uses fluid container or full width as intended.
+   - Animations remain subtle and responsive; reduced‑motion disables heavy effects.
+4. Adjust global variables in `frontend/app/globals.css` if needed:
+   - `--nav-height` for header height
+   - `--bg-shift` / `--bg-shift-profile` for page background offsets
+
+### Accessibility Notes
+
+- Visible `:focus-visible` outlines for keyboard users.
+- Color contrast tuned for readability; profile page uses light‑on‑dark treatment scoped to `.profile-page`.
+
+If you notice layout issues on a specific device, please open an issue with screenshots, device/OS/browser details, and URL.

@@ -48,6 +48,18 @@ const ProfilePage = () => {
     bio: '',
     organization: user?.organization_name || '',
     website: '',
+    avatarUrl: '',
+    theme: 'system',
+    socials: {
+      twitter: '',
+      linkedin: '',
+      github: '',
+      website: ''
+    },
+    connections: {
+      google: false,
+      github: false
+    },
     notifications: {
       email: true,
       push: true,
@@ -128,10 +140,12 @@ const ProfilePage = () => {
   };
 
   const tabs = [
+    { id: 'overview', name: 'Overview', icon: TrendingUp },
     { id: 'personal', name: 'Personal Info', icon: User },
     { id: 'security', name: 'Security', icon: Shield },
     { id: 'notifications', name: 'Notifications', icon: Bell },
-    { id: 'preferences', name: 'Preferences', icon: Settings }
+    { id: 'preferences', name: 'Preferences', icon: Settings },
+    { id: 'connections', name: 'Connections', icon: Globe }
   ];
 
   const stats = [
@@ -143,7 +157,7 @@ const ProfilePage = () => {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen relative overflow-hidden">
+      <div className="min-h-screen relative overflow-hidden profile-page">
         {/* Forest Animated Background */}
         <ProfileBackground />
         
@@ -171,10 +185,10 @@ const ProfilePage = () => {
                   <User className="h-12 w-12 text-white" />
                 </motion.div>
                 
-                <h1 className="text-4xl font-bold text-gray-900 mb-2">
+                <h1 className="text-4xl font-bold profile-heading mb-2">
                   Profile Settings
                 </h1>
-                <p className="text-gray-600 text-lg">
+                <p className="profile-text-secondary text-lg">
                   Manage your account settings and preferences
                 </p>
               </motion.div>
@@ -191,15 +205,15 @@ const ProfilePage = () => {
                   return (
                     <motion.div
                       key={stat.label}
-                      className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/20 text-center"
+                      className={`profile-card ${index % 3 === 0 ? 'profile-card-emerald' : index % 3 === 1 ? 'profile-card-blue' : 'profile-card-purple'} p-6 text-center`}
                       whileHover={{ scale: 1.05, y: -5 }}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.3 + index * 0.1 }}
                     >
-                      <Icon className={`h-8 w-8 mx-auto mb-2 ${stat.color}`} />
-                      <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
-                      <div className="text-sm text-gray-600">{stat.label}</div>
+                      <Icon className="h-8 w-8 mx-auto mb-2 text-white/90" />
+                      <div className="text-2xl font-bold profile-stat-value">{stat.value}</div>
+                      <div className="text-sm profile-stat-label">{stat.label}</div>
                     </motion.div>
                   );
                 })}
@@ -214,7 +228,7 @@ const ProfilePage = () => {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.6, delay: 0.4 }}
                 >
-                  <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/20">
+                  <div className="profile-card profile-card-emerald p-6">
                     <nav className="space-y-2">
                       {tabs.map((tab) => {
                         const Icon = tab.icon;
@@ -246,9 +260,65 @@ const ProfilePage = () => {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.6, delay: 0.5 }}
                 >
-                  <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20">
+                  <div className="profile-card profile-card-blue p-8">
                     
                     <AnimatePresence mode="wait">
+                      {/* Overview Tab */}
+                      {activeTab === 'overview' && (
+                        <motion.div
+                          key="overview"
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -20 }}
+                          transition={{ duration: 0.3 }}
+                        >
+                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            {/* Activity Timeline */}
+                            <div>
+                              <h2 className="text-2xl font-bold profile-heading mb-4">Recent Activity</h2>
+                              <div className="space-y-4">
+                                {[
+                                  { title: 'Completed Daily Challenge', time: '2h ago', color: 'bg-emerald-500' },
+                                  { title: 'Unlocked "Transport Master"', time: '1d ago', color: 'bg-blue-500' },
+                                  { title: 'Updated profile information', time: '3d ago', color: 'bg-purple-500' },
+                                ].map((item, i) => (
+                                  <div key={i} className="flex items-start">
+                                    <div className={`w-2 h-2 rounded-full mt-2 mr-3 ${item.color}`}></div>
+                                    <div className="flex-1 p-4 rounded-xl bg-gray-50 border border-gray-100">
+                                      <div className="font-semibold text-gray-900">{item.title}</div>
+                                      <div className="text-sm text-gray-500">{item.time}</div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Badges */}
+                            <div>
+                              <h2 className="text-2xl font-bold profile-heading mb-4">Badges</h2>
+                              <div className="grid grid-cols-3 gap-4">
+                                {[
+                                  { label: 'Eco Starter', color: 'from-green-400 to-emerald-500' },
+                                  { label: 'Waste Warrior', color: 'from-purple-400 to-pink-500' },
+                                  { label: 'Transit Pro', color: 'from-blue-400 to-cyan-500' },
+                                  { label: 'Energy Saver', color: 'from-yellow-400 to-orange-500' },
+                                  { label: 'Community Ally', color: 'from-red-400 to-orange-500' },
+                                  { label: 'Streak Hero', color: 'from-orange-400 to-red-500' },
+                                ].map((b, i) => (
+                                  <motion.div
+                                    key={b.label}
+                                    className={`p-4 rounded-2xl text-center bg-gradient-to-br ${b.color} text-white shadow-lg`}
+                                    whileHover={{ scale: 1.05, rotate: 1 }}
+                                  >
+                                    <Award className="w-6 h-6 mx-auto mb-2" />
+                                    <div className="text-sm font-semibold">{b.label}</div>
+                                  </motion.div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
                       {/* Personal Info Tab */}
                       {activeTab === 'personal' && (
                         <motion.div
@@ -259,7 +329,7 @@ const ProfilePage = () => {
                           transition={{ duration: 0.3 }}
                         >
                           <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-2xl font-bold text-gray-900">Personal Information</h2>
+                            <h2 className="text-2xl font-bold profile-heading">Personal Information</h2>
                             <motion.button
                               onClick={() => setIsEditing(!isEditing)}
                               className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${
@@ -301,7 +371,7 @@ const ProfilePage = () => {
                             {/* Form Fields */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                               <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium profile-text-secondary mb-2">
                                   Full Name
                                 </label>
                                 <input
@@ -314,7 +384,7 @@ const ProfilePage = () => {
                               </div>
 
                               <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium profile-text-secondary mb-2">
                                   Email
                                 </label>
                                 <input
@@ -327,7 +397,7 @@ const ProfilePage = () => {
                               </div>
 
                               <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium profile-text-secondary mb-2">
                                   Phone
                                 </label>
                                 <input
@@ -340,7 +410,7 @@ const ProfilePage = () => {
                               </div>
 
                               <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium profile-text-secondary mb-2">
                                   Location
                                 </label>
                                 <input
@@ -353,7 +423,7 @@ const ProfilePage = () => {
                               </div>
 
                               <div className="md:col-span-2">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium profile-text-secondary mb-2">
                                   Bio
                                 </label>
                                 <textarea
@@ -413,7 +483,7 @@ const ProfilePage = () => {
                           exit={{ opacity: 0, y: -20 }}
                           transition={{ duration: 0.3 }}
                         >
-                          <h2 className="text-2xl font-bold text-gray-900 mb-6">Security Settings</h2>
+                          <h2 className="text-2xl font-bold profile-heading mb-6">Security Settings</h2>
                           
                           <div className="space-y-6">
                             <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
@@ -427,7 +497,7 @@ const ProfilePage = () => {
                               
                               <div className="space-y-4">
                                 <div>
-                                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                                  <label className="block text-sm font-medium profile-text-secondary mb-2">
                                     Current Password
                                   </label>
                                   <div className="relative">
@@ -448,7 +518,7 @@ const ProfilePage = () => {
                                 </div>
 
                                 <div>
-                                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                                  <label className="block text-sm font-medium profile-text-secondary mb-2">
                                     New Password
                                   </label>
                                   <input
@@ -460,7 +530,7 @@ const ProfilePage = () => {
                                 </div>
 
                                 <div>
-                                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                                  <label className="block text-sm font-medium profile-text-secondary mb-2">
                                     Confirm New Password
                                   </label>
                                   <input
@@ -505,7 +575,7 @@ const ProfilePage = () => {
                           exit={{ opacity: 0, y: -20 }}
                           transition={{ duration: 0.3 }}
                         >
-                          <h2 className="text-2xl font-bold text-gray-900 mb-6">Notification Preferences</h2>
+                          <h2 className="text-2xl font-bold profile-heading mb-6">Notification Preferences</h2>
                           
                           <div className="space-y-6">
                             {Object.entries(formData.notifications).map(([key, value]) => (
@@ -550,11 +620,27 @@ const ProfilePage = () => {
                           exit={{ opacity: 0, y: -20 }}
                           transition={{ duration: 0.3 }}
                         >
-                          <h2 className="text-2xl font-bold text-gray-900 mb-6">Preferences</h2>
+                          <h2 className="text-2xl font-bold profile-heading mb-6">Preferences</h2>
                           
                           <div className="space-y-6">
+                            {/* Theme */}
                             <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-2">
+                              <label className="block text-sm font-medium profile-text-secondary mb-2">Theme</label>
+                              <div className="flex items-center gap-3">
+                                {['light','dark','system'].map((t) => (
+                                  <button
+                                    key={t}
+                                    onClick={() => handleInputChange('theme', t)}
+                                    className={`px-4 py-2 rounded-xl border transition-all ${formData.theme === t ? 'bg-blue-500 text-white border-blue-500' : 'border-gray-300 hover:bg-gray-50'}`}
+                                  >
+                                    {t.charAt(0).toUpperCase() + t.slice(1)}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="block text-sm font-medium profile-text-secondary mb-2">
                                 Organization
                               </label>
                               <input
@@ -566,7 +652,7 @@ const ProfilePage = () => {
                             </div>
 
                             <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-2">
+                              <label className="block text-sm font-medium profile-text-secondary mb-2">
                                 Website
                               </label>
                               <input
@@ -575,6 +661,50 @@ const ProfilePage = () => {
                                 onChange={(e) => handleInputChange('website', e.target.value)}
                                 className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                               />
+                            </div>
+
+                            {/* Social links */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                              <div>
+                                <label className="block text-sm font-medium profile-text-secondary mb-2">Twitter</label>
+                                <input
+                                  type="url"
+                                  value={formData.socials.twitter}
+                                  onChange={(e) => setFormData(prev => ({ ...prev, socials: { ...prev.socials, twitter: e.target.value } }))}
+                                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                  placeholder="https://twitter.com/username"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-sm font-medium profile-text-secondary mb-2">LinkedIn</label>
+                                <input
+                                  type="url"
+                                  value={formData.socials.linkedin}
+                                  onChange={(e) => setFormData(prev => ({ ...prev, socials: { ...prev.socials, linkedin: e.target.value } }))}
+                                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                  placeholder="https://linkedin.com/in/username"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-sm font-medium profile-text-secondary mb-2">GitHub</label>
+                                <input
+                                  type="url"
+                                  value={formData.socials.github}
+                                  onChange={(e) => setFormData(prev => ({ ...prev, socials: { ...prev.socials, github: e.target.value } }))}
+                                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                  placeholder="https://github.com/username"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-sm font-medium profile-text-secondary mb-2">Personal Site</label>
+                                <input
+                                  type="url"
+                                  value={formData.socials.website}
+                                  onChange={(e) => setFormData(prev => ({ ...prev, socials: { ...prev.socials, website: e.target.value } }))}
+                                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                  placeholder="https://your-site.com"
+                                />
+                              </div>
                             </div>
 
                             <div className="pt-6 border-t border-gray-200">
@@ -588,6 +718,40 @@ const ProfilePage = () => {
                                 <span>Sign Out</span>
                               </motion.button>
                             </div>
+                          </div>
+                        </motion.div>
+                      )}
+
+                      {/* Connections Tab */}
+                      {activeTab === 'connections' && (
+                        <motion.div
+                          key="connections"
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -20 }}
+                          transition={{ duration: 0.3 }}
+                        >
+                          <h2 className="text-2xl font-bold profile-heading mb-6">Connected Accounts</h2>
+                          <div className="space-y-4">
+                            {[
+                              { key: 'google', label: 'Google', desc: 'Use Google to sign in quickly and securely.' },
+                              { key: 'github', label: 'GitHub', desc: 'Connect your GitHub to showcase projects.' }
+                            ].map((c) => (
+                              <div key={c.key} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
+                                <div>
+                                  <div className="font-semibold text-gray-900">{c.label}</div>
+                                  <div className="text-sm text-gray-600">{c.desc}</div>
+                                </div>
+                                <motion.button
+                                  onClick={() => setFormData(prev => ({ ...prev, connections: { ...prev.connections, [c.key]: !prev.connections[c.key as 'google' | 'github'] } }))}
+                                  className={`px-5 py-2 rounded-xl font-medium transition-all ${formData.connections[c.key as 'google' | 'github'] ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+                                  whileHover={{ scale: 1.05 }}
+                                  whileTap={{ scale: 0.95 }}
+                                >
+                                  {formData.connections[c.key as 'google' | 'github'] ? 'Disconnect' : 'Connect'}
+                                </motion.button>
+                              </div>
+                            ))}
                           </div>
                         </motion.div>
                       )}

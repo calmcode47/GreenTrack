@@ -5,6 +5,145 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Global navbar height used for offsetting fixed backgrounds */
+  --nav-height: 64px;
+  /* Additional vertical shift for page wallpapers (e.g., Achievements waves) */
+  --bg-shift: 24px;
+}
+
+/* Cross-device responsive helpers */
+html, body, #__next { height: 100%; }
+
+/* Dynamic viewport height support */
+.min-h-screen-dvh { min-height: 100dvh; }
+.h-screen-dvh { height: 100dvh; }
+
+/* Safe area paddings (for iOS notch devices) */
+.safe-area-padding {
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+}
+
+/* App shell container for consistent layout */
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+/* Fluid container utility */
+.container-fluid {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1rem, 3vw, 2rem);
+  padding-right: clamp(1rem, 3vw, 2rem);
+}
+
+/* Improve link focus visibility for accessibility */
+a:focus-visible {
+  outline: 2px solid #22c55e;
+  outline-offset: 2px;
+}
+
+/* Profile page light-on-dark text treatment */
+.profile-page {
+  color: #ffffff;
+}
+
+.profile-page h1,
+.profile-page h2,
+.profile-page h3,
+.profile-page h4,
+.profile-page h5,
+.profile-page h6,
+.profile-page p,
+.profile-page span,
+.profile-page a,
+.profile-page label,
+.profile-page div,
+.profile-page li,
+.profile-page dt,
+.profile-page dd {
+  color: #ffffff !important;
+}
+
+/* Inputs and form controls on profile page */
+.profile-page input,
+.profile-page textarea,
+.profile-page select {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+.profile-page input::placeholder,
+.profile-page textarea::placeholder {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Card-like containers: make borders subtle on dark */
+.profile-page .border-white\/20 { /* tailwind class present in cards */
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Ensure links have visible hover without changing navbar */
+.profile-page a:hover {
+  text-decoration: underline;
+}
+
+/* Profile page themed text and card styles */
+.profile-page .profile-heading {
+  background: linear-gradient(90deg, #a7f3d0, #93c5fd, #c4b5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.profile-page .profile-text-secondary {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.profile-page .profile-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.05);
+  backdrop-filter: blur(10px);
+}
+
+.profile-page .profile-card-emerald {
+  --pc1: rgba(16,185,129,0.35);
+  --pc2: rgba(34,197,94,0.25);
+  box-shadow: 0 0 0 1px var(--pc1) inset, 0 0 30px var(--pc2);
+}
+
+.profile-page .profile-card-blue {
+  --pc1: rgba(59,130,246,0.35);
+  --pc2: rgba(37,99,235,0.25);
+  box-shadow: 0 0 0 1px var(--pc1) inset, 0 0 30px var(--pc2);
+}
+
+.profile-page .profile-card-purple {
+  --pc1: rgba(168,85,247,0.35);
+  --pc2: rgba(147,51,234,0.25);
+  box-shadow: 0 0 0 1px var(--pc1) inset, 0 0 30px var(--pc2);
+}
+
+.profile-page .profile-stat-label {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.profile-page .profile-stat-value {
+  color: #ffffff !important;
 }
 
 
@@ -22,6 +161,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 /* Enhanced Cross-platform compatibility */

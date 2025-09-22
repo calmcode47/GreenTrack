@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 interface FloatingElement {
   x: number;
@@ -15,6 +15,7 @@ interface FloatingElement {
 }
 
 const ProfileBackground = () => {
+  const prefersReducedMotion = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const elementsRef = useRef<FloatingElement[]>([]);
   const animationRef = useRef<number>();
@@ -89,23 +90,8 @@ const ProfileBackground = () => {
     };
 
     const drawElements = () => {
+      // Clear but do not paint an opaque gradient so themed layers beneath are visible
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      // Draw forest gradient background
-      const gradient = ctx.createRadialGradient(
-        canvas.width / 2,
-        canvas.height / 2,
-        0,
-        canvas.width / 2,
-        canvas.height / 2,
-        Math.max(canvas.width, canvas.height) / 2
-      );
-      gradient.addColorStop(0, 'rgba(20, 50, 30, 0.7)');
-      gradient.addColorStop(0.5, 'rgba(30, 70, 40, 0.8)');
-      gradient.addColorStop(1, 'rgba(40, 90, 50, 0.7)');
-      
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Update and draw elements
       elementsRef.current.forEach((element, index) => {
@@ -197,7 +183,22 @@ const ProfileBackground = () => {
   }, []);
 
   return (
-    <div className="fixed inset-0 overflow-hidden pointer-events-none">
+    <div
+      className="fixed left-0 right-0 bottom-0 overflow-hidden pointer-events-none"
+      style={{ top: 'calc(var(--nav-height, 64px) + var(--bg-shift-profile, 16px))' }}
+    >
+      {/* Aurora gradient sweep to match profile theme */}
+      <motion.div
+        className="absolute -inset-1 blur-2xl"
+        style={{
+          background:
+            'linear-gradient(120deg, rgba(16,185,129,0.18), rgba(59,130,246,0.16), rgba(168,85,247,0.16))',
+          backgroundSize: '200% 200%',
+          zIndex: 0
+        }}
+        animate={prefersReducedMotion ? undefined : { backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] }}
+        transition={prefersReducedMotion ? undefined : { duration: 24, repeat: Infinity, ease: 'linear' }}
+      />
       {/* Canvas for floating elements */}
       <canvas
         ref={canvasRef}
@@ -205,79 +206,43 @@ const ProfileBackground = () => {
         style={{ zIndex: 1 }}
       />
       
-      {/* Forest gradient orbs */}
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-gradient-to-br from-green-500/40 to-emerald-500/40 rounded-full blur-3xl animate-blob"></div>
-      <div className="absolute -top-40 -right-40 w-96 h-96 bg-gradient-to-br from-emerald-500/40 to-green-600/40 rounded-full blur-3xl animate-blob animation-delay-2000"></div>
-      <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-gradient-to-br from-green-600/40 to-emerald-600/40 rounded-full blur-3xl animate-blob animation-delay-4000"></div>
-      <div className="absolute top-1/2 left-1/2 w-80 h-80 bg-gradient-to-br from-green-700/30 to-emerald-700/30 rounded-full blur-2xl animate-pulse"></div>
+      {/* Soft gradient orbs (reduced and refined) */}
+      <div className="absolute -top-32 -left-32 w-80 h-80 bg-gradient-to-br from-emerald-400/35 to-teal-500/30 rounded-full blur-3xl animate-blob"></div>
+      <div className="absolute -top-32 -right-32 w-80 h-80 bg-gradient-to-br from-teal-400/30 to-blue-500/25 rounded-full blur-3xl animate-blob animation-delay-2000"></div>
+      <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-gradient-to-br from-green-500/30 to-emerald-600/25 rounded-full blur-3xl animate-blob animation-delay-4000"></div>
       
-      {/* Floating Tech Elements */}
-      {[
-        { icon: '⚡', delay: 0, x: '15%', y: '20%', size: 'text-4xl' },
-        { icon: '🔋', delay: 2, x: '85%', y: '25%', size: 'text-3xl' },
-        { icon: '⚡', delay: 4, x: '20%', y: '75%', size: 'text-4xl' },
-        { icon: '🔋', delay: 6, x: '80%', y: '80%', size: 'text-3xl' },
-        { icon: '⚡', delay: 8, x: '50%', y: '15%', size: 'text-2xl' },
-        { icon: '🔋', delay: 10, x: '10%', y: '50%', size: 'text-3xl' },
-        { icon: '⚡', delay: 12, x: '90%', y: '55%', size: 'text-2xl' }
-      ].map((item, i) => (
+      {/* Floating leaves (on-theme, minimal) */}
+      {[...Array(10)].map((_, i) => (
         <motion.div
-          key={`tech-icon-${i}`}
-          className={`absolute ${item.size} opacity-60 text-green-400`}
+          key={`leaf-${i}`}
+          className="absolute text-emerald-400/70"
           style={{
-            left: item.x,
-            top: item.y,
+            left: `${(i * 91) % 100}%`,
+            top: `${(i * 37) % 100}%`,
+            filter: 'drop-shadow(0 0 6px rgba(16,185,129,0.35))'
           }}
-          animate={{
-            y: [0, -60, 0],
-            rotate: [0, 180, 360],
-            scale: [1, 1.5, 1],
-            opacity: [0.6, 1, 0.6],
-            x: [0, Math.cos(item.delay) * 20, 0],
-            skewX: [0, 10, 0],
-          }}
-          transition={{
-            duration: 8 + Math.random() * 6,
-            repeat: Infinity,
-            delay: item.delay,
-            ease: "easeInOut",
-          }}
+          animate={prefersReducedMotion ? undefined : { y: [0, -50, 0], x: [0, (i % 2 ? -1 : 1) * 20, 0], rotate: [0, (i % 2 ? -15 : 15), 0], opacity: [0.5, 0.9, 0.5] }}
+          transition={prefersReducedMotion ? undefined : { duration: 10 + i, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 }}
         >
-          {item.icon}
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+            <path d="M5 21c8 0 14-6 14-14 0-1-.1-2-.3-3-1 .2-2 .3-3 .3C8 4 2 10 2 18c0 1 .1 2 .3 3 1-.2 2-.3 2.7-.3z" />
+          </svg>
         </motion.div>
       ))}
 
-      {/* Floating Hexagons */}
-      {[...Array(12)].map((_, i) => (
-        <motion.div
-          key={`hexagon-${i}`}
-          className="absolute opacity-40"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            width: `${30 + Math.random() * 40}px`,
-            height: `${30 + Math.random() * 40}px`,
-          }}
-          animate={{
-            rotate: [0, 120, 240, 360],
-            scale: [1, 1.8, 1],
-            y: [0, -40, 0],
-            x: [0, Math.cos(i) * 30, 0],
-            opacity: [0.4, 0.8, 0.4],
-            skewY: [0, 15, 0],
-          }}
-          transition={{
-            duration: 12 + Math.random() * 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: i * 0.6,
-          }}
-        >
-          <div className="w-full h-full bg-green-400/60" style={{
-            clipPath: 'polygon(30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%, 0% 50%)'
-          }} />
-        </motion.div>
-      ))}
+      {/* Soft masked grid for structure */}
+      <div
+        className="absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, #000 1px, transparent 1px), linear-gradient(to bottom, #000 1px, transparent 1px)',
+          backgroundSize: '48px 48px, 48px 48px',
+          maskImage:
+            'radial-gradient(800px 800px at 50% 30%, rgba(0,0,0,0.8), transparent 70%)',
+          WebkitMaskImage:
+            'radial-gradient(800px 800px at 50% 30%, rgba(0,0,0,0.8), transparent 70%)',
+        }}
+      />
 
       {/* Forest grid pattern */}
       <div className="absolute inset-0 opacity-[0.2]">
@@ -290,7 +255,7 @@ const ProfileBackground = () => {
         }} />
       </div>
 
-      {/* Forest light rays */}
+      {/* Light rays */}
       {[...Array(10)].map((_, i) => (
         <motion.div
           key={`forest-ray-${i}`}
@@ -299,100 +264,50 @@ const ProfileBackground = () => {
             left: `${8 + i * 9}%`,
             top: '0%',
             height: '100%',
-            background: `linear-gradient(to bottom, rgba(34, 197, 94, 0.6), transparent 70%)`
+            background: `linear-gradient(to bottom, rgba(34, 197, 94, 0.45), transparent 70%)`
           }}
-          animate={{
-            opacity: [0.2, 0.4, 0.2],
-            scaleX: [0.5, 2.5, 0.5],
-            rotate: [0, 2, 0],
-          }}
-          transition={{
-            duration: 8 + i * 1,
-            repeat: Infinity,
-            delay: i * 1,
-            ease: "easeInOut",
-          }}
+          animate={prefersReducedMotion ? undefined : { opacity: [0.2, 0.4, 0.2], scaleX: [0.5, 2.2, 0.5], rotate: [0, 2, 0] }}
+          transition={prefersReducedMotion ? undefined : { duration: 10 + i * 1, repeat: Infinity, delay: i * 1, ease: 'easeInOut' }}
         />
       ))}
 
-      {/* Forest floating particles */}
-      {[...Array(25)].map((_, i) => (
-        <motion.div
-          key={`forest-particle-${i}`}
-          className="absolute w-2 h-2 bg-green-300/70 rounded-full"
+      {/* Tiny sparkle specks */}
+      {[...Array(12)].map((_, i) => (
+        <motion.span
+          key={`speck-prof-${i}`}
+          className="absolute w-1 h-1 rounded-full bg-emerald-300"
           style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
+            left: `${(i * 83) % 100}%`,
+            top: `${(i * 41) % 100}%`,
+            opacity: 0.35,
           }}
-          animate={{
-            y: [0, -80, 0],
-            x: [0, Math.cos(i) * 30, 0],
-            opacity: [0.7, 1, 0.7],
-            scale: [0.8, 1.6, 0.8],
-            rotate: [0, 180, 360],
-          }}
-          transition={{
-            duration: 8 + Math.random() * 4,
-            repeat: Infinity,
-            delay: i * 0.2,
-            ease: "easeInOut",
-          }}
+          animate={prefersReducedMotion ? undefined : { y: [0, -10, 0], opacity: [0.2, 0.6, 0.2] }}
+          transition={prefersReducedMotion ? undefined : { duration: 7 + i, repeat: Infinity, ease: 'easeInOut', delay: i * 0.25 }}
         />
       ))}
 
-      {/* Floating Triangles */}
-      {[...Array(10)].map((_, i) => (
-        <motion.div
-          key={`triangle-${i}`}
-          className="absolute w-0 h-0"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            borderLeft: '15px solid transparent',
-            borderRight: '15px solid transparent',
-            borderBottom: '25px solid rgba(34, 197, 94, 0.4)',
-          }}
-          animate={{
-            y: [0, -80, 0],
-            x: [0, Math.sin(i) * 35, 0],
-            rotate: [0, 180, 360],
-            scale: [1, 1.6, 1],
-            opacity: [0.4, 0.8, 0.4],
-          }}
-          transition={{
-            duration: 14 + Math.random() * 6,
-            repeat: Infinity,
-            delay: i * 1.2,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
-
-      {/* Spinning Squares */}
-      {[...Array(8)].map((_, i) => (
-        <motion.div
-          key={`spinning-square-${i}`}
-          className="absolute w-12 h-12 bg-green-500/50"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-          }}
-          animate={{
-            rotate: [0, 360, 720],
-            scale: [1, 1.4, 1],
-            y: [0, -50, 0],
-            x: [0, Math.cos(i) * 25, 0],
-            opacity: [0.5, 0.9, 0.5],
-            borderRadius: ['0%', '50%', '0%'],
-          }}
-          transition={{
-            duration: 16 + Math.random() * 8,
-            repeat: Infinity,
-            delay: i * 1.5,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
+      {/* Parallax hills/waves for depth */}
+      <div className="absolute inset-x-0 top-0 h-36 opacity-60">
+        <svg className="w-full h-full" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden>
+          <motion.path
+            fill="url(#gradTopProf)"
+            d="M0,64 C240,96 320,0 600,32 C880,64 1000,128 1440,96 L1440,0 L0,0 Z"
+            animate={prefersReducedMotion ? undefined : { d: [
+              'M0,64 C240,96 320,0 600,32 C880,64 1000,128 1440,96 L1440,0 L0,0 Z',
+              'M0,80 C220,40 360,40 620,20 C900,0 980,120 1440,80 L1440,0 L0,0 Z',
+              'M0,64 C240,96 320,0 600,32 C880,64 1000,128 1440,96 L1440,0 L0,0 Z'
+            ]}}
+            transition={prefersReducedMotion ? undefined : { duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <defs>
+            <linearGradient id="gradTopProf" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#34d399" stopOpacity="0.35" />
+              <stop offset="50%" stopColor="#60a5fa" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#a78bfa" stopOpacity="0.28" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
 
       {/* Floating Dots with Trail */}
       {[...Array(15)].map((_, i) => (
@@ -420,38 +335,31 @@ const ProfileBackground = () => {
         />
       ))}
 
-      {/* Forest wave gradient */}
-      <div className="absolute bottom-0 left-0 w-full h-48 overflow-hidden">
-        <svg
-          className="absolute bottom-0 w-full h-full"
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="none"
-        >
+      {/* Bottom flowing wave */}
+      <div className="absolute inset-x-0 bottom-0 h-48 opacity-90">
+        <svg className="w-full h-full" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden>
+          <motion.path
+            fill="url(#gradBottomProf)"
+            d="M0,160 C300,140 360,200 700,180 C1000,160 1140,140 1440,160 L1440,200 L0,200 Z"
+            animate={prefersReducedMotion ? undefined : { d: [
+              'M0,160 C300,140 360,200 700,180 C1000,160 1140,140 1440,160 L1440,200 L0,200 Z',
+              'M0,180 C260,160 420,180 720,160 C1040,140 1180,160 1440,180 L1440,200 L0,200 Z',
+              'M0,160 C300,140 360,200 700,180 C1000,160 1140,140 1440,160 L1440,200 L0,200 Z'
+            ]}}
+            transition={prefersReducedMotion ? undefined : { duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+          />
           <defs>
-            <linearGradient id="forest-wave-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="rgba(20, 50, 30, 0.4)" />
-              <stop offset="50%" stopColor="rgba(30, 70, 40, 0.4)" />
-              <stop offset="100%" stopColor="rgba(40, 90, 50, 0.4)" />
+            <linearGradient id="gradBottomProf" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.22" />
+              <stop offset="50%" stopColor="#34d399" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#a78bfa" stopOpacity="0.2" />
             </linearGradient>
           </defs>
-          <path
-            d="M0,60 C300,120 900,0 1200,60 L1200,120 L0,120 Z"
-            fill="url(#forest-wave-gradient)"
-            className="animate-wave"
-          >
-            <animateTransform
-              attributeName="transform"
-              attributeType="XML"
-              type="translate"
-              values="0 0; -100 0; 0 0"
-              dur="15s"
-              repeatCount="indefinite"
-            />
-          </path>
         </svg>
       </div>
     </div>
   );
-};
+}
+;
 
 export default ProfileBackground;
