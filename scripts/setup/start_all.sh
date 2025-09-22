@@ -10,8 +10,8 @@ set -e
 
 echo "Starting GreenTrack (Frontend + Backend)..."
 
-# Get base directory
-BASE_DIR="$(cd "$(dirname "$0")" && pwd)"
+# Get base directory (go up two levels from scripts/setup)
+BASE_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 BACKEND_DIR="$BASE_DIR/backend"
 FRONTEND_DIR="$BASE_DIR/frontend"
 
@@ -22,7 +22,7 @@ if [ ! -d "$BACKEND_DIR" ]; then
   exit 1
 fi
 cd "$BACKEND_DIR" || { echo "Error: Cannot access backend directory"; exit 1; }
-./start_backend.sh dev 8000 &
+python3 -m uvicorn main:app --reload --host 0.0.0.0 --port 8000 &
 BACKEND_PID=$!
 
 # Start frontend
