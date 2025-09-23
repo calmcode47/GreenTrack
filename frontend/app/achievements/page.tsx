@@ -330,7 +330,7 @@ const AchievementsPage = () => {
           </motion.h1>
           
           <motion.p 
-            className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed"
+            className="text-xl text-white/90 max-w-3xl mx-auto leading-relaxed drop-shadow-lg"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
@@ -408,7 +408,7 @@ const AchievementsPage = () => {
                   {stat.value.toLocaleString()}{stat.suffix}
                 </motion.div>
                 
-                <div className="text-gray-600 font-semibold text-lg">{stat.label}</div>
+                <div className="text-slate-700 font-semibold text-lg">{stat.label}</div>
               </motion.div>
             );
           })}
@@ -416,7 +416,7 @@ const AchievementsPage = () => {
 
         {/* Enhanced Level Progress */}
         <motion.div 
-          className="bg-white/80 backdrop-blur-sm border-2 border-purple-200 rounded-3xl p-8 mb-12 shadow-xl"
+          className="bg-white/95 backdrop-blur-md border-2 border-purple-200 rounded-3xl p-8 mb-12 shadow-2xl"
           variants={itemVariants}
           initial="hidden"
           animate="visible"
@@ -428,10 +428,10 @@ const AchievementsPage = () => {
                 <Crown className="h-8 w-8 text-white" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-gray-800">
+                <h3 className="text-2xl font-bold text-slate-800">
                   {achievementsData.userStats.level}
                 </h3>
-                <p className="text-gray-600 text-lg">
+                <p className="text-slate-600 text-lg">
                   Progress to {achievementsData.userStats.nextLevel}
                 </p>
               </div>
@@ -442,7 +442,7 @@ const AchievementsPage = () => {
               >
                 {achievementsData.userStats.progressToNext}%
               </motion.div>
-              <div className="text-gray-500 font-medium">Complete</div>
+              <div className="text-slate-500 font-medium">Complete</div>
             </div>
           </div>
           
@@ -455,7 +455,7 @@ const AchievementsPage = () => {
               </div>
           </div>
           
-          <div className="flex justify-between text-sm text-gray-500">
+          <div className="flex justify-between text-sm text-slate-500">
             <span>Current Level</span>
             <span>Next Level</span>
           </div>
@@ -465,7 +465,7 @@ const AchievementsPage = () => {
         <div className="flex flex-col lg:flex-row gap-6 mb-12">
           {/* Period Selection */}
           <motion.div 
-            className="flex bg-white/90 backdrop-blur-sm border-2 border-blue-200 rounded-2xl p-2 shadow-lg"
+            className="flex bg-white/95 backdrop-blur-md border-2 border-blue-200 rounded-2xl p-2 shadow-xl"
             variants={itemVariants}
             initial="hidden"
             animate="visible"
@@ -479,7 +479,7 @@ const AchievementsPage = () => {
                   className={`flex items-center space-x-3 px-6 py-3 rounded-xl font-semibold transition-all duration-300 ${
                     selectedPeriod === period.id
                       ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg'
-                      : 'text-gray-600 hover:bg-blue-50'
+                      : 'text-slate-700 hover:bg-blue-50'
                   }`}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -507,7 +507,7 @@ const AchievementsPage = () => {
                   className={`flex items-center space-x-2 px-5 py-3 rounded-xl font-semibold transition-all duration-300 border-2 ${
                     selectedCategory === category.id
                       ? `bg-gradient-to-r ${category.color} text-white shadow-lg border-transparent`
-                      : 'bg-white/80 text-gray-600 hover:bg-white border-gray-200 hover:border-gray-300'
+                      : 'bg-white/95 text-slate-700 hover:bg-white border-slate-200 hover:border-slate-300'
                   }`}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -533,7 +533,7 @@ const AchievementsPage = () => {
             {filteredAchievements(getCurrentPeriodData().completed).length > 0 && (
               <div className="mb-12">
                 <motion.h2 
-                  className="text-3xl font-bold text-gray-800 mb-8 flex items-center"
+                  className="text-3xl font-bold text-white mb-8 flex items-center drop-shadow-lg"
                   initial={{ x: -20, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ duration: 0.6 }}
@@ -550,7 +550,7 @@ const AchievementsPage = () => {
                   return (
                     <motion.div
                       key={achievement.id}
-                      className="bg-white/90 backdrop-blur-sm border-2 border-green-200 rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 group relative overflow-hidden"
+                      className="bg-white/95 backdrop-blur-md border-2 border-green-200 rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-300 group relative overflow-hidden"
                       initial={{ opacity: 0, scale: 0.9, y: 20 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       transition={{ delay: index * 0.1, duration: 0.5 }}
@@ -625,7 +625,7 @@ const AchievementsPage = () => {
             {filteredAchievements(getCurrentPeriodData().pending).length > 0 && (
               <div>
                 <motion.h2 
-                  className="text-3xl font-bold text-gray-800 mb-8 flex items-center"
+                  className="text-3xl font-bold text-white mb-8 flex items-center drop-shadow-lg"
                   initial={{ x: -20, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ duration: 0.6, delay: 0.2 }}
@@ -646,7 +646,7 @@ const AchievementsPage = () => {
                     return (
                       <motion.div
                         key={achievement.id}
-                        className="bg-white/90 backdrop-blur-sm border-2 border-orange-200 rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 group relative overflow-hidden"
+                        className="bg-white/95 backdrop-blur-md border-2 border-orange-200 rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-300 group relative overflow-hidden"
                         initial={{ opacity: 0, scale: 0.9, y: 20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         transition={{ delay: index * 0.1, duration: 0.5 }}
