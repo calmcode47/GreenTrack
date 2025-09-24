@@ -57,7 +57,10 @@
     "test": "echo \"No tests specified\"",
     "analyze": "cross-env ANALYZE=true npm run build",
     "analyze:windows": "set ANALYZE=true && npm run build",
-    "analyze:macos": "ANALYZE=true npm run build"
+    "analyze:macos": "ANALYZE=true npm run build",
+    "bundle-analyzer": "npm run build && npx @next/bundle-analyzer",
+    "perf:audit": "npm run build && node scripts/performance-audit.js",
+    "perf:optimize": "npm run clean && npm run build:production && npm run analyze"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.0.4",

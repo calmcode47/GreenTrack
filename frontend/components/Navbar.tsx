@@ -1,12 +1,13 @@
 'use client';
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, memo, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePathname, useRouter } from 'next/navigation';
 import { Search, X, LogOut, User } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePerformanceOptimization } from './PerformanceOptimizer';
 
-const EnhancedNavbar = () => {
+const EnhancedNavbar = memo(() => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -16,6 +17,7 @@ const EnhancedNavbar = () => {
   const router = useRouter();
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const metrics = usePerformanceOptimization();
   
   // Determine if we're on the home page
   const isHomePage = pathname === '/';
@@ -95,8 +97,8 @@ const EnhancedNavbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Search functionality
-  const allPages = [
+  // Memoized navigation data for better performance
+  const allPages = useMemo(() => [
     { name: 'Home', href: '/', icon: '🏠', description: 'Welcome to GreenTrack' },
     { name: 'Dashboard', href: '/dashboard', icon: '📈', description: 'View your sustainability metrics' },
     { name: 'Calculator', href: '/data-input', icon: '🧮', description: 'Calculate your carbon footprint' },
@@ -107,9 +109,9 @@ const EnhancedNavbar = () => {
     { name: 'Profile', href: '/profile', icon: '👤', description: 'Manage your account settings' },
     { name: 'Login', href: '/login', icon: '🔐', description: 'Sign in to your account' },
     { name: 'Register', href: '/register', icon: '📝', description: 'Create a new account' },
-  ];
+  ], []);
 
-  const navItems = [
+  const navItems = useMemo(() => [
     { name: 'Home', href: '/', icon: '🏠' },
     { name: 'Dashboard', href: '/dashboard', icon: '📈' },
     { name: 'Calculator', href: '/data-input', icon: '🧮' },
@@ -118,7 +120,7 @@ const EnhancedNavbar = () => {
     { name: 'Community', href: '/community-impact', icon: '🌍' },
     { name: 'Learn', href: '/learn-more', icon: '📚' },
     { name: 'Profile', href: '/profile', icon: '👤' },
-  ];
+  ], []);
 
   // Search functionality
   useEffect(() => {
@@ -139,14 +141,14 @@ const EnhancedNavbar = () => {
     }
   }, [isSearchOpen]);
 
-  const handleSearchSelect = (href) => {
+  const handleSearchSelect = useCallback((href) => {
     router.push(href);
     setIsSearchOpen(false);
     setSearchQuery('');
     setSearchResults([]);
-  };
+  }, [router]);
 
-  const handleKeyDown = (e) => {
+  const handleKeyDown = useCallback((e) => {
     if (e.key === 'Escape') {
       setIsSearchOpen(false);
       setSearchQuery('');
@@ -154,19 +156,33 @@ const EnhancedNavbar = () => {
     } else if (e.key === 'Enter' && searchResults.length > 0) {
       handleSearchSelect(searchResults[0].href);
     }
-  };
+  }, [searchResults, handleSearchSelect]);
 
   const authItems = [
     { name: 'Login', href: '/login', variant: 'ghost' },
     { name: 'Sign Up', href: '/register', variant: 'primary' },
   ];
 
+  // Performance-aware rendering optimizations
+  const motionProps = useMemo(() => {
+    if (metrics.shouldReduceAnimations) {
+      return {
+        initial: { opacity: 1 },
+        animate: { opacity: 1 },
+        transition: { duration: 0 }
+      };
+    }
+    return {
+      initial: { y: -100, opacity: 0 },
+      animate: { y: 0, opacity: 1 },
+      transition: { duration: metrics.performanceLevel === 'low' ? 0.3 : 0.8, ease: "easeOut" }
+    };
+  }, [metrics.shouldReduceAnimations, metrics.performanceLevel]);
+
   return (
     <motion.nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${colors.navbar}`}
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: "easeOut" }}
+      {...motionProps}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-4">
@@ -478,6 +494,9 @@ const EnhancedNavbar = () => {
       </AnimatePresence>
     </motion.nav>
   );
-};
+});
+
+// Add display name for debugging
+EnhancedNavbar.displayName = 'EnhancedNavbar';
 
 export default EnhancedNavbar;

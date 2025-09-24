@@ -3,6 +3,7 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import "../styles/responsive.css";
+import "../styles/performance.css";
 import EnhancedNavbar from "../components/Navbar";
 import AnimatedFooter from "../components/Footer";
 import ToastContainer from "../components/ToastContainer";

@@ -1,70 +1,120 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo, useCallback, memo } from 'react';
+import { usePerformanceOptimization } from './PerformanceOptimizer';
 
-const GamesBackground = () => {
+const GamesBackground = memo(() => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [time, setTime] = useState(0);
+  const metrics = usePerformanceOptimization();
+
+  // Performance-aware mouse handling
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    // Throttle mouse updates for low-end devices
+    if (metrics.performanceLevel === 'low' && Math.random() > 0.3) return;
+    setMousePosition({ x: e.clientX, y: e.clientY });
+  }, [metrics.performanceLevel]);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
+    // Adaptive update interval based on performance
+    const updateInterval = metrics.performanceLevel === 'low' ? 200 : 
+                          metrics.performanceLevel === 'medium' ? 100 : 50;
     
-    // Animate time for live effects
     const interval = setInterval(() => {
       setTime(Date.now() * 0.001);
-    }, 50);
+    }, updateInterval);
     
-    window.addEventListener('mousemove', handleMouseMove);
+    // Only track mouse on high/medium performance
+    if (metrics.performanceLevel !== 'low') {
+      window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    }
     
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       clearInterval(interval);
     };
-  }, []);
+  }, [handleMouseMove, metrics.performanceLevel]);
 
-  // Optimized floating orbs - reduced count for better performance
-  const orbs = Array.from({ length: 6 }, (_, i) => ({
-    id: i,
-    size: Math.random() * 150 + 100,
-    delay: i * 1.2,
-    duration: Math.random() * 20 + 15,
-    initialX: Math.random() * 100,
-    initialY: Math.random() * 100,
-  }));
+  // Performance-scaled particle generation
+  const orbs = useMemo(() => {
+    if (metrics.shouldUseStaticBackgrounds) return [];
+    
+    const baseCount = metrics.performanceLevel === 'low' ? 2 : 
+                     metrics.performanceLevel === 'medium' ? 4 : 6;
+    const count = Math.max(1, Math.floor(baseCount * (metrics.shouldDisableParticles ? 0.3 : 1)));
+    
+    return Array.from({ length: count }, (_, i) => ({
+      id: i,
+      size: Math.random() * (metrics.performanceLevel === 'low' ? 80 : 150) + 50,
+      delay: i * (metrics.performanceLevel === 'low' ? 2 : 1.2),
+      duration: Math.random() * 15 + (metrics.performanceLevel === 'low' ? 8 : 15),
+      initialX: Math.random() * 100,
+      initialY: Math.random() * 100,
+    }));
+  }, [metrics.performanceLevel, metrics.shouldDisableParticles, metrics.shouldUseStaticBackgrounds]);
 
-  // Reduced gaming-themed floating icons
-  const gameIcons = ['🎮', '🏆', '⭐', '💎', '🚀', '⚡'];
+  // Performance-scaled gaming icons
+  const gameIcons = useMemo(() => {
+    if (metrics.shouldUseSimplifiedUI || metrics.shouldDisableParticles) return [];
+    const allIcons = ['🎮', '🏆', '⭐', '💎', '🚀', '⚡'];
+    const count = metrics.performanceLevel === 'low' ? 3 : 
+                 metrics.performanceLevel === 'medium' ? 4 : 6;
+    return allIcons.slice(0, count);
+  }, [metrics.performanceLevel, metrics.shouldUseSimplifiedUI, metrics.shouldDisableParticles]);
   
-  // Optimized energy streams - reduced count
-  const energyStreams = Array.from({ length: 3 }, (_, i) => ({
-    id: i,
-    delay: i * 3,
-    color: ['#22c55e', '#3b82f6', '#8b5cf6'][i],
-  }));
+  // Performance-scaled energy streams
+  const energyStreams = useMemo(() => {
+    if (metrics.shouldUseStaticBackgrounds || metrics.shouldDisableParticles) return [];
+    
+    const count = metrics.performanceLevel === 'low' ? 1 : 
+                 metrics.performanceLevel === 'medium' ? 2 : 3;
+    const colors = ['#22c55e', '#3b82f6', '#8b5cf6'];
+    
+    return Array.from({ length: count }, (_, i) => ({
+      id: i,
+      delay: i * (metrics.performanceLevel === 'low' ? 5 : 3),
+      color: colors[i],
+    }));
+  }, [metrics.performanceLevel, metrics.shouldUseStaticBackgrounds, metrics.shouldDisableParticles]);
+
+  // Early return for static backgrounds
+  if (metrics.shouldUseStaticBackgrounds) {
+    return (
+      <div className="fixed inset-0 overflow-hidden static-backgrounds" style={{ zIndex: -10 }}>
+        <div 
+          className="absolute inset-0 background-animation" 
+          style={{
+            background: 'linear-gradient(135deg, #1f2937 0%, #059669 25%, #3b82f6 50%, #8b5cf6 75%, #22c55e 100%)'
+          }} 
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ zIndex: -10 }}>
-      {/* Live Animated Gaming Background */}
-      <motion.div 
-        className="absolute inset-0"
-        animate={{
-          background: [
-            'radial-gradient(circle at 20% 20%, #1f2937 0%, #1e40af 25%, #059669 50%, #7c3aed 75%, #dc2626 100%)',
-            'radial-gradient(circle at 80% 30%, #1f2937 0%, #059669 25%, #3b82f6 50%, #f59e0b 75%, #8b5cf6 100%)',
-            'radial-gradient(circle at 50% 80%, #1f2937 0%, #7c3aed 25%, #dc2626 50%, #1e40af 75%, #22c55e 100%)',
-            'radial-gradient(circle at 30% 70%, #1f2937 0%, #f59e0b 25%, #8b5cf6 50%, #059669 75%, #3b82f6 100%)',
-            'radial-gradient(circle at 20% 20%, #1f2937 0%, #1e40af 25%, #059669 50%, #7c3aed 75%, #dc2626 100%)',
-          ],
-        }}
-        transition={{
-          duration: 30,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
+      {/* Performance-aware animated gaming background */}
+      {!metrics.shouldReduceAnimations && (
+        <motion.div 
+          className={`absolute inset-0 ${metrics.shouldUseSimplifiedUI ? 'simplified-ui' : ''}`}
+          animate={metrics.shouldReduceAnimations ? {} : {
+            background: [
+              'radial-gradient(circle at 20% 20%, #1f2937 0%, #1e40af 25%, #059669 50%, #7c3aed 75%, #dc2626 100%)',
+              'radial-gradient(circle at 80% 30%, #1f2937 0%, #059669 25%, #3b82f6 50%, #f59e0b 75%, #8b5cf6 100%)',
+              'radial-gradient(circle at 50% 80%, #1f2937 0%, #7c3aed 25%, #dc2626 50%, #1e40af 75%, #22c55e 100%)',
+              'radial-gradient(circle at 30% 70%, #1f2937 0%, #f59e0b 25%, #8b5cf6 50%, #059669 75%, #3b82f6 100%)',
+              'radial-gradient(circle at 20% 20%, #1f2937 0%, #1e40af 25%, #059669 50%, #7c3aed 75%, #dc2626 100%)',
+            ],
+          }}
+          transition={{
+            duration: metrics.performanceLevel === 'low' ? 60 : 
+                     metrics.performanceLevel === 'medium' ? 45 : 30,
+            repeat: metrics.shouldReduceAnimations ? 0 : Infinity,
+            ease: "easeInOut",
+          }}
+        />
+      )}
       
       {/* Live Energy Streams */}
       {energyStreams.map((stream) => (
@@ -248,30 +298,35 @@ const GamesBackground = () => {
         </motion.div>
       ))}
 
-      {/* Simplified Interactive Mouse Effects */}
-      <motion.div
-        className="absolute w-[400px] h-[400px] rounded-full opacity-5 pointer-events-none"
-        style={{
-          background: `radial-gradient(circle, 
-            #22c55e20 0%, 
-            #3b82f620 50%, 
-            transparent 100%
-          )`,
-          left: mousePosition.x - 200,
-          top: mousePosition.y - 200,
-          filter: 'blur(15px)',
-        }}
-        animate={{
-          scale: [1, 1.1, 1],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
+      {/* Performance-aware mouse effects */}
+      {metrics.performanceLevel !== 'low' && (
+        <motion.div
+          className="absolute w-[400px] h-[400px] rounded-full opacity-5 pointer-events-none"
+          style={{
+            background: `radial-gradient(circle, 
+              #22c55e20 0%, 
+              #3b82f620 50%, 
+              transparent 100%
+            )`,
+            left: mousePosition.x - 200,
+            top: mousePosition.y - 200,
+            filter: metrics.performanceLevel === 'medium' ? 'blur(8px)' : 'blur(15px)',
+          }}
+          animate={metrics.shouldReduceAnimations ? {} : {
+            scale: [1, 1.1, 1],
+          }}
+          transition={{
+            duration: metrics.performanceLevel === 'medium' ? 15 : 10,
+            repeat: metrics.shouldReduceAnimations ? 0 : Infinity,
+            ease: "easeInOut",
+          }}
+        />
+      )}
     </div>
   );
-};
+});
+
+// Add display name for debugging
+GamesBackground.displayName = 'GamesBackground';
 
 export default GamesBackground;

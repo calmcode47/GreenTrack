@@ -1,0 +1,360 @@
+/* Performance-Optimized CSS for Low-End Devices */
+
+/* Root variables that adjust based on performance level */
+:root {
+  --animation-duration: 0.3s;
+  --transition-duration: 0.2s;
+  --blur-amount: 10px;
+  --shadow-complexity: 0 8px 16px;
+  --gradient-complexity: 5;
+  --target-fps: 60;
+  --performance-level: medium;
+  --memory-level: 4;
+  --backdrop-filter: blur(10px);
+  --will-change: transform;
+}
+
+/* Performance Level Based Optimizations */
+
+/* HIGH PERFORMANCE - Full feature set */
+.performance-high {
+  /* Enable all animations and effects */
+  --animation-multiplier: 1;
+  --effect-opacity: 1;
+  --particle-count: 1;
+}
+
+/* MEDIUM PERFORMANCE - Balanced approach */
+.performance-medium {
+  --animation-multiplier: 0.7;
+  --effect-opacity: 0.8;
+  --particle-count: 0.6;
+}
+
+.performance-medium .complex-animation {
+  animation-duration: calc(var(--animation-duration) * 1.5);
+}
+
+.performance-medium .backdrop-blur {
+  backdrop-filter: blur(5px) !important;
+}
+
+/* LOW PERFORMANCE - Minimal effects for smooth operation */
+.performance-low {
+  --animation-multiplier: 0.3;
+  --effect-opacity: 0.4;
+  --particle-count: 0.2;
+  --backdrop-filter: none;
+  --will-change: auto;
+}
+
+.performance-low * {
+  animation-duration: 0.15s !important;
+  transition-duration: 0.1s !important;
+}
+
+.performance-low .backdrop-blur,
+.performance-low .glass-effect {
+  backdrop-filter: none !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.performance-low .shadow-lg,
+.performance-low .shadow-xl,
+.performance-low .shadow-2xl {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+.performance-low .gradient-complex {
+  background: linear-gradient(45deg, var(--color-primary), var(--color-secondary)) !important;
+}
+
+/* Reduce Motion Preferences */
+.reduce-animations * {
+  animation-duration: 0.05s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.05s !important;
+  transition-delay: 0s !important;
+}
+
+.reduce-animations .animate-spin,
+.reduce-animations .animate-bounce,
+.reduce-animations .animate-pulse,
+.reduce-animations .animate-ping {
+  animation: none !important;
+}
+
+.reduce-animations .transform-gpu {
+  transform: none !important;
+}
+
+/* GPU Tier Optimizations */
+.gpu-low .gpu-intensive,
+.gpu-low .complex-3d {
+  display: none !important;
+}
+
+.gpu-low .parallax {
+  transform: none !important;
+}
+
+.gpu-medium .gpu-intensive {
+  opacity: 0.7;
+  scale: 0.8;
+}
+
+.no-webgl .webgl-required,
+.no-webgl .canvas-animation {
+  display: none !important;
+}
+
+.no-webgl .webgl-fallback {
+  display: block !important;
+}
+
+/* Memory-Based Optimizations */
+.very-low-memory .memory-intensive {
+  display: none !important;
+}
+
+.very-low-memory .large-image {
+  max-width: 480px !important;
+  height: auto !important;
+}
+
+.low-memory .high-res-content {
+  scale: 0.8;
+  opacity: 0.9;
+}
+
+.low-memory .preload-content {
+  loading: lazy !important;
+}
+
+/* Battery Optimizations */
+.low-battery *,
+.not-charging * {
+  animation-play-state: paused !important;
+  will-change: auto !important;
+}
+
+.low-battery .energy-intensive,
+.not-charging .energy-intensive {
+  display: none !important;
+}
+
+/* Simplified UI Mode */
+.simplified-ui .decorative-element,
+.simplified-ui .accent-glow,
+.simplified-ui .particle-system {
+  display: none !important;
+}
+
+.simplified-ui .card {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.simplified-ui .gradient-text {
+  background: none !important;
+  background-clip: unset !important;
+  -webkit-background-clip: unset !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: currentColor !important;
+}
+
+/* Disable Particles */
+.disable-particles .particle,
+.disable-particles .floating-orb,
+.disable-particles .energy-stream,
+.disable-particles .particle-system {
+  display: none !important;
+}
+
+/* Static Backgrounds */
+.static-backgrounds .animated-background,
+.static-backgrounds .moving-gradient,
+.static-backgrounds .floating-elements {
+  animation: none !important;
+  transform: none !important;
+}
+
+.static-backgrounds .background-animation {
+  background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  animation: none !important;
+}
+
+/* Frame Rate Specific Optimizations */
+@media (max-resolution: 144dpi) {
+  .high-dpi-only {
+    display: none !important;
+  }
+}
+
+/* Optimize for 15 FPS */
+[data-target-fps="15"] .smooth-animation {
+  animation-timing-function: steps(3, end) !important;
+}
+
+/* Optimize for 30 FPS */
+[data-target-fps="30"] .smooth-animation {
+  animation-timing-function: steps(6, end) !important;
+}
+
+/* Image Optimizations */
+.optimize-images img {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+.optimize-images .high-quality-image {
+  filter: contrast(0.9) brightness(1.1);
+}
+
+/* Lazy Loading Optimizations */
+.lazy-load img[loading="lazy"] {
+  min-height: 100px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading-shimmer 1.5s infinite;
+}
+
+@keyframes loading-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.lazy-load img[loading="lazy"][src] {
+  animation: none;
+  background: none;
+}
+
+/* Touch Device Optimizations */
+.touch-device button,
+.touch-device .clickable {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Data Saver Mode */
+.save-data .background-video,
+.save-data .autoplay-media {
+  display: none !important;
+}
+
+.save-data .high-bandwidth-content::before {
+  content: "Content hidden to save data";
+  display: block;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.1);
+  text-align: center;
+  border-radius: 0.5rem;
+}
+
+/* Performance-Aware Utilities */
+.perf-low-hidden {
+  display: block;
+}
+
+.performance-low .perf-low-hidden {
+  display: none !important;
+}
+
+.perf-high-only {
+  display: none;
+}
+
+.performance-high .perf-high-only {
+  display: block;
+}
+
+/* Efficient Animations */
+.efficient-fade {
+  opacity: 0;
+  transition: opacity var(--transition-duration) ease;
+}
+
+.efficient-fade.active {
+  opacity: 1;
+}
+
+.efficient-slide {
+  transform: translateX(-100%);
+  transition: transform var(--transition-duration) ease;
+}
+
+.efficient-slide.active {
+  transform: translateX(0);
+}
+
+/* Hardware Acceleration Helpers */
+.will-change-transform {
+  will-change: var(--will-change);
+}
+
+.gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+.performance-low .will-change-transform,
+.performance-low .gpu-accelerated {
+  will-change: auto !important;
+  transform: none !important;
+  backface-visibility: visible !important;
+  perspective: none !important;
+}
+
+/* Responsive Performance Classes */
+@media (max-width: 768px) and (max-height: 1024px) {
+  .mobile-performance-boost * {
+    animation-duration: 0.2s !important;
+    transition-duration: 0.15s !important;
+  }
+  
+  .mobile-performance-boost .complex-layout {
+    display: block !important;
+  }
+}
+
+/* Print Optimizations */
+@media print {
+  .animated-background,
+  .particle-system,
+  .decorative-element {
+    display: none !important;
+  }
+  
+  .print-optimize {
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Accessibility Optimizations */
+@media (prefers-contrast: high) {
+  .performance-low,
+  .performance-medium,
+  .performance-high {
+    --shadow-complexity: 0 0 0 2px;
+    filter: contrast(1.2);
+  }
+}
+
+/* Reduced Motion Global Override */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  .parallax {
+    transform: none !important;
+  }
+}
