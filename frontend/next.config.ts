@@ -40,9 +40,9 @@ const nextConfig: NextConfig = {
   }),
 
   // Output configuration
-  output: {
-    tracingRoot: path.join(__dirname),
-  },
+  ...(process.env.NODE_ENV === 'production' && {
+    output: 'standalone',
+  }),
 
   experimental: {
     forceSwcTransforms: true,

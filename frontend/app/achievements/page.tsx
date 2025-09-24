@@ -3,7 +3,11 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import AchievementsBackground from '@/components/AchievementsBackground';
+import EnvironmentalBenchmarks from '@/components/EnvironmentalBenchmarks';
+import { useAchievements, useAnimatedStats } from '../../hooks/useAchievements';
 import {
+  RefreshCw,
+  AlertCircle,
   Trophy,
   Star,
   Award,
@@ -32,8 +36,7 @@ import {
   Sparkles,
   ArrowRight,
   Play,
-  Pause,
-  RefreshCw
+  Pause
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -41,203 +44,79 @@ const AchievementsPage = () => {
   const { user } = useAuth();
   const [selectedPeriod, setSelectedPeriod] = React.useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [selectedCategory, setSelectedCategory] = React.useState<'all' | 'energy' | 'transport' | 'waste' | 'community'>('all');
-  const [animatedStats, setAnimatedStats] = React.useState({
-    totalAchievements: 0,
-    unlockedToday: 0,
-    streakDays: 0,
-    totalPoints: 0
-  });
+  
+  // Use real-time achievements data
+  const {
+    achievementsData,
+    environmentalData,
+    isLoading,
+    isRefreshing,
+    error,
+    refreshData,
+    clearError,
+    filteredAchievements
+  } = useAchievements();
+  
+  // Use animated stats hook with real data
+  const animatedStats = useAnimatedStats(achievementsData?.userStats || null);
 
-  // Mock achievements data
-  const achievementsData = {
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen relative overflow-hidden flex items-center justify-center">
+        <AchievementsBackground />
+        <div className="relative z-10 text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full text-white text-2xl mb-4 animate-spin">
+            <RefreshCw className="h-8 w-8" />
+          </div>
+          <h2 className="text-2xl font-bold text-white mb-2">Loading Your Achievements</h2>
+          <p className="text-white/80">Fetching real-time data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state with retry option
+  if (error && !achievementsData) {
+    return (
+      <div className="min-h-screen relative overflow-hidden flex items-center justify-center">
+        <AchievementsBackground />
+        <div className="relative z-10 text-center max-w-md">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-red-500 rounded-full text-white text-2xl mb-4">
+            <AlertCircle className="h-8 w-8" />
+          </div>
+          <h2 className="text-2xl font-bold text-white mb-2">Unable to Load Achievements</h2>
+          <p className="text-white/80 mb-6">{error}</p>
+          <button
+            onClick={() => {
+              clearError();
+              refreshData();
+            }}
+            className="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-semibold hover:scale-105 transition-transform duration-200"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Fallback to empty data if no achievements data available
+  const safeAchievementsData = achievementsData || {
     userStats: {
-      totalAchievements: 47,
-      unlockedToday: 3,
-      streakDays: 12,
-      totalPoints: 2847,
-      level: 'Eco Champion',
-      nextLevel: 'Green Guardian',
-      progressToNext: 73
+      totalAchievements: 0,
+      unlockedToday: 0,
+      streakDays: 0,
+      totalPoints: 0,
+      level: 'Beginner',
+      nextLevel: 'Novice',
+      progressToNext: 0
     },
-    daily: {
-      completed: [
-        {
-          id: 1,
-          title: 'Morning Eco Warrior',
-          description: 'Complete daily footprint tracking before 10 AM',
-          icon: '🌅',
-          category: 'energy',
-          points: 10,
-          completedAt: '2024-12-15T08:30:00Z',
-          streak: 5
-        },
-        {
-          id: 2,
-          title: 'Car-Free Commute',
-          description: 'Use sustainable transportation for your commute',
-          icon: '🚲',
-          category: 'transport',
-          points: 25,
-          completedAt: '2024-12-15T09:15:00Z',
-          co2Saved: 4.2
-        },
-        {
-          id: 3,
-          title: 'Zero Waste Lunch',
-          description: 'Have a completely zero-waste lunch',
-          icon: '🥗',
-          category: 'waste',
-          points: 15,
-          completedAt: '2024-12-15T12:45:00Z',
-          wasteSaved: 0.3
-        }
-      ],
-      pending: [
-        {
-          id: 4,
-          title: 'Evening Energy Saver',
-          description: 'Turn off all non-essential electronics after 6 PM',
-          icon: '🔌',
-          category: 'energy',
-          points: 20,
-          deadline: '2024-12-15T18:00:00Z',
-          progress: 0
-        },
-        {
-          id: 5,
-          title: 'Community Helper',
-          description: 'Help someone in the community with an eco-tip',
-          icon: '🤝',
-          category: 'community',
-          points: 30,
-          progress: 0
-        }
-      ]
-    },
-    weekly: {
-      completed: [
-        {
-          id: 6,
-          title: 'Weekly Eco Warrior',
-          description: 'Complete all daily challenges for 7 days',
-          icon: '🏆',
-          category: 'all',
-          points: 100,
-          completedAt: '2024-12-14T23:59:00Z',
-          streak: 2
-        },
-        {
-          id: 7,
-          title: 'Transport Master',
-          description: 'Use only sustainable transport for a full week',
-          icon: '🚌',
-          category: 'transport',
-          points: 150,
-          completedAt: '2024-12-13T20:30:00Z',
-          co2Saved: 28.5
-        }
-      ],
-      pending: [
-        {
-          id: 8,
-          title: 'Energy Efficiency Expert',
-          description: 'Reduce energy consumption by 30% compared to last week',
-          icon: '⚡',
-          category: 'energy',
-          points: 200,
-          progress: 67,
-          target: 100
-        },
-        {
-          id: 9,
-          title: 'Waste Reduction Champion',
-          description: 'Achieve 90% waste reduction for the week',
-          icon: '♻️',
-          category: 'waste',
-          points: 175,
-          progress: 45,
-          target: 100
-        }
-      ]
-    },
-    monthly: {
-      completed: [
-        {
-          id: 10,
-          title: 'Monthly Eco Legend',
-          description: 'Complete all weekly challenges for a month',
-          icon: '👑',
-          category: 'all',
-          points: 500,
-          completedAt: '2024-11-30T23:59:00Z',
-          rarity: 'legendary'
-        },
-        {
-          id: 11,
-          title: 'Carbon Offset Hero',
-          description: 'Offset 100kg of CO₂ in a single month',
-          icon: '🌍',
-          category: 'transport',
-          points: 400,
-          completedAt: '2024-11-28T15:20:00Z',
-          co2Saved: 127.8,
-          rarity: 'epic'
-        }
-      ],
-      pending: [
-        {
-          id: 12,
-          title: 'Community Leader',
-          description: 'Help 50 community members with eco-tips',
-          icon: '🌟',
-          category: 'community',
-          points: 750,
-          progress: 23,
-          target: 50,
-          rarity: 'legendary'
-        },
-        {
-          id: 13,
-          title: 'Renewable Energy Advocate',
-          description: 'Use 100% renewable energy sources for a month',
-          icon: '🔋',
-          category: 'energy',
-          points: 600,
-          progress: 78,
-          target: 100,
-          rarity: 'epic'
-        }
-      ]
-    }
+    daily: { completed: [], pending: [] },
+    weekly: { completed: [], pending: [] },
+    monthly: { completed: [], pending: [] }
   };
 
-  // Animate stats on mount
-  React.useEffect(() => {
-    const animateStats = () => {
-      const duration = 2000;
-      const steps = 60;
-      const interval = duration / steps;
-      let step = 0;
-      
-      const timer = setInterval(() => {
-        step++;
-        const progress = step / steps;
-        
-        setAnimatedStats({
-          totalAchievements: Math.floor(achievementsData.userStats.totalAchievements * progress),
-          unlockedToday: Math.floor(achievementsData.userStats.unlockedToday * progress),
-          streakDays: Math.floor(achievementsData.userStats.streakDays * progress),
-          totalPoints: Math.floor(achievementsData.userStats.totalPoints * progress)
-        });
-
-        if (step >= steps) {
-          clearInterval(timer);
-        }
-      }, interval);
-    };
-
-    setTimeout(animateStats, 500);
-  }, []);
 
   const periods = [
     { id: 'daily', label: 'Daily', icon: Calendar },
@@ -272,16 +151,7 @@ const AchievementsPage = () => {
   };
 
   const getCurrentPeriodData = () => {
-    const data = achievementsData[selectedPeriod as keyof typeof achievementsData];
-    if (data && typeof data === 'object' && 'completed' in data && 'pending' in data) {
-      return data as { completed: any[]; pending: any[]; };
-    }
-    return { completed: [], pending: [] };
-  };
-
-  const filteredAchievements = (achievements: any[]) => {
-    if (selectedCategory === 'all') return achievements;
-    return achievements.filter(achievement => achievement.category === selectedCategory);
+    return filteredAchievements(selectedPeriod, selectedCategory);
   };
 
   const containerVariants = {
@@ -318,16 +188,32 @@ const AchievementsPage = () => {
             <Trophy className="h-10 w-10" />
           </div>
           
-          <motion.h1 
-            className="text-5xl lg:text-7xl font-bold mb-6 leading-tight"
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
-            <span className="bg-gradient-to-r from-emerald-600 via-green-500 to-teal-400 bg-clip-text text-transparent">
-              Your Achievements
-            </span>
-          </motion.h1>
+          <motion.div className="flex items-center justify-center gap-4 mb-4">
+            <motion.h1 
+              className="text-5xl lg:text-7xl font-bold leading-tight"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+            >
+              <span className="bg-gradient-to-r from-emerald-600 via-green-500 to-teal-400 bg-clip-text text-transparent">
+                Your Achievements
+              </span>
+            </motion.h1>
+            
+            {/* Refresh button */}
+            <motion.button
+              onClick={refreshData}
+              disabled={isRefreshing}
+              className={`p-3 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white hover:bg-white/30 transition-all duration-200 ${
+                isRefreshing ? 'animate-spin' : 'hover:scale-110'
+              }`}
+              whileHover={{ scale: isRefreshing ? 1 : 1.1 }}
+              whileTap={{ scale: 0.95 }}
+              title="Refresh achievements data"
+            >
+              <RefreshCw className="h-6 w-6" />
+            </motion.button>
+          </motion.div>
           
           <motion.p 
             className="text-xl text-white/90 max-w-3xl mx-auto leading-relaxed drop-shadow-lg"
@@ -429,10 +315,10 @@ const AchievementsPage = () => {
               </div>
               <div>
                 <h3 className="text-2xl font-bold text-slate-800">
-                  {achievementsData.userStats.level}
+                  {safeAchievementsData.userStats.level}
                 </h3>
                 <p className="text-slate-600 text-lg">
-                  Progress to {achievementsData.userStats.nextLevel}
+                  Progress to {safeAchievementsData.userStats.nextLevel}
                 </p>
               </div>
             </div>
@@ -440,7 +326,7 @@ const AchievementsPage = () => {
               <motion.div 
                 className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent"
               >
-                {achievementsData.userStats.progressToNext}%
+                {safeAchievementsData.userStats.progressToNext}%
               </motion.div>
               <div className="text-slate-500 font-medium">Complete</div>
             </div>
@@ -449,7 +335,7 @@ const AchievementsPage = () => {
           <div className="relative w-full bg-gray-200 rounded-full h-4 mb-4 overflow-hidden">
               <div
                 className="bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 h-4 rounded-full relative overflow-hidden"
-                style={{ width: `${achievementsData.userStats.progressToNext}%` }}
+                style={{ width: `${safeAchievementsData.userStats.progressToNext}%` }}
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent" />
               </div>
@@ -459,6 +345,19 @@ const AchievementsPage = () => {
             <span>Current Level</span>
             <span>Next Level</span>
           </div>
+        </motion.div>
+
+        {/* Environmental Benchmarks */}
+        <motion.div
+          className="mb-12"
+          variants={itemVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          <EnvironmentalBenchmarks 
+            environmentalData={environmentalData}
+            userAverage={safeAchievementsData.userStats.totalPoints > 100 ? 180 : 220} // Mock user average based on points
+          />
         </motion.div>
 
         {/* Modern Filter Controls */}
@@ -530,7 +429,7 @@ const AchievementsPage = () => {
             transition={{ duration: 0.4 }}
           >
             {/* Completed Achievements */}
-            {filteredAchievements(getCurrentPeriodData().completed).length > 0 && (
+            {getCurrentPeriodData().completed.length > 0 && (
               <div className="mb-12">
                 <motion.h2 
                   className="text-3xl font-bold text-white mb-8 flex items-center drop-shadow-lg"
@@ -545,7 +444,7 @@ const AchievementsPage = () => {
               </motion.h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                {filteredAchievements(getCurrentPeriodData().completed).map((achievement, index) => {
+                {getCurrentPeriodData().completed.map((achievement, index) => {
                   const RarityIcon = getRarityIcon(achievement.rarity);
                   return (
                     <motion.div
@@ -622,7 +521,7 @@ const AchievementsPage = () => {
             )}
 
             {/* Pending Achievements */}
-            {filteredAchievements(getCurrentPeriodData().pending).length > 0 && (
+            {getCurrentPeriodData().pending.length > 0 && (
               <div>
                 <motion.h2 
                   className="text-3xl font-bold text-white mb-8 flex items-center drop-shadow-lg"
@@ -637,10 +536,10 @@ const AchievementsPage = () => {
                 </motion.h2>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                  {filteredAchievements(getCurrentPeriodData().pending).map((achievement, index) => {
+                  {getCurrentPeriodData().pending.map((achievement, index) => {
                     const RarityIcon = getRarityIcon(achievement.rarity);
-                    const progressPercentage = achievement.progress && achievement.target 
-                      ? (achievement.progress / achievement.target) * 100 
+                    const progressPercentage = achievement.progress 
+                      ? (achievement.progress.current / achievement.progress.target) * 100 
                       : 0;
                     
                     return (
@@ -682,12 +581,12 @@ const AchievementsPage = () => {
                             {achievement.description}
                           </p>
                           
-                          {achievement.progress !== undefined && achievement.target && (
+                          {achievement.progress && (
                             <div className="mb-6">
                               <div className="flex justify-between items-center mb-3">
                                 <span className="text-gray-600 font-medium">Progress</span>
                                 <span className="font-bold text-gray-800">
-                                  {achievement.progress}/{achievement.target}
+                                  {achievement.progress.current}/{achievement.progress.target}
                                 </span>
                               </div>
                               
