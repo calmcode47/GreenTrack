@@ -108,6 +108,16 @@ a:focus-visible {
   -webkit-text-fill-color: transparent;
 }
 
+/* Profile page input placeholder styling */
+.profile-page input::placeholder,
+.profile-page textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.profile-page input[type="time"] {
+  color-scheme: dark;
+}
+
 .profile-page .profile-text-secondary {
   color: rgba(255, 255, 255, 0.8) !important;
 }

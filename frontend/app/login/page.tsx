@@ -171,14 +171,13 @@ export default function LoginPage() {
                   Email Address
                 </label>
                 <div className="relative">
-                  <motion.div
-                    className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"
-                    animate={{
-                      color: focusedField === 'email' ? '#3B82F6' : '#6B7280'
-                    }}
+                  <div
+                    className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
+                      focusedField === 'email' ? 'text-blue-500' : 'text-gray-500'
+                    }`}
                   >
                     <Mail className="h-5 w-5" />
-                  </motion.div>
+                  </div>
                   <motion.input
                     id="email"
                     name="email"
@@ -210,14 +209,13 @@ export default function LoginPage() {
                   </Link>
                 </div>
                 <div className="relative">
-                  <motion.div
-                    className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"
-                    animate={{
-                      color: focusedField === 'password' ? '#3B82F6' : '#6B7280'
-                    }}
+                  <div
+                    className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
+                      focusedField === 'password' ? 'text-blue-500' : 'text-gray-500'
+                    }`}
                   >
                     <Lock className="h-5 w-5" />
-                  </motion.div>
+                  </div>
                   <motion.input
                     id="password"
                     name="password"

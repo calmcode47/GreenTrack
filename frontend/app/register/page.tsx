@@ -166,33 +166,6 @@ export default function RegisterPage() {
             </motion.div>
           </motion.div>
 
-          {/* Progress Steps */}
-          <motion.div 
-            className="flex items-center justify-center space-x-4 mb-8"
-            variants={itemVariants}
-          >
-            {[1, 2, 3].map((step) => (
-              <motion.div
-                key={step}
-                className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${
-                  currentStep >= step 
-                    ? 'bg-emerald-500 border-emerald-500 text-white' 
-                    : 'border-gray-300 text-gray-400'
-                }`}
-                animate={{
-                  scale: currentStep === step ? 1.2 : 1,
-                  backgroundColor: currentStep >= step ? '#10B981' : 'transparent'
-                }}
-                transition={{ duration: 0.3 }}
-              >
-                {currentStep > step ? (
-                  <CheckCircle className="h-5 w-5" />
-                ) : (
-                  <span className="text-sm font-semibold">{step}</span>
-                )}
-              </motion.div>
-            ))}
-          </motion.div>
 
           {/* Error Messages */}
           <AnimatePresence mode="wait">
@@ -234,15 +207,14 @@ export default function RegisterPage() {
                       Full Name
                     </label>
                     <div className="relative">
-                      <motion.div
-                        className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"
-                        animate={{
-                          color: focusedField === 'fullName' ? '#10B981' : '#6B7280'
-                        }}
+                      <div
+                        className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
+                          focusedField === 'fullName' ? 'text-emerald-500' : 'text-gray-500'
+                        }`}
                       >
                         <User className="h-5 w-5" />
-                      </motion.div>
-                      <motion.input
+                      </div>
+                      <input
                         id="fullName"
                         name="fullName"
                         type="text"
@@ -251,7 +223,7 @@ export default function RegisterPage() {
                         onChange={(e) => setFullName(e.target.value)}
                         onFocus={() => setFocusedField('fullName')}
                         onBlur={() => setFocusedField(null)}
-                        className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white/50 backdrop-blur-sm"
+                        className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white text-gray-900 placeholder-gray-500"
                         placeholder="Enter your full name"
                         disabled={isLoading}
                       />
@@ -264,15 +236,14 @@ export default function RegisterPage() {
                       Email Address
                     </label>
                     <div className="relative">
-                      <motion.div
-                        className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"
-                        animate={{
-                          color: focusedField === 'email' ? '#10B981' : '#6B7280'
-                        }}
+                      <div
+                        className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
+                          focusedField === 'email' ? 'text-emerald-500' : 'text-gray-500'
+                        }`}
                       >
                         <Mail className="h-5 w-5" />
-                      </motion.div>
-                      <motion.input
+                      </div>
+                      <input
                         id="email"
                         name="email"
                         type="email"
@@ -282,7 +253,7 @@ export default function RegisterPage() {
                         onChange={(e) => setEmail(e.target.value)}
                         onFocus={() => setFocusedField('email')}
                         onBlur={() => setFocusedField(null)}
-                        className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white/50 backdrop-blur-sm"
+                        className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white text-gray-900 placeholder-gray-500"
                         placeholder="Enter your email"
                         disabled={isLoading}
                       />
@@ -295,15 +266,14 @@ export default function RegisterPage() {
                       Password
                     </label>
                     <div className="relative">
-                      <motion.div
-                        className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"
-                        animate={{
-                          color: focusedField === 'password' ? '#10B981' : '#6B7280'
-                        }}
+                      <div
+                        className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
+                          focusedField === 'password' ? 'text-emerald-500' : 'text-gray-500'
+                        }`}
                       >
                         <Lock className="h-5 w-5" />
-                      </motion.div>
-                      <motion.input
+                      </div>
+                      <input
                         id="password"
                         name="password"
                         type={showPassword ? 'text' : 'password'}
@@ -313,36 +283,31 @@ export default function RegisterPage() {
                         onChange={(e) => handlePasswordChange(e.target.value)}
                         onFocus={() => setFocusedField('password')}
                         onBlur={() => setFocusedField(null)}
-                        className="w-full pl-12 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white/50 backdrop-blur-sm"
+                        className="w-full pl-12 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white text-gray-900 placeholder-gray-500"
                         placeholder="Create a strong password"
                         disabled={isLoading}
                       />
-                      <motion.button
+                      <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute inset-y-0 right-0 pr-4 flex items-center"
+                        className="absolute inset-y-0 right-0 pr-4 flex items-center hover:text-gray-600 transition-colors"
                       >
                         {showPassword ? (
-                          <EyeOff className="h-5 w-5 text-gray-400" />
+                          <EyeOff className="h-5 w-5 text-gray-500" />
                         ) : (
-                          <Eye className="h-5 w-5 text-gray-400" />
+                          <Eye className="h-5 w-5 text-gray-500" />
                         )}
-                      </motion.button>
+                      </button>
                     </div>
                     
                     {/* Password Strength Indicator */}
                     {password && (
-                      <motion.div 
-                        className="mt-2"
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                      >
+                      <div className="mt-2">
                         <div className="flex items-center space-x-2">
                           <div className="flex-1 bg-gray-200 rounded-full h-2">
-                            <motion.div
+                            <div
                               className={`h-2 rounded-full transition-all duration-300 ${getPasswordStrengthColor()}`}
-                              initial={{ width: 0 }}
-                              animate={{ width: `${passwordStrength}%` }}
+                              style={{ width: `${passwordStrength}%` }}
                             />
                           </div>
                           <span className={`text-xs font-medium ${
@@ -354,7 +319,7 @@ export default function RegisterPage() {
                             {getPasswordStrengthText()}
                           </span>
                         </div>
-                      </motion.div>
+                      </div>
                     )}
                   </motion.div>
 
@@ -364,15 +329,14 @@ export default function RegisterPage() {
                       Confirm Password
                     </label>
                     <div className="relative">
-                      <motion.div
-                        className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"
-                        animate={{
-                          color: focusedField === 'confirmPassword' ? '#10B981' : '#6B7280'
-                        }}
+                      <div
+                        className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
+                          focusedField === 'confirmPassword' ? 'text-emerald-500' : 'text-gray-500'
+                        }`}
                       >
                         <Lock className="h-5 w-5" />
-                      </motion.div>
-                      <motion.input
+                      </div>
+                      <input
                         id="confirmPassword"
                         name="confirmPassword"
                         type={showConfirmPassword ? 'text' : 'password'}
@@ -382,30 +346,26 @@ export default function RegisterPage() {
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         onFocus={() => setFocusedField('confirmPassword')}
                         onBlur={() => setFocusedField(null)}
-                        className="w-full pl-12 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white/50 backdrop-blur-sm"
+                        className="w-full pl-12 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-0 transition-all duration-200 bg-white text-gray-900 placeholder-gray-500"
                         placeholder="Confirm your password"
                         disabled={isLoading}
                       />
-                      <motion.button
+                      <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute inset-y-0 right-0 pr-4 flex items-center"
+                        className="absolute inset-y-0 right-0 pr-4 flex items-center hover:text-gray-600 transition-colors"
                       >
                         {showConfirmPassword ? (
-                          <EyeOff className="h-5 w-5 text-gray-400" />
+                          <EyeOff className="h-5 w-5 text-gray-500" />
                         ) : (
-                          <Eye className="h-5 w-5 text-gray-400" />
+                          <Eye className="h-5 w-5 text-gray-500" />
                         )}
-                      </motion.button>
+                      </button>
                     </div>
                     
                     {/* Password Match Indicator */}
                     {confirmPassword && (
-                      <motion.div 
-                        className="mt-2 flex items-center space-x-2"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                      >
+                      <div className="mt-2 flex items-center space-x-2">
                         {password === confirmPassword ? (
                           <>
                             <CheckCircle className="h-4 w-4 text-green-500" />
@@ -417,7 +377,7 @@ export default function RegisterPage() {
                             <span className="text-xs text-red-600 font-medium">Passwords don't match</span>
                           </>
                         )}
-                      </motion.div>
+                      </div>
                     )}
                   </motion.div>
 
@@ -447,36 +407,22 @@ export default function RegisterPage() {
                   </motion.div>
 
                   {/* Submit Button */}
-                  <motion.div variants={itemVariants}>
-                    <motion.button
+                  <div>
+                    <button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full relative bg-gradient-to-r from-emerald-500 to-teal-600 text-white py-3 px-6 rounded-xl font-semibold shadow-lg disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden"
+                      className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white py-3 px-6 rounded-xl font-semibold shadow-lg disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-200"
                     >
-                      <motion.div
-                        className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-teal-700"
-                        initial={{ x: '-100%' }}
-                        transition={{ duration: 0.3 }}
-                      />
-                      
-                      <div className="relative flex items-center justify-center space-x-2">
+                      <div className="flex items-center justify-center space-x-2">
                         <span>Create Account</span>
-                        <motion.div
-                          animate={{ x: [0, 5, 0] }}
-                          transition={{ duration: 1.5, repeat: Infinity }}
-                        >
-                          <ArrowRight className="h-5 w-5" />
-                        </motion.div>
+                        <ArrowRight className="h-5 w-5" />
                       </div>
-                    </motion.button>
-                  </motion.div>
+                    </button>
+                  </div>
                 </form>
 
                 {/* Sign In Link */}
-                <motion.div 
-                  className="mt-8 text-center"
-                  variants={itemVariants}
-                >
+                <div className="mt-8 text-center">
                   <div className="relative">
                     <div className="absolute inset-0 flex items-center">
                       <div className="w-full border-t border-gray-200" />
@@ -486,22 +432,15 @@ export default function RegisterPage() {
                     </div>
                   </div>
                   
-                  <motion.div className="mt-4">
+                  <div className="mt-4">
                     <Link href="/login">
-                      <motion.span
-                        className="inline-flex items-center space-x-2 text-emerald-600 font-semibold cursor-pointer"
-                      >
+                      <span className="inline-flex items-center space-x-2 text-emerald-600 font-semibold cursor-pointer hover:text-emerald-700 transition-colors">
                         <span>Sign in instead</span>
-                        <motion.div
-                          animate={{ x: [0, 3, 0] }}
-                          transition={{ duration: 1.5, repeat: Infinity }}
-                        >
-                          <ArrowRight className="h-4 w-4" />
-                        </motion.div>
-                      </motion.span>
+                        <ArrowRight className="h-4 w-4" />
+                      </span>
                     </Link>
-                  </motion.div>
-                </motion.div>
+                  </div>
+                </div>
               </motion.div>
             )}
 

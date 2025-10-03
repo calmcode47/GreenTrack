@@ -486,18 +486,21 @@ const ProfilePage = () => {
                           <h2 className="text-2xl font-bold profile-heading mb-6">Security Settings</h2>
                           
                           <div className="space-y-6">
-                            <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
-                              <div className="flex items-center space-x-2 mb-2">
-                                <Shield className="h-5 w-5 text-yellow-600" />
-                                <h3 className="font-semibold text-yellow-800">Change Password</h3>
-                              </div>
-                              <p className="text-yellow-700 text-sm mb-4">
-                                Update your password to keep your account secure.
-                              </p>
-                              
-                              <div className="space-y-4">
+                            {/* Password Change Section */}
+                            <div className="bg-white/20 backdrop-blur-sm rounded-2xl shadow-lg border border-white/30 p-6">
+                              <div className="flex items-center space-x-3 mb-4">
+                                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl flex items-center justify-center">
+                                  <Shield className="h-5 w-5 text-white" />
+                                </div>
                                 <div>
-                                  <label className="block text-sm font-medium profile-text-secondary mb-2">
+                                  <h3 className="font-bold text-white text-lg">Change Password</h3>
+                                  <p className="text-gray-200 text-sm">Update your password to keep your account secure</p>
+                                </div>
+                              </div>
+                              
+                              <div className="space-y-4 mt-6">
+                                <div>
+                                  <label className="block text-sm font-semibold text-white mb-2">
                                     Current Password
                                   </label>
                                   <div className="relative">
@@ -505,46 +508,51 @@ const ProfilePage = () => {
                                       type={showPassword ? 'text' : 'password'}
                                       value={formData.currentPassword}
                                       onChange={(e) => handleInputChange('currentPassword', e.target.value)}
-                                      className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                      className="w-full px-4 py-3 pr-12 border-2 border-white/30 rounded-xl focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all bg-white/20 focus:bg-white/30 text-white"
+                                      placeholder="Enter current password"
                                     />
                                     <button
                                       type="button"
                                       onClick={() => setShowPassword(!showPassword)}
-                                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-300 hover:text-gray-100 transition-colors"
                                     >
                                       {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                                     </button>
                                   </div>
                                 </div>
 
-                                <div>
-                                  <label className="block text-sm font-medium profile-text-secondary mb-2">
-                                    New Password
-                                  </label>
-                                  <input
-                                    type="password"
-                                    value={formData.newPassword}
-                                    onChange={(e) => handleInputChange('newPassword', e.target.value)}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                  />
-                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <div>
+                                    <label className="block text-sm font-semibold text-white mb-2">
+                                      New Password
+                                    </label>
+                                    <input
+                                      type="password"
+                                      value={formData.newPassword}
+                                      onChange={(e) => handleInputChange('newPassword', e.target.value)}
+                                      className="w-full px-4 py-3 border-2 border-white/30 rounded-xl focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all bg-white/20 focus:bg-white/30 text-white"
+                                      placeholder="Enter new password"
+                                    />
+                                  </div>
 
-                                <div>
-                                  <label className="block text-sm font-medium profile-text-secondary mb-2">
-                                    Confirm New Password
-                                  </label>
-                                  <input
-                                    type="password"
-                                    value={formData.confirmPassword}
-                                    onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                  />
+                                  <div>
+                                    <label className="block text-sm font-semibold text-white mb-2">
+                                      Confirm New Password
+                                    </label>
+                                    <input
+                                      type="password"
+                                      value={formData.confirmPassword}
+                                      onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
+                                      className="w-full px-4 py-3 border-2 border-white/30 rounded-xl focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all bg-white/20 focus:bg-white/30 text-white"
+                                      placeholder="Confirm new password"
+                                    />
+                                  </div>
                                 </div>
 
                                 <motion.button
                                   onClick={handlePasswordReset}
                                   disabled={isSaving || !formData.currentPassword || !formData.newPassword || formData.newPassword !== formData.confirmPassword}
-                                  className="w-full px-6 py-3 bg-blue-500 text-white rounded-xl hover:bg-blue-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+                                  className="w-full px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-xl hover:from-blue-600 hover:to-purple-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-lg"
                                   whileHover={{ scale: 1.02 }}
                                   whileTap={{ scale: 0.98 }}
                                 >
@@ -562,6 +570,53 @@ const ProfilePage = () => {
                                 </motion.button>
                               </div>
                             </div>
+
+                            {/* Two-Factor Authentication */}
+                            <div className="bg-white/20 backdrop-blur-sm rounded-2xl shadow-lg border border-white/30 p-6">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center space-x-3">
+                                  <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-teal-500 rounded-xl flex items-center justify-center">
+                                    <Shield className="h-5 w-5 text-white" />
+                                  </div>
+                                  <div>
+                                    <h3 className="font-bold text-white text-lg">Two-Factor Authentication</h3>
+                                    <p className="text-gray-200 text-sm">Add an extra layer of security to your account</p>
+                                  </div>
+                                </div>
+                                <motion.button
+                                  className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm font-medium"
+                                  whileHover={{ scale: 1.05 }}
+                                  whileTap={{ scale: 0.95 }}
+                                >
+                                  Enable
+                                </motion.button>
+                              </div>
+                            </div>
+
+                            {/* Login Sessions */}
+                            <div className="bg-white/20 backdrop-blur-sm rounded-2xl shadow-lg border border-white/30 p-6">
+                              <div className="flex items-center space-x-3 mb-4">
+                                <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl flex items-center justify-center">
+                                  <Settings className="h-5 w-5 text-white" />
+                                </div>
+                                <div>
+                                  <h3 className="font-bold text-white text-lg">Active Sessions</h3>
+                                  <p className="text-gray-200 text-sm">Manage your active login sessions</p>
+                                </div>
+                              </div>
+                              <div className="space-y-3">
+                                <div className="flex items-center justify-between p-3 bg-white/10 rounded-lg">
+                                  <div className="flex items-center space-x-3">
+                                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <div>
+                                      <div className="font-medium text-white">Current Session</div>
+                                      <div className="text-sm text-gray-300">Windows • Chrome • Active now</div>
+                                    </div>
+                                  </div>
+                                  <span className="text-xs bg-green-500/20 text-green-300 px-2 py-1 rounded-full border border-green-400/30">Active</span>
+                                </div>
+                              </div>
+                            </div>
                           </div>
                         </motion.div>
                       )}
@@ -577,36 +632,103 @@ const ProfilePage = () => {
                         >
                           <h2 className="text-2xl font-bold profile-heading mb-6">Notification Preferences</h2>
                           
-                          <div className="space-y-6">
-                            {Object.entries(formData.notifications).map(([key, value]) => (
-                              <div key={key} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                                <div>
-                                  <h3 className="font-medium text-gray-900 capitalize">
-                                    {key === 'email' ? 'Email Notifications' : 
-                                     key === 'push' ? 'Push Notifications' : 
-                                     'SMS Notifications'}
-                                  </h3>
-                                  <p className="text-sm text-gray-600">
-                                    {key === 'email' ? 'Receive updates via email' : 
-                                     key === 'push' ? 'Receive browser notifications' : 
-                                     'Receive text message updates'}
-                                  </p>
+                          <div className="space-y-4">
+                            {Object.entries(formData.notifications).map(([key, value]) => {
+                              const notificationConfig = {
+                                email: {
+                                  title: 'Email Notifications',
+                                  description: 'Receive updates and alerts via email',
+                                  icon: Mail,
+                                  color: 'from-blue-500 to-cyan-500'
+                                },
+                                push: {
+                                  title: 'Push Notifications',
+                                  description: 'Get instant browser notifications',
+                                  icon: Bell,
+                                  color: 'from-purple-500 to-pink-500'
+                                },
+                                sms: {
+                                  title: 'SMS Notifications',
+                                  description: 'Receive important alerts via SMS',
+                                  icon: Phone,
+                                  color: 'from-green-500 to-teal-500'
+                                }
+                              };
+                              
+                              const config = notificationConfig[key as keyof typeof notificationConfig];
+                              const Icon = config.icon;
+                              
+                              return (
+                                <div key={key} className="bg-white/20 backdrop-blur-sm rounded-2xl shadow-lg border border-white/30 p-6 hover:shadow-xl transition-all duration-300">
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center space-x-4">
+                                      <div className={`w-12 h-12 bg-gradient-to-br ${config.color} rounded-xl flex items-center justify-center`}>
+                                        <Icon className="h-6 w-6 text-white" />
+                                      </div>
+                                      <div className="flex-1">
+                                        <h3 className="font-bold text-white text-lg">
+                                          {config.title}
+                                        </h3>
+                                        <p className="text-gray-200 text-sm">
+                                          {config.description}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center space-x-3">
+                                      <span className={`text-sm font-medium ${
+                                        value ? 'text-green-400' : 'text-gray-300'
+                                      }`}>
+                                        {value ? 'Enabled' : 'Disabled'}
+                                      </span>
+                                      <motion.button
+                                        onClick={() => handleNotificationChange(key, !value)}
+                                        className={`relative w-14 h-7 rounded-full transition-colors duration-300 ${
+                                          value ? 'bg-gradient-to-r from-green-400 to-green-500' : 'bg-gray-300'
+                                        }`}
+                                        whileTap={{ scale: 0.95 }}
+                                      >
+                                        <motion.div
+                                          className="absolute top-1 w-5 h-5 bg-white rounded-full shadow-lg"
+                                          animate={{ x: value ? 28 : 4 }}
+                                          transition={{ duration: 0.3, type: 'spring', stiffness: 300 }}
+                                        />
+                                      </motion.button>
+                                    </div>
+                                  </div>
                                 </div>
-                                <motion.button
-                                  onClick={() => handleNotificationChange(key, !value)}
-                                  className={`relative w-12 h-6 rounded-full transition-colors ${
-                                    value ? 'bg-blue-500' : 'bg-gray-300'
-                                  }`}
-                                  whileTap={{ scale: 0.95 }}
-                                >
-                                  <motion.div
-                                    className="absolute top-1 w-4 h-4 bg-white rounded-full shadow-md"
-                                    animate={{ x: value ? 24 : 4 }}
-                                    transition={{ duration: 0.2 }}
-                                  />
-                                </motion.button>
+                              );
+                            })}
+                            
+                            {/* Notification Schedule */}
+                            <div className="bg-white/20 backdrop-blur-sm rounded-2xl shadow-lg border border-white/30 p-6">
+                              <div className="flex items-center space-x-3 mb-4">
+                                <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl flex items-center justify-center">
+                                  <Settings className="h-5 w-5 text-white" />
+                                </div>
+                                <div>
+                                  <h3 className="font-bold text-white text-lg">Quiet Hours</h3>
+                                  <p className="text-gray-200 text-sm">Set when you don't want to receive notifications</p>
+                                </div>
                               </div>
-                            ))}
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                  <label className="block text-sm font-semibold text-white mb-2">From</label>
+                                  <input
+                                    type="time"
+                                    className="w-full px-4 py-3 border-2 border-white/30 rounded-xl focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all bg-white/20 focus:bg-white/30 text-white"
+                                    defaultValue="22:00"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-semibold text-white mb-2">To</label>
+                                  <input
+                                    type="time"
+                                    className="w-full px-4 py-3 border-2 border-white/30 rounded-xl focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all bg-white/20 focus:bg-white/30 text-white"
+                                    defaultValue="08:00"
+                                  />
+                                </div>
+                              </div>
+                            </div>
                           </div>
                         </motion.div>
                       )}
@@ -623,22 +745,6 @@ const ProfilePage = () => {
                           <h2 className="text-2xl font-bold profile-heading mb-6">Preferences</h2>
                           
                           <div className="space-y-6">
-                            {/* Theme */}
-                            <div>
-                              <label className="block text-sm font-medium profile-text-secondary mb-2">Theme</label>
-                              <div className="flex items-center gap-3">
-                                {['light','dark','system'].map((t) => (
-                                  <button
-                                    key={t}
-                                    onClick={() => handleInputChange('theme', t)}
-                                    className={`px-4 py-2 rounded-xl border transition-all ${formData.theme === t ? 'bg-blue-500 text-white border-blue-500' : 'border-gray-300 hover:bg-gray-50'}`}
-                                  >
-                                    {t.charAt(0).toUpperCase() + t.slice(1)}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-
                             <div>
                               <label className="block text-sm font-medium profile-text-secondary mb-2">
                                 Organization
@@ -732,26 +838,87 @@ const ProfilePage = () => {
                           transition={{ duration: 0.3 }}
                         >
                           <h2 className="text-2xl font-bold profile-heading mb-6">Connected Accounts</h2>
+                          
                           <div className="space-y-4">
                             {[
-                              { key: 'google', label: 'Google', desc: 'Use Google to sign in quickly and securely.' },
-                              { key: 'github', label: 'GitHub', desc: 'Connect your GitHub to showcase projects.' }
+                              { 
+                                key: 'google', 
+                                label: 'Google', 
+                                desc: 'Use Google to sign in quickly and securely',
+                                icon: '🔍',
+                                color: 'from-red-500 to-orange-500'
+                              }
                             ].map((c) => (
-                              <div key={c.key} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
-                                <div>
-                                  <div className="font-semibold text-gray-900">{c.label}</div>
-                                  <div className="text-sm text-gray-600">{c.desc}</div>
+                              <div key={c.key} className="bg-white/20 backdrop-blur-sm rounded-2xl shadow-lg border border-white/30 p-6 hover:shadow-xl transition-all duration-300">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center space-x-4">
+                                    <div className={`w-12 h-12 bg-gradient-to-br ${c.color} rounded-xl flex items-center justify-center text-xl`}>
+                                      {c.icon}
+                                    </div>
+                                    <div className="flex-1">
+                                      <h3 className="font-bold text-white text-lg">{c.label}</h3>
+                                      <p className="text-gray-200 text-sm">{c.desc}</p>
+                                      {formData.connections[c.key as 'google' | 'github'] && (
+                                        <div className="flex items-center space-x-2 mt-2">
+                                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                          <span className="text-xs text-green-400 font-medium">Connected</span>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <motion.button
+                                    onClick={() => setFormData(prev => ({ ...prev, connections: { ...prev.connections, [c.key]: !prev.connections[c.key as 'google' | 'github'] } }))}
+                                    className={`px-6 py-2.5 rounded-xl font-semibold transition-all duration-300 ${
+                                      formData.connections[c.key as 'google' | 'github'] 
+                                        ? 'bg-red-100 text-red-700 hover:bg-red-200 border border-red-200' 
+                                        : 'bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:from-blue-600 hover:to-purple-600 shadow-lg'
+                                    }`}
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                  >
+                                    {formData.connections[c.key as 'google' | 'github'] ? 'Disconnect' : 'Connect'}
+                                  </motion.button>
                                 </div>
-                                <motion.button
-                                  onClick={() => setFormData(prev => ({ ...prev, connections: { ...prev.connections, [c.key]: !prev.connections[c.key as 'google' | 'github'] } }))}
-                                  className={`px-5 py-2 rounded-xl font-medium transition-all ${formData.connections[c.key as 'google' | 'github'] ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
-                                  whileHover={{ scale: 1.05 }}
-                                  whileTap={{ scale: 0.95 }}
-                                >
-                                  {formData.connections[c.key as 'google' | 'github'] ? 'Disconnect' : 'Connect'}
-                                </motion.button>
                               </div>
                             ))}
+                            
+                            {/* Social Media Connections */}
+                            <div className="bg-white/20 backdrop-blur-sm rounded-2xl shadow-lg border border-white/30 p-6">
+                              <div className="flex items-center space-x-3 mb-6">
+                                <div className="w-10 h-10 bg-gradient-to-br from-pink-500 to-purple-500 rounded-xl flex items-center justify-center">
+                                  <Globe className="h-5 w-5 text-white" />
+                                </div>
+                                <div>
+                                  <h3 className="font-bold text-white text-lg">Social Media</h3>
+                                  <p className="text-gray-200 text-sm">Connect your social media accounts</p>
+                                </div>
+                              </div>
+                              
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {[
+                                  { name: 'Twitter', icon: '🐦', color: 'from-blue-400 to-blue-600' },
+                                  { name: 'LinkedIn', icon: '💼', color: 'from-blue-600 to-blue-800' },
+                                  { name: 'Facebook', icon: '📘', color: 'from-blue-500 to-blue-700' },
+                                  { name: 'Instagram', icon: '📸', color: 'from-pink-500 to-purple-500' }
+                                ].map((social, index) => (
+                                  <div key={social.name} className="flex items-center justify-between p-4 bg-white/10 rounded-xl border border-white/20">
+                                    <div className="flex items-center space-x-3">
+                                      <div className={`w-8 h-8 bg-gradient-to-br ${social.color} rounded-lg flex items-center justify-center text-sm`}>
+                                        {social.icon}
+                                      </div>
+                                      <span className="font-medium text-white">{social.name}</span>
+                                    </div>
+                                    <motion.button
+                                      className="text-blue-400 hover:text-blue-300 text-sm font-medium"
+                                      whileHover={{ scale: 1.05 }}
+                                      whileTap={{ scale: 0.95 }}
+                                    >
+                                      Connect
+                                    </motion.button>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
                           </div>
                         </motion.div>
                       )}
