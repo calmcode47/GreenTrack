@@ -1293,6 +1293,23 @@ button, input[type="button"], input[type="submit"] {
   /* Neutralize space-x margins and use smaller gap for link row */
   nav[class*="fixed"][class*="top-0"][class*="z-50"] .lg\:flex.items-center.space-x-1 > * { margin-left: 0 !important; margin-right: 0 !important; }
   nav[class*="fixed"][class*="top-0"][class*="z-50"] .lg\:flex.items-center.space-x-1 { gap: 0.375rem; }
+
+  /* Auth buttons: compact padding and font to prevent overflow */
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .md\:flex.items-center.space-x-3 { gap: 0.5rem; }
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .md\:flex.items-center.space-x-3 button {
+    padding-left: 0.8rem !important;
+    padding-right: 0.8rem !important;
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+    font-size: 0.875rem !important;
+  }
+}
+
+/* Ensure Sign Up remains visible; hide Login on tight small-laptop widths to avoid overflow */
+@media (min-width: 1024px) and (max-width: 1180px) {
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .md\:flex.items-center.space-x-3 > div:first-child {
+    display: none !important;
+  }
 }
 
 /* Specific tuning for full HD screens */
