@@ -1277,6 +1277,24 @@ button, input[type="button"], input[type="submit"] {
   }
 }
 
+/* Extra compacting for smaller laptops within desktop breakpoint (icons-only links) */
+@media (min-width: 1024px) and (max-width: 1280px) {
+  /* Reduce outer container padding within navbar only */
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .px-4 { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .sm\:px-6 { padding-left: 0.9rem !important; padding-right: 0.9rem !important; }
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .lg\:px-8 { padding-left: 1rem !important; padding-right: 1rem !important; }
+
+  /* Slightly reduce logo height */
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .h-12 { height: 2.5rem !important; }
+
+  /* Turn desktop nav labels off to keep layout tidy: show icons only */
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .lg\:flex .relative .text-base + span { display: none !important; }
+
+  /* Neutralize space-x margins and use smaller gap for link row */
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .lg\:flex.items-center.space-x-1 > * { margin-left: 0 !important; margin-right: 0 !important; }
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .lg\:flex.items-center.space-x-1 { gap: 0.375rem; }
+}
+
 /* Specific tuning for full HD screens */
 @media (min-width: 1900px) and (max-height: 1200px) {
   /* Further widen containers to reduce excessive whitespace */
