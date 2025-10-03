@@ -1214,6 +1214,40 @@ button, input[type="button"], input[type="submit"] {
   }
 }
 
+/* Large desktop optimizations (1920x1080 and above) */
+@media (min-width: 1600px) {
+  /* Widen common Tailwind max-width containers slightly for large displays */
+  .max-w-6xl { max-width: 1280px; }
+  .max-w-7xl { max-width: 1440px; }
+  .max-w-8xl { max-width: 1600px; }
+
+  /* Slightly increase gaps to better utilize space */
+  .gap-8 { gap: 2rem; }
+  .gap-6 { gap: 1.25rem; }
+
+  /* Improve readability with modest line length */
+  .leading-relaxed { line-height: 1.8; }
+}
+
+/* Specific tuning for full HD screens */
+@media (min-width: 1900px) and (max-height: 1200px) {
+  /* Further widen containers to reduce excessive whitespace */
+  .max-w-6xl { max-width: 1360px; }
+  .max-w-7xl { max-width: 1520px; }
+
+  /* Increase horizontal padding for large CTAs and sections */
+  .px-4 { padding-left: 2rem; padding-right: 2rem; }
+  .px-6 { padding-left: 2.5rem; padding-right: 2.5rem; }
+
+  /* Make large headings slightly larger but keep scale reasonable */
+  .text-6xl { font-size: 2.75rem; }
+  .text-7xl { font-size: 3.25rem; }
+  .text-8xl { font-size: 3.75rem; }
+
+  /* Badge/label spacing on hero */
+  .gap-8 { gap: 2.25rem; }
+}
+
 /* Windows touch device optimizations */
 @media (pointer: coarse) {
   /* Larger touch targets for Windows tablets/touch devices */
