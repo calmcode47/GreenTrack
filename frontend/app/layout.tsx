@@ -7,7 +7,6 @@ import "../styles/performance.css";
 import EnhancedNavbar from "../components/Navbar";
 import AnimatedFooter from "../components/Footer";
 import ToastContainer from "../components/ToastContainer";
-import WindowsDebugger from "../components/WindowsDebugger";
 import CacheBuster from "../components/CacheBuster";
 import PerformanceMonitor from "../components/PerformanceOptimizer";
 import * as React from 'react';
@@ -160,7 +159,6 @@ export default function RootLayout({
                 {children}
               </div>
               <ToastContainer />
-              {process.env.NODE_ENV === 'development' && <WindowsDebugger />}
             </AuthProvider>
           </ToastProvider>
         </PerformanceMonitor>
