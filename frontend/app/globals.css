@@ -1229,6 +1229,54 @@ button, input[type="button"], input[type="submit"] {
   .leading-relaxed { line-height: 1.8; }
 }
 
+/* Small-laptop (13") navbar responsiveness without touching components */
+@media (min-width: 1024px) and (max-width: 1440px) {
+  /* Compact overall navbar scale */
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] {
+    font-size: 0.95rem;
+  }
+
+  /* Reduce vertical padding in the navbar row */
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .py-4 {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  /* Slightly shrink logo text */
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .text-2xl {
+    font-size: 1.25rem !important;
+  }
+
+  /* Compact navigation links (desktop area) */
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .lg\:flex .text-sm {
+    font-size: 0.85rem !important;
+  }
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .lg\:flex .px-3 {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .lg\:flex .py-2 {
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+  }
+
+  /* Auth buttons compact */
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .md\:flex .px-6 {
+    padding-left: 0.9rem !important;
+    padding-right: 0.9rem !important;
+  }
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] .md\:flex .py-2\.5 {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  /* Search button text remains hidden; ensure dropdown width adapts */
+  nav[class*="fixed"][class*="top-0"][class*="z-50"] [class*="w-80"] {
+    width: 18rem; /* 288px => slightly narrower */
+    max-width: 90vw;
+  }
+}
+
 /* Specific tuning for full HD screens */
 @media (min-width: 1900px) and (max-height: 1200px) {
   /* Further widen containers to reduce excessive whitespace */
