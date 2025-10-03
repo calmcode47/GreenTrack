@@ -78,7 +78,7 @@ const WindowsDebugger: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-4 left-4 bg-white dark:bg-gray-800 p-4 rounded-lg shadow-lg border max-w-md z-50">
+    <div className="fixed bottom-2 left-2 sm:bottom-4 sm:left-4 bg-white dark:bg-gray-800 p-2 sm:p-3 rounded-lg shadow-lg border max-w-xs sm:max-w-sm z-50 text-[11px] sm:text-xs">
       <h3 className="text-sm font-bold mb-2 text-gray-800 dark:text-white">
         🔧 Windows Network Debugger
       </h3>
@@ -87,7 +87,7 @@ const WindowsDebugger: React.FC = () => {
         <button
           onClick={testEndpoints}
           disabled={testing}
-          className="w-full px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
+          className="w-full px-2 py-1 text-[11px] sm:text-xs bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
         >
           {testing ? 'Testing...' : 'Test API Endpoints'}
         </button>
@@ -95,7 +95,7 @@ const WindowsDebugger: React.FC = () => {
         <button
           onClick={testCORS}
           disabled={testing}
-          className="w-full px-3 py-1 text-xs bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50"
+          className="w-full px-2 py-1 text-[11px] sm:text-xs bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50"
         >
           {testing ? 'Testing...' : 'Test CORS & Network Info'}
         </button>
@@ -103,7 +103,7 @@ const WindowsDebugger: React.FC = () => {
 
       {testResults && (
         <div className="mt-3 text-xs">
-          <div className="max-h-32 overflow-y-auto space-y-1">
+          <div className="max-h-24 sm:max-h-32 overflow-y-auto space-y-1">
             {Object.entries(testResults).map(([key, result]: [string, any]) => (
               <div key={key} className="p-2 rounded bg-gray-50 dark:bg-gray-700">
                 <div className="font-mono text-xs">
@@ -116,7 +116,7 @@ const WindowsDebugger: React.FC = () => {
                   {result.message}
                 </div>
                 {result.data && (
-                  <pre className="text-xs mt-1 text-gray-500">
+                  <pre className="text-[10px] sm:text-xs mt-1 text-gray-500">
                     {JSON.stringify(result.data, null, 2)}
                   </pre>
                 )}
@@ -126,7 +126,7 @@ const WindowsDebugger: React.FC = () => {
         </div>
       )}
       
-      <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+      <div className="mt-2 text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
         Frontend: :3000, Backend: :8000. Check firewall if issues.
       </div>
     </div>

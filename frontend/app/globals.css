@@ -680,6 +680,19 @@ button, input[type="button"], input[type="submit"] {
   animation: float 3s ease-in-out infinite;
 }
 
+/* Slow down float animation on mobile and small tablets */
+@media (max-width: 640px) {
+  .animate-float {
+    animation-duration: 6s !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .animate-float {
+    animation-duration: 5s !important;
+  }
+}
+
 .animate-wiggle {
   animation: wiggle 1s ease-in-out;
 }
