@@ -312,7 +312,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📞 Contact
 
-- **Website**: https://greentrack.app
 - **GitHub**: https://github.com/Mayank9877973895/GreenTrack-Hackathon
 - **Email**: contact@greentrack.app
 - **Twitter**: @GreenTrackApp
