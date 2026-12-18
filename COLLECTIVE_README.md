@@ -185,11 +185,10 @@ GreenTrack bridges the gap between climate awareness and actionable change throu
 ### ⚡ **For Stakeholders & Investors**
 
 #### **Try the Demo Instantly**
-```bash
-# One-click deployment (Windows)
-curl -o setup.bat https://greentrack.app/deploy/setup.bat && setup.bat
+For Windows, see the [local setup guide](docs/WINDOWS_SETUP_README.md).
 
-# Or clone and run (Any platform)
+```bash
+# Clone and run (any platform)
 git clone https://github.com/yourusername/GreenTrack-Hackathon.git
 cd GreenTrack-Hackathon && npm run quick-start
 ```
